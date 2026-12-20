@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#f4f7fb" name="theme-color"/>
+  <link href="/img/favicon.svg" rel="icon" type="image/svg+xml"/>
+  <title>
+   HRM Quản lý nhân sự
+  </title>
+  <link href="/css/styles.css?v=35" rel="stylesheet"/>
+ </head>
+ <body>
+  <main id="app">
+   <section aria-labelledby="login-title" class="login-view" id="login-view">
+    <div class="login-art">
+     <a class="brand brand-light" href="/login">
+      <span class="brand-mark">
+       H
+      </span>
+      <span class="brand-name">
+       <strong>
+        HRM
+       </strong>
+       <small>
+        Quản lý nhân sự
+       </small>
+      </span>
+     </a>
+     <div class="art-copy feature-copy">
+      <span class="eyebrow">
+       NỀN TẢNG QUẢN TRỊ NHÂN SỰ
+      </span>
+      <h1>
+       Mọi nghiệp vụ nhân sự
+       <br/>
+       <em>
+        trong một nền tảng.
+       </em>
+      </h1>
+      <div class="feature-grid">
+       <article class="feature-card">
+        <span class="feature-icon">
+         <svg aria-hidden="true" viewbox="0 0 24 24">
+          <circle cx="12" cy="12" r="9">
+          </circle>
+          <path d="M12 7v5l3 2">
+          </path>
+         </svg>
+        </span>
+        <span class="feature-text">
+         <strong>
+          Chấm công
+         </strong>
+         <small>
+          112/128 nhân viên hôm nay
+         </small>
+        </span>
+        <span class="feature-arrow">
+         ↗
+        </span>
+       </article>
+       <article class="feature-card">
+        <span class="feature-icon">
+         <svg aria-hidden="true" viewbox="0 0 24 24">
+          <rect height="15" rx="2" width="16" x="4" y="5">
+          </rect>
+          <path d="M8 3v4m8-4v4M4 10h16m-11 4h6">
+          </path>
+         </svg>
+        </span>
+        <span class="feature-text">
+         <strong>
+          Quản lý phép
+         </strong>
+         <small>
+          04 đơn đang chờ duyệt
+         </small>
+        </span>
+        <span class="feature-arrow">
+         ↗
+        </span>
+       </article>
+       <article class="feature-card">
+        <span class="feature-icon">
+         <svg aria-hidden="true" viewbox="0 0 24 24">
+          <circle cx="9" cy="8" r="3">
+          </circle>
+          <path d="M3.5 19c.5-3 2.3-4.5 5.5-4.5 1.7 0 3 .4 3.9 1.2M16 11a3 3 0 1 0 0-6m1 9c2.3.3 3.5 1.8 4 4.5">
+          </path>
+         </svg>
+        </span>
+        <span class="feature-text">
+         <strong>
+          Hồ sơ nhân sự
+         </strong>
+         <small>
+          128 hồ sơ tập trung
+         </small>
+        </span>
+        <span class="feature-arrow">
+         ↗
+        </span>
+       </article>
+       <article class="feature-card">
+        <span class="feature-icon">
+         <svg aria-hidden="true" viewbox="0 0 24 24">
+          <path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-6">
+          </path>
+         </svg>
+        </span>
+        <span class="feature-text">
+         <strong>
+          Tuyển dụng
+         </strong>
+         <small>
+          06 vị trí đang mở
+         </small>
+        </span>
+        <span class="feature-arrow">
+         ↗
+        </span>
+       </article>
+      </div>
+     </div>
+     <div class="art-note">
+      <span class="note-spark">
+       <svg aria-hidden="true" viewbox="0 0 24 24">
+        <path d="M12 2.5 14.3 9.7 21.5 12l-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.3L12 2.5Z">
+        </path>
+       </svg>
+      </span>
+      <span>
+       <strong>
+        Chào mừng bạn trở lại
+       </strong>
+       <small>
+        Quản lý đội ngũ, truyền cảm hứng mỗi ngày.
+       </small>
+      </span>
+     </div>
+     <div aria-hidden="true" class="art-grid">
+     </div>
+     <div aria-hidden="true" class="art-orbit orbit-one">
+     </div>
+     <div aria-hidden="true" class="art-orbit orbit-two">
+     </div>
+     <div aria-hidden="true" class="art-glow">
+     </div>
+    </div>
+    <div class="login-panel">
+     <div class="login-form-wrap">
+      <div class="mobile-brand brand">
+       <span class="brand-mark">
+        H
+       </span>
+       <span class="brand-name">
+        <strong>
+         HRM
+        </strong>
+        <small>
+         Quản lý nhân sự
+        </small>
+       </span>
+      </div>
+      <h2 id="login-title">
+       Đăng nhập
+      </h2>
+      <p class="muted">
+       Nhập thông tin tài khoản để tiếp tục.
+      </p>
+      <form id="login-form" novalidate="">
+       <label for="username">
+        Tên đăng nhập
+       </label>
+       <div class="input-wrap">
+        <span aria-hidden="true" class="input-icon">
+         <svg viewbox="0 0 24 24">
+          <circle cx="12" cy="8" r="3.5">
+          </circle>
+          <path d="M5 20c.8-3.5 3.2-5.2 7-5.2s6.2 1.7 7 5.2">
+          </path>
+         </svg>
+        </span>
+        <input autocomplete="username" id="username" placeholder="Nhập tên đăng nhập" required=""/>
+       </div>
+       <div class="label-row">
+        <label for="password">
+         Mật khẩu
+        </label>
+        <a href="#" id="forgot-link">
+         Quên mật khẩu?
+        </a>
+       </div>
+       <div class="input-wrap">
+        <span aria-hidden="true" class="input-icon">
+         <svg viewbox="0 0 24 24">
+          <rect height="11" rx="2" width="14" x="5" y="10">
+          </rect>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3">
+          </path>
+         </svg>
+        </span>
+        <input autocomplete="current-password" id="password" placeholder="Nhập mật khẩu" required="" type="password"/>
+        <button aria-label="Hiện mật khẩu" class="toggle-password" type="button">
+         <svg aria-hidden="true" viewbox="0 0 24 24">
+          <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z">
+          </path>
+          <circle cx="12" cy="12" r="2.5">
+          </circle>
+         </svg>
+        </button>
+       </div>
+       <button class="primary-button login-button" type="submit">
+        Đăng nhập
+        <svg aria-hidden="true" viewbox="0 0 24 24">
+         <path d="M5 12h14m-6-6 6 6-6 6">
+         </path>
+        </svg>
+       </button>
+      </form>
+      <div class="login-divider">
+       <span>
+        hoặc tiếp tục với
+       </span>
+      </div>
+      <button class="google-login" id="google-login" type="button">
+       <svg aria-hidden="true" viewbox="0 0 48 48">
+        <path d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" fill="#EA4335">
+        </path>
+        <path d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.89c-.58 2.96-2.26 5.48-4.73 7.18l7.63 5.91c4.45-4.11 7.19-10.17 7.19-17.56Z" fill="#4285F4">
+        </path>
+        <path d="M10.53 28.59A14.43 14.43 0 0 1 9.75 24c0-1.59.27-3.12.76-4.59l-7.98-6.19A23.91 23.91 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z" fill="#FBBC05">
+        </path>
+        <path d="M24 48c6.48 0 11.94-2.13 15.92-5.89l-7.63-5.91c-2.12 1.42-4.84 2.26-8.29 2.26-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" fill="#34A853">
+        </path>
+       </svg>
+       <span>
+        Đăng nhập bằng Google
+       </span>
+      </button>
+      <div class="login-footer">
+       © 2027 Nhân Sự · Bảo mật &amp; quyền riêng tư
+      </div>
+     </div>
+    </div>
+   </section>
+   <section aria-label="Trang quản lý nhân sự" class="dashboard-view hidden" id="dashboard-view">
+    <aside class="sidebar" id="sidebar">
+     <a class="brand sidebar-brand" href="/home">
+      <span class="brand-mark">
+       H
+      </span>
+      <span class="brand-name">
+       <strong>
+        HRM
+       </strong>
+       <small>
+        Quản lý nhân sự
+       </small>
+      </span>
+     </a>
+     <div class="workspace-label">
+      KHÔNG GIAN LÀM VIỆC
+     </div>
+     <nav aria-label="Điều hướng chính" class="main-nav">
+      <a class="nav-item active" data-page="Tổng quan" href="/home">
+       <span class="nav-icon">
+        ⌂
+       </span>
+       Tổng quan
+      </a>
+      <a class="nav-item" data-page="Nhân viên" href="/employees">
+       <span class="nav-icon">
+        ♓
+       </span>
+       Nhân viên
+      </a>
+      <a class="nav-item" data-page="Chấm công" href="/attendance">
+       <span class="nav-icon">
+        ◙
+       </span>
+       Chấm công
+      </a>
+      <a class="nav-item" data-page="Nghỉ phép" href="/leave">
+       <span class="nav-icon">
+        ▣
+       </span>
+       Nghỉ phép
+      </a>
+      <a class="nav-item" data-page="Lương &amp; phúc lợi" href="/payroll">
+       <span class="nav-icon">
+        $
+       </span>
+       Lương &amp; phúc lợi
+      </a>
+      <div class="nav-divider">
+      </div>
+      <a class="nav-item" data-page="Báo cáo" href="/reports">
+       <span class="nav-icon">
+        ▤
+       </span>
+       Báo cáo
+      </a>
+      <a class="nav-item" data-menu-key="settings" data-page="Cài đặt" href="/settings">
+       <span class="nav-icon">
+        ⚙
+       </span>
+       Cài đặt
+      </a>
+     </nav>
+     <div class="sidebar-bottom">
+      <div class="help-card">
+       <span class="help-icon">
+        i
+       </span>
+       <strong>
+        Cần hỗ trợ?
+       </strong>
+       <small>
+        Đội ngũ của chúng tôi luôn sẵn sàng.
+       </small>
+       <a href="mailto:hotro@nhansu.example">
+        Liên hệ hỗ trợ →
+       </a>
+      </div>
+      <div class="user-account" id="user-account">
+       <button aria-controls="user-account-dropdown" aria-expanded="false" class="user-mini" id="user-menu-toggle" type="button">
+        <span class="avatar avatar-admin">
+        </span>
+        <span class="user-meta">
+         <strong>
+         </strong>
+         <small>
+          Quản trị viên
+         </small>
+        </span>
+        <span aria-hidden="true" class="user-menu">
+         <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+          <path d="m6 9 6 6 6-6">
+          </path>
+         </svg>
+        </span>
+       </button>
+       <div class="user-account-dropdown hidden" id="user-account-dropdown">
+        <div class="account-dropdown-info">
+         <strong class="account-dropdown-name">
+          Quản trị viên HRM
+         </strong>
+         <small class="account-dropdown-role">
+          Quản trị viên
+         </small>
+        </div>
+        <button class="account-logout" id="logout-button" type="button">
+         ↪ Đăng xuất
+        </button>
+       </div>
+      </div>
+     </div>
+    </aside>
+    <div class="main-column">
+     <main class="dashboard-content" id="home">
+      <div class="welcome-row">
+       <div>
+        <div class="eyebrow eyebrow-blue">
+         THỨ BẢY, 19 THÁNG 12, 2026
+        </div>
+        <h1>
+         Chào mừng, Quản trị viên HRM ✦
+        </h1>
+        <p class="muted">
+         Đây là những gì đang diễn ra với đội ngũ của bạn hôm nay.
+        </p>
+       </div>
+       <button class="primary-button add-button" id="add-employee">
+        ＋ Thêm nhân viên
+       </button>
+      </div>
+      <section aria-label="Th?ng kÃª nhÃ¢n s?" class="stats-grid">
+       <article class="stat-card">
+        <div class="stat-heading">
+         <span>
+          Tổng nhân viên
+         </span>
+         <span class="stat-icon icon-blue">
+          ↗
+         </span>
+        </div>
+        <div class="stat-value">
+         128
+         <span class="stat-unit">
+          người
+         </span>
+        </div>
+        <div class="stat-foot">
+         <span class="trend-up">
+          ↑ 8,2%
+         </span>
+         <span>
+          so với tháng trước
+         </span>
+        </div>
+        <div class="mini-bars bars-blue">
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+        </div>
+       </article>
+       <article class="stat-card">
+        <div class="stat-heading">
+         <span>
+          Đang làm hôm nay
+         </span>
+         <span class="stat-icon icon-green">
+          ◷
+         </span>
+        </div>
+        <div class="stat-value">
+         112
+         <span class="stat-unit">
+          người
+         </span>
+        </div>
+        <div class="stat-foot">
+         <span class="trend-up">
+          87,5%
+         </span>
+         <span>
+          tỷ lệ có mặt
+         </span>
+        </div>
+        <div class="mini-bars bars-green">
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+        </div>
+       </article>
+       <article class="stat-card">
+        <div class="stat-heading">
+         <span>
+          Đơn nghỉ chờ duyệt
+         </span>
+         <span class="stat-icon icon-amber">
+          ▣
+         </span>
+        </div>
+        <div class="stat-value">
+         04
+         <span class="stat-unit">
+          đơn
+         </span>
+        </div>
+        <div class="stat-foot">
+         <span class="trend-neutral">
+          Cần xử lý
+         </span>
+         <span>
+          trong hôm nay
+         </span>
+        </div>
+        <div class="mini-bars bars-amber">
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+        </div>
+       </article>
+       <article class="stat-card">
+        <div class="stat-heading">
+         <span>
+          Tuyển dụng mở
+         </span>
+         <span class="stat-icon icon-purple">
+          ＋
+         </span>
+        </div>
+        <div class="stat-value">
+         06
+         <span class="stat-unit">
+          vị trí
+         </span>
+        </div>
+        <div class="stat-foot">
+         <span class="trend-purple">
+          12 ứng viên mới
+         </span>
+         <span>
+          tuần này
+         </span>
+        </div>
+        <div class="mini-bars bars-purple">
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+         <i>
+         </i>
+        </div>
+       </article>
+      </section>
+      <section class="dashboard-grid">
+       <article class="panel">
+        <div class="panel-header">
+         <div>
+          <h2>
+           Tình hình chấm công
+          </h2>
+          <p class="muted">
+           Tổng quan nhân viên hôm nay
+          </p>
+         </div>
+         <button class="select-button" id="attendance-period">
+          Hôm nay
+         </button>
+        </div>
+        <div class="attendance-content">
+         <div class="donut">
+          <div class="donut-inner">
+           <strong>
+            128
+           </strong>
+           <span>
+            nhÃ¢n viÃªn
+           </span>
+          </div>
+         </div>
+         <div class="attendance-legend">
+          <div>
+           <i class="legend-dot dot-present">
+           </i>
+           <span>
+            Có mặt
+           </span>
+           <strong>
+            112
+            <small>
+             (87,5%)
+            </small>
+           </strong>
+          </div>
+          <div>
+           <i class="legend-dot dot-late">
+           </i>
+           <span>
+            Đi muộn
+           </span>
+           <strong>
+            08
+            <small>
+             (6,3%)
+            </small>
+           </strong>
+          </div>
+          <div>
+           <i class="legend-dot dot-leave">
+           </i>
+           <span>
+            Nghỉ phép
+           </span>
+           <strong>
+            05
+            <small>
+             (3,9%)
+            </small>
+           </strong>
+          </div>
+          <div>
+           <i class="legend-dot dot-absent">
+           </i>
+           <span>
+            Chưa chấm công
+           </span>
+           <strong>
+            03
+            <small>
+             (2,3%)
+            </small>
+           </strong>
+          </div>
+         </div>
+        </div>
+        <a class="panel-link" href="/attendance">
+         Xem bảng chấm công →
+        </a>
+       </article>
+       <article class="panel">
+        <div class="panel-header">
+         <div>
+          <h2>
+           Đơn nghỉ phép mới
+          </h2>
+          <p class="muted">
+           Có 04 đơn cần bạn phê duyệt
+          </p>
+         </div>
+         <a class="text-link" href="/leave">
+          Xem tất cả →
+         </a>
+        </div>
+        <div class="leave-list">
+         <div class="leave-row">
+          <span class="avatar avatar-coral">
+           AT
+          </span>
+          <span class="leave-person">
+           <strong>
+            Anh Tuấn
+           </strong>
+           <small>
+            Kinh doanh · Phép năm
+           </small>
+          </span>
+          <span class="leave-days">
+           20–21/12
+           <small>
+            2 ngÃ y
+           </small>
+          </span>
+          <button aria-label="Duyệt đơn Anh Tuấn" class="approve-button">
+           ✓
+          </button>
+         </div>
+         <div class="leave-row">
+          <span class="avatar avatar-lilac">
+           HN
+          </span>
+          <span class="leave-person">
+           <strong>
+            Hà Ngọc
+           </strong>
+           <small>
+            Thiết kế · Phép năm
+           </small>
+          </span>
+          <span class="leave-days">
+           23/12
+           <small>
+            1 ngÃ y
+           </small>
+          </span>
+          <button aria-label="Duyệt đơn Hà Ngọc" class="approve-button">
+           ✓
+          </button>
+         </div>
+         <div class="leave-row">
+          <span class="avatar avatar-mint">
+           QM
+          </span>
+          <span class="leave-person">
+           <strong>
+            Quốc Minh
+           </strong>
+           <small>
+            Công nghệ · Việc riêng
+           </small>
+          </span>
+          <span class="leave-days">
+           24/12
+           <small>
+            1 ngÃ y
+           </small>
+          </span>
+          <button aria-label="Duyệt đơn Quốc Minh" class="approve-button">
+           ✓
+          </button>
+         </div>
+        </div>
+        <button class="panel-link button-link" id="show-leaves">
+         Xem 1 đơn còn lại →
+        </button>
+       </article>
+       <article class="panel employees-panel">
+        <div class="panel-header">
+         <div>
+          <h2>
+           Nhân viên mới
+          </h2>
+          <p class="muted">
+           Các thành viên vừa gia nhập
+          </p>
+         </div>
+         <a class="text-link" href="/employees">
+          Tất cả →
+         </a>
+        </div>
+        <div class="table-wrap">
+         <table>
+          <thead>
+           <tr>
+            <th>
+             NHÂN VIÊN
+            </th>
+            <th>
+             PHÒNG BAN
+            </th>
+            <th>
+             NGÀY VÀO LÀM
+            </th>
+            <th>
+             TRẠNG THÁI
+            </th>
+           </tr>
+          </thead>
+          <tbody>
+           <tr>
+            <td>
+             <span class="table-person">
+              <span class="avatar avatar-sky">
+               PL
+              </span>
+              <span>
+               <strong>
+                Phương Linh
+               </strong>
+               <small>
+                NV-0129
+               </small>
+              </span>
+             </span>
+            </td>
+            <td>
+             Marketing
+            </td>
+            <td>
+             16/12/2026
+            </td>
+            <td>
+             <span class="status-pill">
+              Đang làm
+             </span>
+            </td>
+           </tr>
+           <tr>
+            <td>
+             <span class="table-person">
+              <span class="avatar avatar-gold">
+               TD
+              </span>
+              <span>
+               <strong>
+                Tuấn Dũng
+               </strong>
+               <small>
+                NV-0128
+               </small>
+              </span>
+             </span>
+            </td>
+            <td>
+             Công nghệ
+            </td>
+            <td>
+             12/12/2026
+            </td>
+            <td>
+             <span class="status-pill">
+              Đang làm
+             </span>
+            </td>
+           </tr>
+           <tr>
+            <td>
+             <span class="table-person">
+              <span class="avatar avatar-rose">
+               MY
+              </span>
+              <span>
+               <strong>
+                Mai Yến
+               </strong>
+               <small>
+                NV-0127
+               </small>
+              </span>
+             </span>
+            </td>
+            <td>
+             Nhân sự
+            </td>
+            <td>
+             09/12/2026
+            </td>
+            <td>
+             <span class="status-pill">
+              Đang làm
+             </span>
+            </td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </article>
+       <article class="panel activity-panel">
+        <div class="panel-header">
+         <div>
+          <h2>
+           Hoạt động gần đây
+          </h2>
+          <p class="muted">
+           Cập nhật mới nhất trong hệ thống
+          </p>
+         </div>
+         <button aria-label="Tùy chọn" class="icon-button">
+          •••
+         </button>
+        </div>
+        <div class="activity-list">
+         <div class="activity-item">
+          <span class="activity-icon activity-blue">
+           ＋
+          </span>
+          <span>
+           <strong>
+            Nhân viên mới được thêm
+           </strong>
+           <small>
+            Phương Linh · Phòng Marketing
+           </small>
+          </span>
+          <time>
+           10 phút trước
+          </time>
+         </div>
+         <div class="activity-item">
+          <span class="activity-icon activity-green">
+           ✓
+          </span>
+          <span>
+           <strong>
+            Đơn nghỉ phép đã duyệt
+           </strong>
+           <small>
+            Ngọc Mai · Phép năm (1 ngày)
+           </small>
+          </span>
+          <time>
+           35 phút trước
+          </time>
+         </div>
+         <div class="activity-item">
+          <span class="activity-icon activity-violet">
+           ₫
+          </span>
+          <span>
+           <strong>
+            Bảng lương tháng 12 đã tạo
+           </strong>
+           <small>
+            128 nhân viên · Chờ kiểm tra
+           </small>
+          </span>
+          <time>
+           2 giờ trước
+          </time>
+         </div>
+        </div>
+       </article>
+      </section>
+      <footer class="dashboard-footer">
+       <span>
+        © 2027 Nhân Sự · Hệ thống quản lý nhân sự
+       </span>
+       <span>
+        Phiên bản 1.0.0
+        <i>
+        </i>
+        Trạng thái hệ thống:
+        <strong>
+         Hoạt động tốt
+        </strong>
+       </span>
+      </footer>
+     </main>
+    </div>
+   </section>
+   <section aria-label="Trang chấm công nhân viên" class="employee-dashboard hidden" id="employee-dashboard">
+    <header class="employee-topbar">
+     <a class="brand employee-brand" href="/home">
+      <span class="brand-mark">
+       H
+      </span>
+      <span class="brand-name">
+       <strong>
+        HRM
+       </strong>
+       <small>
+        Quản lý nhân sự
+       </small>
+      </span>
+     </a>
+     <div class="employee-top-actions">
+      <span class="employee-role">
+       NHÂN VIÊN
+      </span>
+      <span class="avatar employee-avatar">
+       NA
+      </span>
+      <span class="employee-name">
+       Nguyễn An
+      </span>
+      <button class="employee-logout" id="employee-logout">
+       Đăng xuất
+      </button>
+     </div>
+    </header>
+    <main class="employee-content">
+     <div class="employee-welcome">
+      <div>
+       <span class="eyebrow eyebrow-blue">
+        CỔNG NHÂN VIÊN
+       </span>
+       <h1>
+        Xin chÃ o, Nguyễn An
+        <span>
+         ?
+        </span>
+       </h1>
+       <p class="muted">
+        Chúc bạn một ngày làm việc hiệu quả.
+       </p>
+      </div>
+      <div class="employee-date">
+       <span>
+        HÃ”M NAY
+       </span>
+       <strong id="employee-date">
+        Thứ Hai, 19 tháng 12, 2026
+       </strong>
+      </div>
+     </div>
+     <section class="employee-summary">
+      <article class="employee-clock-card">
+       <div class="clock-card-top">
+        <div>
+         <span class="clock-label">
+          CHẤM CÔNG HÔM NAY
+         </span>
+         <div class="live-time" id="live-clock">
+          --:--:--
+         </div>
+         <div class="clock-date" id="clock-date">
+          Đang cập nhật thời gian
+         </div>
+        </div>
+        <span class="clock-status" id="clock-status">
+         Chưa vào ca
+        </span>
+       </div>
+       <div class="shift-details">
+        <div>
+         <span>
+          CA LÀM VIỆC
+         </span>
+         <strong>
+          08:00 Â– 17:00
+         </strong>
+        </div>
+        <div>
+         <span>
+          GIỜ VÀO
+         </span>
+         <strong id="checkin-time">
+          --:--
+         </strong>
+        </div>
+        <div>
+         <span>
+          GIỜ RA
+         </span>
+         <strong id="checkout-time">
+          --:--
+         </strong>
+        </div>
+       </div>
+       <button class="clock-action" id="clock-action">
+        <svg aria-hidden="true" viewbox="0 0 24 24">
+         <circle cx="12" cy="12" r="9">
+         </circle>
+         <path d="M12 7v5l3 2">
+         </path>
+        </svg>
+        <span>
+         Chấm công vào
+        </span>
+       </button>
+       <p class="clock-helper" id="clock-helper">
+        Nhấn nút khi bạn bắt đầu ca làm việc.
+       </p>
+      </article>
+      <article class="employee-side-card">
+       <div class="side-card-heading">
+        <span class="side-icon leave-icon">
+         ?
+        </span>
+        <span>
+         <small>
+          PHÉP NĂM CÒN LẠI
+         </small>
+         <strong>
+          10
+          <em>
+           / 12 ngÃ y
+          </em>
+         </strong>
+        </span>
+       </div>
+       <div class="leave-progress">
+        <span>
+        </span>
+       </div>
+       <p>
+        Bạn đã sử dụng 2 ngày phép trong năm nay.
+       </p>
+       <button class="secondary-action" id="request-leave">
+        + Tạo đơn xin nghỉ phép
+       </button>
+       <div class="side-card-divider">
+       </div>
+       <div class="next-shift">
+        <span class="side-icon calendar-icon">
+         ?
+        </span>
+        <span>
+         <small>
+          CA TIẾP THEO
+         </small>
+         <strong>
+          NgÃ y mai Â· 08:00 Â– 17:00
+         </strong>
+        </span>
+       </div>
+      </article>
+     </section>
+     <section class="employee-lower">
+      <article class="employee-panel">
+       <div class="employee-panel-heading">
+        <div>
+         <h2>
+          Lịch sử chấm công
+         </h2>
+         <p>
+          Thông tin chấm công gần đây của bạn
+         </p>
+        </div>
+        <button class="period-chip">
+         ThÃ¡ng nÃ y?
+        </button>
+       </div>
+       <div class="employee-table-wrap">
+        <table class="employee-table">
+         <thead>
+          <tr>
+           <th>
+            NGÀY
+           </th>
+           <th>
+            GIỜ VÀO
+           </th>
+           <th>
+            GIỜ RA
+           </th>
+           <th>
+            TỔNG GIỜ
+           </th>
+           <th>
+            TRẠNG THÁI
+           </th>
+          </tr>
+         </thead>
+         <tbody>
+          <tr>
+           <td>
+            <strong>
+             Thứ Sáu, 18/12
+            </strong>
+           </td>
+           <td>
+            07:56
+           </td>
+           <td>
+            17:04
+           </td>
+           <td>
+            8 giờ 08 phút
+           </td>
+           <td>
+            <span class="attendance-pill on-time">
+             Đúng giờ
+            </span>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            <strong>
+             Thứ Năm, 17/12
+            </strong>
+           </td>
+           <td>
+            08:02
+           </td>
+           <td>
+            17:10
+           </td>
+           <td>
+            8 giờ 08 phút
+           </td>
+           <td>
+            <span class="attendance-pill on-time">
+             Đúng giờ
+            </span>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            <strong>
+             Thứ Tư, 16/12
+            </strong>
+           </td>
+           <td>
+            08:12
+           </td>
+           <td>
+            17:01
+           </td>
+           <td>
+            7 giờ 49 phút
+           </td>
+           <td>
+            <span class="attendance-pill late-pill">
+             Đi muộn
+            </span>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            <strong>
+             Thứ Ba, 15/12
+            </strong>
+           </td>
+           <td>
+            07:58
+           </td>
+           <td>
+            17:03
+           </td>
+           <td>
+            8 giờ 05 phút
+           </td>
+           <td>
+            <span class="attendance-pill on-time">
+             Đúng giờ
+            </span>
+           </td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+       <a class="employee-view-all" href="/attendance">
+        Xem toàn bộ lịch sử →
+       </a>
+      </article>
+      <article class="employee-panel month-panel">
+       <div class="employee-panel-heading">
+        <div>
+         <h2>
+          Tổng quan tháng 12
+         </h2>
+         <p>
+          Kết quả làm việc của bạn
+         </p>
+        </div>
+       </div>
+       <div class="month-metrics">
+        <div>
+         <span class="metric-icon present-metric">
+          ?
+         </span>
+         <span>
+          <strong>
+           18
+          </strong>
+          <small>
+           Ngày công
+          </small>
+         </span>
+        </div>
+        <div>
+         <span class="metric-icon hours-metric">
+          ?
+         </span>
+         <span>
+          <strong>
+           142.5
+          </strong>
+          <small>
+           Giờ làm việc
+          </small>
+         </span>
+        </div>
+        <div>
+         <span class="metric-icon leave-metric">
+          ?
+         </span>
+         <span>
+          <strong>
+           02
+          </strong>
+          <small>
+           Ngày nghỉ phép
+          </small>
+         </span>
+        </div>
+       </div>
+       <div class="employee-notice">
+        <span>
+         ?
+        </span>
+        <p>
+         Nhắc nhở — Hãy chấm công ra khi kết thúc ca nhé.
+        </p>
+       </div>
+      </article>
+     </section>
+     <footer class="employee-footer">
+      © 2027 HRM · Dữ liệu minh họa cho giao diện mẫu
+     </footer>
+    </main>
+   </section>
+   <div aria-live="polite" class="toast" id="toast" role="status">
+   </div>
+  </main>
+  <script src="/js/vendor/sweetalert2/sweetalert2.all.min.js">
+  </script>
+  <script src="/js/shared-shell.js?v=1">
+  </script>
+  <script src="/js/permissions.js?v=1">
+  </script>
+  <script src="/js/menu.js?v=1">
+  </script>
+  <script src="/js/app.js?v=51">
+  </script>
+ </body>
+</html>

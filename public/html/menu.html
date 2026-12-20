@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#f4f7fb" name="theme-color"/>
+  <link href="/img/favicon.svg" rel="icon" type="image/svg+xml"/>
+  <title>
+   Quản lý menu — HRM Quản lý nhân sự
+  </title>
+  <link href="/css/styles.css?v=35" rel="stylesheet"/>
+ </head>
+ <body>
+  <section aria-label="Trang quản lý nhân sự" class="dashboard-view" id="dashboard-view">
+   <aside class="sidebar" id="sidebar">
+    <a class="brand sidebar-brand" href="/home">
+     <span class="brand-mark">
+      H
+     </span>
+     <span class="brand-name">
+      <strong>
+       HRM
+      </strong>
+      <small>
+       Quản lý nhân sự
+      </small>
+     </span>
+    </a>
+    <div class="workspace-label">
+     KHÔNG GIAN LÀM VIỆC
+    </div>
+    <nav aria-label="Điều hướng chính" class="main-nav">
+     <a class="nav-item active" data-page="Tổng quan" href="/home">
+      <span class="nav-icon">
+       ⌂
+      </span>
+      Tổng quan
+     </a>
+     <a class="nav-item" data-page="Nhân viên" href="/employees">
+      <span class="nav-icon">
+       ♓
+      </span>
+      Nhân viên
+     </a>
+     <a class="nav-item" data-page="Chấm công" href="/attendance">
+      <span class="nav-icon">
+       ◙
+      </span>
+      Chấm công
+     </a>
+     <a class="nav-item" data-page="Nghỉ phép" href="/leave">
+      <span class="nav-icon">
+       ▣
+      </span>
+      Nghỉ phép
+     </a>
+     <a class="nav-item" data-page="Lương &amp; phúc lợi" href="/payroll">
+      <span class="nav-icon">
+       $
+      </span>
+      Lương &amp; phúc lợi
+     </a>
+     <div class="nav-divider">
+     </div>
+     <a class="nav-item" data-page="Báo cáo" href="/reports">
+      <span class="nav-icon">
+       ▤
+      </span>
+      Báo cáo
+     </a>
+     <a class="nav-item" data-menu-key="settings" data-page="Cài đặt" href="/settings">
+      <span class="nav-icon">
+       ⚙
+      </span>
+      Cài đặt
+     </a>
+    </nav>
+    <div class="sidebar-bottom">
+     <div class="help-card">
+      <span class="help-icon">
+       i
+      </span>
+      <strong>
+       Cần hỗ trợ?
+      </strong>
+      <small>
+       Đội ngũ của chúng tôi luôn sẵn sàng.
+      </small>
+      <a href="mailto:hotro@nhansu.example">
+       Liên hệ hỗ trợ →
+      </a>
+     </div>
+     <div class="user-account" id="user-account">
+      <button aria-controls="user-account-dropdown" aria-expanded="false" class="user-mini" id="user-menu-toggle" type="button">
+       <span class="avatar avatar-admin">
+       </span>
+       <span class="user-meta">
+        <strong>
+        </strong>
+        <small>
+         Quản trị viên
+        </small>
+       </span>
+       <span aria-hidden="true" class="user-menu">
+        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+         <path d="m6 9 6 6 6-6">
+         </path>
+        </svg>
+       </span>
+      </button>
+      <div class="user-account-dropdown hidden" id="user-account-dropdown">
+       <div class="account-dropdown-info">
+        <strong class="account-dropdown-name">
+         Quản trị viên HRM
+        </strong>
+        <small class="account-dropdown-role">
+         Quản trị viên
+        </small>
+       </div>
+       <button class="account-logout" id="logout-button" type="button">
+        ↪ Đăng xuất
+       </button>
+      </div>
+     </div>
+    </div>
+   </aside>
+   <div class="main-column">
+    <main class="settings-page hidden" id="settings-page">
+     <div class="settings-heading">
+      <div>
+       <span class="eyebrow eyebrow-blue">
+        QUẢN TRỊ HỆ THỐNG
+       </span>
+       <h1>
+        Cấu hình
+       </h1>
+       <p class="muted">
+        Thiết lập giao diện và điều hướng phù hợp với tài khoản của bạn.
+       </p>
+      </div>
+      <a class="primary-button add-button" href="/settings/menus" id="manage-menus-button">
+       <span aria-hidden="true" class="nav-icon">
+        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24">
+         <circle cx="12" cy="12" r="3">
+         </circle>
+         <path d="m19 13 2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h5v2l2 1 2-1 2 4-2 1z">
+         </path>
+        </svg>
+       </span>
+       Quản lý menu
+      </a>
+     </div>
+     <div class="settings-frame">
+      <section class="settings-content">
+       <section class="settings-section hidden" data-settings-panel="menu-management">
+        <div class="settings-section-heading">
+         <div>
+          <span class="eyebrow eyebrow-blue">
+           ĐIỀU HƯỚNG
+          </span>
+          <h2>
+           Quản lý menu
+          </h2>
+          <p>
+           Sắp xếp, thêm, chỉnh sửa hoặc xóa các mục menu.
+          </p>
+         </div>
+         <a class="secondary-settings-button" href="/settings" id="back-menu-settings">
+          Quay lại cấu hình
+         </a>
+        </div>
+        <div class="menu-manager-toolbar">
+         <span id="menu-manager-count">
+          Danh sách menu
+         </span>
+         <button class="primary-button add-button" id="add-menu-button" type="button">
+          ＋ Thêm menu
+         </button>
+        </div>
+        <div class="menu-manager-table-wrap">
+         <table class="menu-manager-table">
+          <thead>
+           <tr>
+            <th>
+             VỊ TRÍ
+            </th>
+            <th>
+             TÊN MENU
+            </th>
+            <th>
+             ĐƯỜNG DẪN
+            </th>
+            <th>
+             PHẠM VI
+            </th>
+            <th>
+             THAO TÁC
+            </th>
+           </tr>
+          </thead>
+          <tbody id="menu-manager-rows">
+          </tbody>
+         </table>
+        </div>
+        <footer class="menu-manager-footer">
+         <span>
+          Dùng nút lên/xuống để đổi thứ tự hiển thị.
+         </span>
+        </footer>
+       </section>
+       <section class="settings-section hidden" data-settings-panel="menu-editor">
+        <div class="settings-section-heading">
+         <div>
+          <span class="eyebrow eyebrow-blue">
+           ĐIỀU HƯỚNG
+          </span>
+          <h2 id="menu-editor-title">
+           Thêm menu
+          </h2>
+          <p>
+           Điền thông tin để cập nhật mục điều hướng.
+          </p>
+         </div>
+         <button class="secondary-settings-button" id="cancel-menu-editor-top" type="button">
+          Đóng
+         </button>
+        </div>
+        <form class="menu-edit-form" id="menu-editor-form">
+         <input id="menu-edit-id" type="hidden"/>
+         <input id="menu-edit-key" type="hidden"/>
+         <label>
+          Tên hiển thị
+          <input id="menu-edit-label" placeholder="Tên menu" required=""/>
+         </label>
+         <label>
+          Đường dẫn
+          <input id="menu-edit-route" placeholder="#duong-dan"/>
+         </label>
+         <label>
+          Biểu tượng
+          <select id="menu-edit-icon">
+           <option value="grid">
+            Tổng quan
+           </option>
+           <option value="users">
+            Nhân viên
+           </option>
+           <option value="clock">
+            Chấm công
+           </option>
+           <option value="calendar">
+            Lịch / nghỉ phép
+           </option>
+           <option value="wallet">
+            Lương &amp; phúc lợi
+           </option>
+           <option value="chart">
+            Báo cáo
+           </option>
+           <option value="settings">
+            Cài đặt
+           </option>
+          </select>
+         </label>
+         <label>
+          Menu cha
+          <select id="menu-edit-parent">
+          </select>
+         </label>
+         <label>
+          Quyền truy cập
+          <select id="menu-edit-permission">
+           <option value="all">
+            Tất cả
+           </option>
+           <option value="admin">
+            Quản trị
+           </option>
+           <option value="employee">
+            Nhân viên
+           </option>
+          </select>
+         </label>
+         <label>
+          Thứ tự
+          <input id="menu-edit-order" min="1" type="number"/>
+         </label>
+         <label class="menu-edit-visible">
+          <input id="menu-edit-visible" type="checkbox"/>
+          Hiển thị menu
+         </label>
+         <div class="menu-editor-actions">
+          <button class="secondary-settings-button" id="cancel-menu-editor" type="button">
+           Hủy
+          </button>
+          <button class="primary-button add-button" type="submit">
+           Lưu menu
+          </button>
+         </div>
+        </form>
+       </section>
+      </section>
+     </div>
+    </main>
+   </div>
+  </section>
+  <div aria-live="polite" class="toast" id="toast" role="status">
+  </div>
+  <script src="/js/vendor/sweetalert2/sweetalert2.all.min.js">
+  </script>
+  <script src="/js/shared-shell.js?v=1">
+  </script>
+  <script src="/js/permissions.js?v=1">
+  </script>
+  <script src="/js/menu.js?v=1">
+  </script>
+  <script src="/js/app.js?v=52">
+  </script>
+ </body>
+</html>

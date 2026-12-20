@@ -1,0 +1,352 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const mysql = require('mysql2/promise');
+const bcrypt = require('bcryptjs');
+const createUserModel = require('./models/users');
+const createSettingsModel = require('./models/settings');
+const createAccountModel = require('./models/accounts');
+const createMenuModel = require('./models/menus');
+const { routePages } = require('./routes/pages');
+const { renderMenuNavigation } = require('./routes/menuNavigation');
+const root = __dirname;
+const publicRoot = path.join(root, 'public');
+const htmlRoot = path.join(publicRoot, 'html');
+const appHtmlPath = path.join(htmlRoot, 'index.html');
+const loginHtmlPath = path.join(htmlRoot, 'login.html');
+const adminHomeHtmlPath = path.join(htmlRoot, 'home-admin.html');
+const userHomeHtmlPath = path.join(htmlRoot, 'home-user.html');
+const employeesHtmlPath = path.join(htmlRoot, 'employees.html');
+const settingsHtmlPath = path.join(htmlRoot, 'setting.html');
+const menuHtmlPath = path.join(htmlRoot, 'menu.html');
+const routeHtmlFiles = {
+  employees: employeesHtmlPath,
+  attendance: path.join(htmlRoot, 'attendance.html'),
+  leave: path.join(htmlRoot, 'leave.html'),
+  payroll: path.join(htmlRoot, 'payroll.html'),
+  reports: path.join(htmlRoot, 'reports.html'),
+  'settings-general': settingsHtmlPath,
+  'settings-menu': path.join(htmlRoot, 'settings-menu.html'),
+  'settings-account': path.join(htmlRoot, 'accounts.html'),
+  'account-editor': path.join(htmlRoot, 'account-editor.html'),
+  'menu-management': menuHtmlPath
+};
+function loadEnv(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  for (const line of fs.readFileSync(filePath, 'utf8').split(/\r?\n/)) {
+    const entry = line.trim();
+    if (!entry || entry.startsWith('#')) continue;
+    const separator = entry.indexOf('=');
+    if (separator < 1) continue;
+    const key = entry.slice(0, separator).trim();
+    let value = entry.slice(separator + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
+}
+loadEnv(path.join(root, '.env'));
+
+const host = process.env.HOST || '0.0.0.0';
+const port = Number(process.env.PORT) || 3000;
+const appName = process.env.APP_NAME || 'Nhân Sự 2027';
+const dbPool = mysql.createPool({ host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT) || 3306, database: process.env.DB_NAME, user: process.env.DB_USER, password: process.env.DB_PASSWORD || '', charset: process.env.DB_CHARSET || 'utf8mb4', waitForConnections: true, connectionLimit: 10, queueLimit: 0 });
+const userModel = createUserModel(dbPool);
+const settingsModel = createSettingsModel(dbPool);
+const accountModel = createAccountModel(dbPool);
+const menuModel = createMenuModel(dbPool);
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
+
+const mimeTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf' };
+const cookieName = 'hrm_session';
+const sessionMaxAge = 8 * 60 * 60;
+
+function sendJson(res, status, payload, headers = {}) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers });
+  res.end(JSON.stringify(payload));
+}
+function parseCookies(header = '') {
+  return Object.fromEntries(header.split(';').map(part => part.trim().split(/=(.*)/s).slice(0, 2)).filter(([key, value]) => key && value !== undefined).map(([key, value]) => [key, decodeURIComponent(value)]));
+}
+function sign(value) { return crypto.createHmac('sha256', sessionSecret).update(value).digest('base64url'); }
+function createSession(user) {
+  const payload = Buffer.from(JSON.stringify({ id: user.id, username: user.username, full_name: user.full_name, role: user.role, exp: Math.floor(Date.now() / 1000) + sessionMaxAge })).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+function readSession(req) {
+  const token = parseCookies(req.headers.cookie)[cookieName];
+  if (!token) return null;
+  const [payload, signature] = token.split('.');
+  if (!payload || !signature) return null;
+  const expected = Buffer.from(sign(payload));
+  const received = Buffer.from(signature);
+  if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) return null;
+  try {
+    const user = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return user.exp > Math.floor(Date.now() / 1000) ? user : null;
+  } catch { return null; }
+}
+function sessionCookie(value, maxAge = sessionMaxAge) {
+  return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
+}
+async function readBody(req) {
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 16_384) throw new Error('Body too large');
+  }
+  return body ? JSON.parse(body) : {};
+}
+async function queryUser(username) {
+  return userModel.findActiveByUsername(username);
+}
+function publicUser(row) {
+  return { id: Number(row.id), username: row.username, full_name: row.full_name, role: row.role, menu_orientation: row.menu_orientation === 'horizontal' ? 'horizontal' : 'vertical' };
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
+function userInitials(value) {
+  return String(value || '').trim().split(/\s+/).slice(-2).map(part => part[0] || '').join('').toLocaleUpperCase('vi');
+}
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = url.pathname;
+  try {
+    if (pathname.startsWith('/api/')) {
+      if (req.method === 'POST' && pathname === '/api/login') {
+        const body = await readBody(req);
+        if (typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username.trim() || !body.password) return sendJson(res, 400, { ok: false, message: 'Vui lÃ²ng nháº­p tÃªn Ä‘Äƒng nháº­p vÃ  máº­t kháº©u.' });
+        const account = await queryUser(body.username.trim());
+        const hash = account?.password_hash ? String(account.password_hash).replace(/^\$2y\$/, '$2b$') : '';
+        if (!account || !bcrypt.compareSync(body.password, hash)) return sendJson(res, 401, { ok: false, message: 'TÃªn Ä‘Äƒng nháº­p hoáº·c máº­t kháº©u khÃ´ng chÃ­nh xÃ¡c.' });
+        const user = publicUser(account);
+        return sendJson(res, 200, { ok: true, user }, { 'Set-Cookie': sessionCookie(createSession(user)) });
+      }
+      if (req.method === 'GET' && pathname === '/api/settings/menu-layout') {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        const orientation = await settingsModel.getMenuOrientation(user.id);
+        return sendJson(res, 200, { ok: true, orientation });
+      }
+      if (req.method === 'POST' && pathname === '/api/settings/menu-layout') {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Báº¡n khÃ´ng cÃ³ quyá»n thay Ä‘á»•i cáº¥u hÃ¬nh.' });
+        const body = await readBody(req);
+        if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'Kiá»ƒu menu khÃ´ng há»£p lá»‡.' });
+        await settingsModel.saveMenuOrientation(user.id, body.orientation);
+        return sendJson(res, 200, { ok: true, orientation: body.orientation });
+      }
+      if (pathname.startsWith('/api/admin/accounts')) {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý tài khoản.' });
+        const accountIdMatch = pathname.match(/^\/api\/admin\/accounts\/(\d+)$/);
+        if (req.method === 'GET' && pathname === '/api/admin/accounts') {
+          const accounts = await accountModel.list();
+          const roles = await accountModel.listRoles();
+          return sendJson(res, 200, { ok: true, accounts, roles });
+        }
+        if (req.method === 'POST' && pathname === '/api/admin/accounts') {
+          const body = await readBody(req);
+          const username = String(body.username || '').trim();
+          const fullName = String(body.full_name || '').trim();
+          const password = String(body.password || '');
+          const roleId = Number(body.role_id);
+          if (!/^[a-zA-Z0-9_.-]{3,80}$/.test(username) || !fullName || password.length < 8 || !Number.isInteger(roleId)) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập tên đăng nhập hợp lệ, họ tên, vai trò và mật khẩu từ 8 ký tự.' });
+          if (!await accountModel.roleExists(roleId)) return sendJson(res, 400, { ok: false, message: 'Vai trò không hợp lệ.' });
+          if (await accountModel.usernameExists(username)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã được sử dụng.' });
+          const passwordHash = bcrypt.hashSync(password, 12);
+          const result = await accountModel.create({ username, fullName, passwordHash, roleId, isActive: body.is_active === false ? 0 : 1 });
+          return sendJson(res, 201, { ok: true, id: result.insertId });
+        }
+        if (req.method === 'PUT' && accountIdMatch) {
+          const accountId = Number(accountIdMatch[1]);
+          const body = await readBody(req);
+          const username = String(body.username || '').trim();
+          const fullName = String(body.full_name || '').trim();
+          const password = String(body.password || '');
+          const roleId = Number(body.role_id);
+          if (!/^[a-zA-Z0-9_.-]{3,80}$/.test(username) || !fullName || !Number.isInteger(roleId) || (password && password.length < 8)) return sendJson(res, 400, { ok: false, message: 'Thông tin tài khoản không hợp lệ. Mật khẩu mới cần ít nhất 8 ký tự.' });
+          const currentAccount = await accountModel.findForUpdate(accountId);
+          if (!currentAccount) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy tài khoản.' });
+          if (accountId === Number(user.id) && (username !== currentAccount.username || body.is_active === false || roleId !== Number(currentAccount.role_id))) return sendJson(res, 400, { ok: false, message: 'Không thể đổi tên đăng nhập, khóa hoặc đổi vai trò của tài khoản đang đăng nhập.' });
+          if (currentAccount.role === 'admin' && Number(currentAccount.is_active) && (body.is_active === false || roleId !== Number(currentAccount.role_id))) {
+            if (await accountModel.countActiveAdmins() <= 1) return sendJson(res, 400, { ok: false, message: 'Cần giữ lại ít nhất một tài khoản quản trị đang hoạt động.' });
+          }
+          if (!await accountModel.roleExists(roleId)) return sendJson(res, 400, { ok: false, message: 'Vai trò không hợp lệ.' });
+          if (await accountModel.usernameExists(username, accountId)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã được sử dụng.' });
+          await accountModel.update({ accountId, username, fullName, passwordHash: password ? bcrypt.hashSync(password, 12) : null, roleId, isActive: body.is_active === false ? 0 : 1 });
+          return sendJson(res, 200, { ok: true });
+        }
+        if (req.method === 'DELETE' && accountIdMatch) {
+          const accountId = Number(accountIdMatch[1]);
+          if (accountId === Number(user.id)) return sendJson(res, 400, { ok: false, message: 'Không thể xóa tài khoản đang đăng nhập.' });
+          const targetAccount = await accountModel.findForDeactivation(accountId);
+          if (!targetAccount) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy tài khoản.' });
+          if (targetAccount.role === 'admin' && Number(targetAccount.is_active)) {
+            if (await accountModel.countActiveAdmins() <= 1) return sendJson(res, 400, { ok: false, message: 'Cần giữ lại ít nhất một tài khoản quản trị đang hoạt động.' });
+          }
+          const result = await accountModel.deactivate(accountId);
+          if (!result.affectedRows && Number(targetAccount.is_active)) return sendJson(res, 404, { ok: false, message: 'Không xóa được tài khoản.' });
+          return sendJson(res, 200, { ok: true });
+        }
+        return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác tài khoản.' });
+      }
+      if (req.method === 'GET' && pathname === '/api/menus') {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        const menus = await menuModel.listVisibleForRole(user.role);
+        return sendJson(res, 200, { ok: true, menus });
+      }
+      if (pathname.startsWith('/api/admin/menus')) {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Báº¡n khÃ´ng cÃ³ quyá»n quáº£n lÃ½ menu.' });
+        const menuIdMatch = pathname.match(/^\/api\/admin\/menus\/(\d+)$/);
+        if (req.method === 'GET' && pathname === '/api/admin/menus') {
+          const menus = await menuModel.listAll();
+          return sendJson(res, 200, { ok: true, menus });
+        }
+        if (req.method === 'POST' && pathname === '/api/admin/menus/reorder') {
+          const body = await readBody(req);
+          if (!Array.isArray(body.ids) || body.ids.some(id => !Number.isInteger(Number(id)))) return sendJson(res, 400, { ok: false, message: 'Danh sÃ¡ch thá»© tá»± menu khÃ´ng há»£p lá»‡.' });
+          await menuModel.reorder(body.ids);
+          return sendJson(res, 200, { ok: true });
+        }
+        if (req.method === 'POST' && pathname === '/api/admin/menus') {
+          const body = await readBody(req);
+          const key = String(body.menu_key || '').trim().toLowerCase();
+          const label = String(body.label || '').trim();
+          const permission = ['all', 'admin', 'employee'].includes(body.permission) ? body.permission : 'all';
+          if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'MÃ£ menu chá»‰ gá»“m chá»¯ thÆ°á»ng, sá»‘, gáº¡ch ngang; tÃªn menu khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.' });
+          const result = await menuModel.create({ parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission, sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 });
+          return sendJson(res, 201, { ok: true, id: result.insertId });
+        }
+        if (req.method === 'PUT' && menuIdMatch) {
+          const body = await readBody(req);
+          const key = String(body.menu_key || '').trim().toLowerCase();
+          const label = String(body.label || '').trim();
+          if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'MÃ£ menu hoáº·c tÃªn menu khÃ´ng há»£p lá»‡.' });
+          if (Number(body.parent_id) === Number(menuIdMatch[1])) return sendJson(res, 400, { ok: false, message: 'Menu khÃ´ng thá»ƒ lÃ  menu cha cá»§a chÃ­nh nÃ³.' });
+          await menuModel.update({ id: Number(menuIdMatch[1]), parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission: ['all','admin','employee'].includes(body.permission) ? body.permission : 'all', sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 });
+          return sendJson(res, 200, { ok: true });
+        }
+        if (req.method === 'DELETE' && menuIdMatch) {
+          if (await menuModel.countChildren(Number(menuIdMatch[1]))) return sendJson(res, 409, { ok: false, message: 'Hãy xóa hoặc chuyển các menu con trước.' });
+          await menuModel.delete(Number(menuIdMatch[1]));
+          return sendJson(res, 200, { ok: true });
+        }
+        return sendJson(res, 404, { ok: false, message: 'KhÃ´ng tÃ¬m tháº¥y thao tÃ¡c menu.' });
+      }
+      if (req.method === 'GET' && pathname === '/api/me') {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        const account = await queryUser(user.username);
+        if (!account) return sendJson(res, 401, { ok: false }, { 'Set-Cookie': sessionCookie('', 0) });
+        const refreshed = publicUser(account);
+        return sendJson(res, 200, { ok: true, user: refreshed }, { 'Set-Cookie': sessionCookie(createSession(refreshed)) });
+      }
+      if (req.method === 'POST' && pathname === '/api/logout') {
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
+      }
+      return sendJson(res, 404, { ok: false, message: 'KhÃ´ng tÃ¬m tháº¥y API.' });
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end('Method not allowed');
+    const accountEditMatch = pathname.match(/^\/settings\/accounts\/(\d+)\/edit$/);
+    const page = routePages[pathname] || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null);
+    const isAppRoute = pathname === '/' || pathname === '/login' || Boolean(page);
+    let routeUser = null;
+    if (isAppRoute) {
+      const sessionUser = readSession(req);
+      if (sessionUser) {
+        try { routeUser = await queryUser(sessionUser.username); } catch { routeUser = null; }
+      }
+      if (pathname === '/') {
+        res.writeHead(302, { Location: routeUser ? '/home' : '/login', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      if (page && !routeUser) {
+        res.writeHead(302, { Location: '/login', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      if (page?.role && routeUser.role !== page.role) {
+        res.writeHead(302, { Location: '/home', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      if (pathname === '/login' && routeUser) {
+        res.writeHead(302, { Location: '/home', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
+    let filePath = pathname === '/login'
+      ? loginHtmlPath
+      : page && routeHtmlFiles[page.key]
+        ? routeHtmlFiles[page.key]
+        : page?.key === 'overview' && routeUser?.role === 'admin'
+          ? adminHomeHtmlPath
+          : page?.key === 'overview' && routeUser
+            ? userHomeHtmlPath
+            : isAppRoute
+              ? appHtmlPath
+              : path.resolve(publicRoot, `.${decodeURIComponent(pathname)}`);
+    if (routeUser?.role === 'admin' && routeUser.menu_orientation === 'horizontal' && filePath.startsWith(htmlRoot + path.sep)) {
+      const horizontalPath = filePath.replace(/\.html$/i, '-horizontal.html');
+      if (fs.existsSync(horizontalPath)) filePath = horizontalPath;
+    }
+    if (pathname.toLowerCase().startsWith('/html/')) return res.writeHead(404).end('Not found');
+    if (!filePath.startsWith(publicRoot + path.sep)) return res.writeHead(403).end('Forbidden');
+    fs.readFile(filePath, async (error, originalContent) => {
+      if (error) {
+        res.writeHead(error.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end(error.code === 'ENOENT' ? 'Not found' : 'Server error');
+      }
+      let content = originalContent;
+      if (path.dirname(filePath) === htmlRoot && path.extname(filePath).toLowerCase() === '.html') {
+        if (routeUser) {
+          let html = content.toString('utf8');
+          const displayName = escapeHtml(routeUser.full_name);
+          const initials = escapeHtml(userInitials(routeUser.full_name));
+          html = html.replace(/(<span class="user-meta"><strong>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
+          html = html.replace(/(<span class="avatar avatar-admin">)[\s\S]*?(<\/span>)/g, `$1${initials}$2`);
+          html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
+          try {
+            const menus = await menuModel.listVisibleForRole(routeUser.role);
+            if (menus.length) html = html.replace(/(<nav class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
+          } catch { /* Keep the static navigation if the menu query is unavailable. */ }
+          html = html.replace('id="login-view" class="login-view"', 'id="login-view" class="login-view hidden"');
+          if (routeUser.role === 'admin') {
+            html = html.replace(/id="dashboard-view" class="dashboard-view( menu-horizontal)? hidden"/, 'id="dashboard-view" class="dashboard-view$1"');
+            if (page?.settingsSection) {
+              html = html.replace('id="home" class="dashboard-content"', 'id="home" class="dashboard-content hidden"');
+              html = html.replace('id="settings-page" class="settings-page hidden"', 'id="settings-page" class="settings-page"');
+              html = html.replace(/(<section class="settings-section)( hidden)?(" data-settings-panel="[^"]+")/g, (match, start, hidden, end) => {
+                const section = end.match(/data-settings-panel="([^"]+)"/)?.[1];
+                const showInSummary = pathname === '/settings' && ['general', 'menu', 'account'].includes(section);
+                const selected = section === page.settingsSection;
+                return `${start}${showInSummary || selected ? '' : ' hidden'}${end}`;
+              });
+            }
+          } else {
+            html = html.replace('id="employee-dashboard" class="employee-dashboard hidden"', 'id="employee-dashboard" class="employee-dashboard"');
+          }
+          content = Buffer.from(html, 'utf8');
+        }
+      }
+      res.writeHead(200, { 'Content-Type': mimeTypes[path.extname(filePath)] || 'application/octet-stream', 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+      res.end(req.method === 'HEAD' ? undefined : content);
+    });
+  } catch (error) {
+    if (pathname.startsWith('/api/')) {
+      console.error('API request failed:', error.message);
+      return sendJson(res, 500, { ok: false, message: 'KhÃ´ng thá»ƒ káº¿t ná»‘i cÆ¡ sá»Ÿ dá»¯ liá»‡u. Kiá»ƒm tra MySQL vÃ  cÃ¡c biáº¿n DB_* trong .env.' });
+    }
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bad request');
+  }
+});
+
+server.listen(port, host, () => console.log(`${appName} đang chạy tại http://${host}:${port}`));
+

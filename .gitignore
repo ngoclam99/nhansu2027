@@ -1,0 +1,26 @@
+node_modules/
+.env
+
+# Keep the sample configuration available in the repository.
+!.env.example
+
+# Runtime logs and temporary files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tmp
+*.swp
+
+# Generated dependencies/build output
+vendor/
+coverage/
+dist/
+build/
+
+# Local editor and operating-system files
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

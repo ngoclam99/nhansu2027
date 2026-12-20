@@ -1,0 +1,69 @@
+const routePages = {
+    '/home': {
+        key: 'overview',
+        title: 'Tổng quan',
+        description: 'Tổng quan hoạt động nhân sự của doanh nghiệp.'
+    },
+    '/employees': {
+        key: 'employees',
+        title: 'Nhân viên',
+        description: 'Danh sách hồ sơ và thông tin nhân viên.'
+    },
+    '/attendance': {
+        key: 'attendance',
+        title: 'Chấm công',
+        description: 'Theo dõi thời gian làm việc và tình trạng chấm công.'
+    },
+    '/leave': {
+        key: 'leave',
+        title: 'Nghỉ phép',
+        description: 'Quản lý đơn nghỉ phép và ngày nghỉ của nhân viên.'
+    },
+    '/payroll': {
+        key: 'payroll',
+        title: 'Lương & phúc lợi',
+        description: 'Quản lý bảng lương, phụ cấp và phúc lợi.'
+    },
+    '/reports': {
+        key: 'reports',
+        title: 'Báo cáo',
+        description: 'Tổng hợp báo cáo hoạt động nhân sự.'
+    },
+    '/settings': {
+        key: 'settings-general',
+        title: 'Cấu hình',
+        description: 'Thiết lập giao diện và điều hướng.',
+        role: 'admin',
+        settingsSection: 'general'
+    },
+    '/settings/menu': {
+        key: 'settings-menu',
+        title: 'Giao diện menu',
+        description: 'Chọn kiểu hiển thị thanh điều hướng.',
+        role: 'admin',
+        settingsSection: 'menu'
+    },
+    '/settings/menus': {
+        key: 'menu-management',
+        title: 'Quản lý menu',
+        description: 'Thêm, sắp xếp và cập nhật các mục điều hướng.',
+        role: 'admin',
+        settingsSection: 'menu-management'
+    },
+    '/settings/accounts': {
+        key: 'settings-account',
+        title: 'Quản lý tài khoản',
+        description: 'Danh sách và quyền truy cập tài khoản.',
+        role: 'admin',
+        settingsSection: 'account-management'
+    },
+    '/settings/accounts/new': {
+        key: 'account-editor',
+        title: 'Thêm tài khoản',
+        description: 'Tạo tài khoản đăng nhập mới.',
+        role: 'admin',
+        settingsSection: 'account-editor'
+    }
+};
+
+module.exports = { routePages };

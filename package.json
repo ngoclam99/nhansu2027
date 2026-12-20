@@ -1,0 +1,14 @@
+{
+  "name": "nhansu2027-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Giao dien mau quan ly nhan su",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "mysql2": "^3.27.0"
+  }
+}
