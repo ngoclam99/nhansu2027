@@ -63,6 +63,20 @@ const routePages = {
         role: 'admin',
         settingsSection: 'account-management'
     },
+    '/accounts': {
+        key: 'account-management',
+        title: 'Quản lý tài khoản',
+        description: 'Danh sách và quyền truy cập tài khoản.',
+        role: 'admin',
+        settingsSection: 'account-management'
+    },
+    '/accounts/new': {
+        key: 'account-editor',
+        title: 'Thêm tài khoản',
+        description: 'Tạo tài khoản đăng nhập mới.',
+        role: 'admin',
+        settingsSection: 'account-editor'
+    },
     '/settings/accounts/new': {
         key: 'account-editor',
         title: 'Thêm tài khoản',

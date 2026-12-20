@@ -13,7 +13,8 @@
         'settings-general': '/settings',
         'settings-menu': '/settings/menu',
         'menu-management': '/settings/menus',
-        'settings-account': '/settings/accounts'
+        'settings-account': '/settings/accounts',
+        'account-management': '/accounts'
     };
 
     const peopleKeys = new Set(['employees', 'employee-management', 'attendance', 'leave']);
@@ -212,13 +213,13 @@
 
             const result = await response.json();
 
-            if (!Array.isArray(result.menus) || result.menus.length === 0) {
+            if (!Array.isArray(result.menus)) {
                 return;
             }
 
             renderNavigation(result.menus, role, nav);
         } catch (error) {
-            // Retain the static navigation if the menu endpoint is unavailable.
+            // The server-rendered navigation remains available if the endpoint fails.
         }
     }
 

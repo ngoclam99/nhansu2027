@@ -34,6 +34,12 @@
   };
   let employees = [];
   let lookups = { departments: [], groups: [], devices: [] };
+  let returnFocusTarget = null;
+
+  const actionIcons = {
+    edit: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>',
+    deactivate: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>'
+  };
 
   function notify(message) {
     if (window.Swal) return window.Swal.fire({ toast: true, position: 'top-end', icon: 'success', titleText: message, showConfirmButton: false, timer: 2400 });
@@ -114,16 +120,16 @@
       actions.className = 'employee-actions';
       const edit = document.createElement('button');
       edit.type = 'button';
-      edit.className = 'button-base button-blue button-small';
-      edit.textContent = 'Sửa';
+      edit.className = 'button-base button-blue button-small employee-action-button';
+      edit.innerHTML = `${actionIcons.edit}<span>Sửa</span>`;
       edit.dataset.action = 'edit';
       edit.dataset.id = employee.user_id;
       actions.append(edit);
       if (Number(employee.is_active)) {
         const deactivate = document.createElement('button');
         deactivate.type = 'button';
-        deactivate.className = 'button-base button-red-outline button-small';
-        deactivate.textContent = 'Ngưng';
+        deactivate.className = 'button-base button-red button-small employee-action-button';
+        deactivate.innerHTML = `${actionIcons.deactivate}<span>Ngừng</span>`;
         deactivate.dataset.action = 'deactivate';
         deactivate.dataset.id = employee.user_id;
         actions.append(deactivate);
@@ -160,10 +166,16 @@
   }
 
   function setModalOpen(open) {
+    if (open) returnFocusTarget = document.activeElement;
     modal.classList.toggle('hidden', !open);
     modal.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('modal-open', open);
-    if (open) fields.code.focus();
+    if (open) {
+      fields.code.focus();
+    } else if (returnFocusTarget instanceof HTMLElement) {
+      returnFocusTarget.focus();
+      returnFocusTarget = null;
+    }
   }
 
   function openEditor(employee = null) {
@@ -274,7 +286,26 @@
   document.querySelector('#employee-add-button').addEventListener('click', () => openEditor());
   document.querySelectorAll('[data-close-employee-modal]').forEach(button => button.addEventListener('click', () => setModalOpen(false)));
   modal.addEventListener('click', event => { if (event.target === modal) setModalOpen(false); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.classList.contains('hidden')) setModalOpen(false); });
+  document.addEventListener('keydown', event => {
+    if (modal.classList.contains('hidden')) return;
+    if (event.key === 'Escape') {
+      setModalOpen(false);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button:not(:disabled), input:not(:disabled):not([type=\"hidden\"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex=\"-1\"])')]
+      .filter(element => !element.closest('.hidden') && element.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   form.addEventListener('submit', saveEmployee);
   rows.addEventListener('click', event => {
     const button = event.target.closest('button[data-action]');

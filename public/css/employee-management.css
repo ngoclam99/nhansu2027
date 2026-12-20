@@ -42,3 +42,31 @@
 .employee-management-heading>.primary-button{font-weight:500}
 .employee-actions button[data-action=edit]{font-weight:500}
 .employee-status{font-weight:500}
+
+/* Accessible controls and readable employee management typography. */
+.employee-management-panel .employee-actions button,
+.employee-management-heading>.primary-button,
+.employee-inline-input button,
+.employee-modal-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.25}
+.employee-management-panel button svg,.employee-management-heading>.primary-button svg,.employee-actions button svg,.employee-inline-input button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.employee-management-panel .employee-actions button.button-blue{background:#3678e5;border-color:#3678e5;color:#fff}
+.employee-management-panel .employee-actions button.button-blue:hover:not(:disabled){background:#2868d0;border-color:#2868d0;color:#fff}
+.employee-management-panel .employee-actions button.button-red{background:#d64545;border-color:#d64545;color:#fff}
+.employee-management-panel .employee-actions button.button-red:hover:not(:disabled){background:#bd3434;border-color:#bd3434;color:#fff}
+.employee-management-panel .employee-actions button:focus-visible,.employee-management-heading>.primary-button:focus-visible,.employee-modal button:focus-visible{outline:3px solid #3678e566;outline-offset:2px}
+.employee-actions{align-items:center;flex-wrap:nowrap}
+.employee-actions button{min-height:36px;padding:0 12px;font-size:13px;font-weight:500}
+.employee-list-toolbar{font-size:13px}
+.employee-table th{font-size:12px}
+.employee-status{font-size:12px}
+.employee-form-grid small,.employee-device-section small{font-size:12px;line-height:1.45}
+.employee-mcc-info{font-size:13px;line-height:1.45}
+.employee-mcc-info strong{font-size:14px}
+.employee-device-section>label:last-child,.employee-active-field>span:first-child{font-size:14px}
+.employee-gender-field,.employee-gender-field legend{font-size:14px}
+.employee-modal-header p{font-size:14px;line-height:1.5}
+.employee-modal-actions button{min-height:42px;padding-inline:16px;font-size:14px}
+.employee-management-panel .text-button{font-size:14px}
+.employee-modal-card{overscroll-behavior:contain}
+@media(max-width:600px){.employee-table th{font-size:12px}.employee-table td{font-size:12px}.employee-actions button{min-height:38px;padding:0 10px}.employee-modal-header{gap:10px}.employee-modal-card{width:100%;max-height:calc(100dvh - 16px);padding:14px}}
+.employee-management-heading>.button-base{min-height:44px;padding:0 18px;font-size:14px;font-weight:500}.employee-management-heading>.button-base svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

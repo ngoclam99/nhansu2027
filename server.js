@@ -31,6 +31,7 @@ const routeHtmlFiles = {
   'settings-general': settingsHtmlPath,
   'settings-menu': path.join(htmlRoot, 'settings-menu.html'),
   'settings-account': path.join(htmlRoot, 'accounts.html'),
+  'account-management': path.join(htmlRoot, 'accounts.html'),
   'account-editor': path.join(htmlRoot, 'account-editor.html'),
   'menu-management': menuHtmlPath
 };
@@ -342,7 +343,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end('Method not allowed');
-    const accountEditMatch = pathname.match(/^\/settings\/accounts\/(\d+)\/edit$/);
+    const accountEditMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
     const page = routePages[pathname] || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null);
     const isAppRoute = pathname === '/' || pathname === '/login' || Boolean(page);
     let routeUser = null;
@@ -365,6 +366,14 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/login' && routeUser) {
         res.writeHead(302, { Location: '/home', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      if (page?.key === 'account-editor') {
+        const editMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
+        const destination = editMatch
+          ? `/accounts?accountModal=edit&accountId=${editMatch[1]}`
+          : '/accounts?accountModal=add';
+        res.writeHead(302, { Location: destination, 'Cache-Control': 'no-store' });
         return res.end();
       }
     }

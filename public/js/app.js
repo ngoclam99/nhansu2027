@@ -243,8 +243,9 @@ async function loadManagedAccounts() {
       const role = document.createElement('td'); role.textContent = account.role === 'admin' ? 'Quản trị viên' : account.role === 'employee' ? 'Nhân viên' : account.role;
       const status = document.createElement('td'); status.textContent = Number(account.is_active) ? 'Đang hoạt động' : 'Đã khóa';
       const actions = document.createElement('td'); actions.className = 'account-row-actions';
-      const edit = document.createElement('a'); edit.className = 'secondary-settings-button'; edit.href = `/settings/accounts/${account.id}/edit`; edit.textContent = 'Sửa';
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-settings-button account-delete-button'; remove.dataset.accountId = account.id; remove.textContent = 'Xóa'; remove.disabled = Number(account.id) === Number(currentUser?.id) || !Number(account.is_active);
+      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'button-base button-blue button-small account-action-button account-edit-button'; edit.dataset.accountId = account.id; edit.setAttribute('aria-label', 'Sửa tài khoản'); edit.title = 'Sửa tài khoản';
+      edit.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Sửa</span>';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button-base button-red button-small account-action-button account-delete-button'; remove.dataset.accountId = account.id; remove.setAttribute('aria-label', 'Xóa tài khoản'); remove.title = 'Xóa tài khoản'; remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span>Xóa</span>'; remove.disabled = Number(account.id) === Number(currentUser?.id) || !Number(account.is_active);
       actions.append(edit, remove); row.append(name, username, role, status, actions); tbody.append(row);
     });
   } catch (error) {
@@ -269,9 +270,23 @@ async function loadAccountEditor(accountId = null) {
     document.querySelector('#account-password-hint').textContent = account ? 'Để trống nếu không muốn đổi mật khẩu.' : 'Tối thiểu 8 ký tự.';
     document.querySelector('#account-edit-role').value = account?.role_id || roles[0]?.id || '';
     document.querySelector('#account-edit-active').checked = account ? Boolean(Number(account.is_active)) : true;
+    return true;
   } catch (error) {
     window.Swal?.fire({ showCloseButton: true, icon: 'error', title: 'Không tải được tài khoản', text: error.message, confirmButtonText: 'Đóng' });
+    return false;
   }
+}
+async function openAccountEditorModal(accountId = null) {
+  const modal = document.querySelector('#account-editor-modal');
+  if (!modal || !await loadAccountEditor(accountId)) return;
+  modal.showModal();
+  document.querySelector('#account-edit-name')?.focus();
+}
+function closeAccountEditorModal() {
+  const modal = document.querySelector('#account-editor-modal');
+  if (!modal?.open) return;
+  modal.close();
+  document.querySelector('#account-editor-form')?.reset();
 }
 async function saveAccountEditor(event) {
   event.preventDefault();
@@ -289,7 +304,9 @@ async function saveAccountEditor(event) {
     const response = await fetch(id ? `/api/admin/accounts/${id}` : '/api/admin/accounts', { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await response.json();
     if (!response.ok || !result.ok) throw new Error(result.message || 'Không lưu được tài khoản.');
-    window.location.assign('/settings/accounts');
+    closeAccountEditorModal();
+    showToast(id ? 'Đã cập nhật tài khoản.' : 'Đã tạo tài khoản.');
+    await loadManagedAccounts();
   } catch (error) {
     window.Swal?.fire({ showCloseButton: true, icon: 'error', title: 'Không lưu được tài khoản', text: error.message, confirmButtonText: 'Đóng' });
   }
@@ -308,8 +325,11 @@ async function deleteManagedAccount(accountId) {
 function enterDashboard(user) {
   currentUser = user;
   const pathname = window.location.pathname.replace(/\/$/, '') || '/';
-  const accountEditMatch = pathname.match(/^\/settings\/accounts\/(\d+)\/edit$/);
-  const isSettingsRoute = pathname.startsWith('/settings');
+  const accountEditMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
+  const isSettingsRoute = pathname.startsWith('/settings')
+    || pathname === '/accounts'
+    || pathname === '/accounts/new'
+    || Boolean(accountEditMatch);
   if (window.location.pathname === '/' || window.location.pathname === '/login') window.history.replaceState(null, '', '/home');
   loadMenuSettings(user.menu_orientation);
   const permissions = window.HRMPermissions;
@@ -357,7 +377,9 @@ function enterDashboard(user) {
       '/settings/menus': ['menu-management'],
       '/settings/menus/edit': ['menu-editor'],
       '/settings/accounts': ['account-management'],
-      '/settings/accounts/new': ['account-editor']
+      '/settings/accounts/new': ['account-editor'],
+      '/accounts': ['account-management'],
+      '/accounts/new': ['account-editor']
     };
     const visibleSections = accountEditMatch ? ['account-editor'] : routeSections[pathname] || ['general', 'menu'];
     document.querySelectorAll('[data-settings-panel]').forEach(panel => {
@@ -373,7 +395,9 @@ function enterDashboard(user) {
       '/settings/menus': 'Quản lý menu',
       '/settings/menus/edit': 'Chỉnh sửa menu',
       '/settings/accounts': 'Quản lý tài khoản',
-      '/settings/accounts/new': 'Thêm tài khoản'
+      '/settings/accounts/new': 'Thêm tài khoản',
+      '/accounts': 'Quản lý tài khoản',
+      '/accounts/new': 'Thêm tài khoản'
     })[pathname] || 'Cấu hình';
     const currentPage = document.querySelector('#current-page');
     if (currentPage) currentPage.textContent = sectionTitle;
@@ -384,8 +408,13 @@ function enterDashboard(user) {
         text: error.message, confirmButtonText: 'Đóng'
       }));
     }
-    if (pathname === '/settings/accounts') loadManagedAccounts();
-    if (pathname === '/settings/accounts/new' || accountEditMatch) loadAccountEditor(accountEditMatch?.[1] || null);
+    if (pathname === '/settings/accounts' || pathname === '/accounts') {
+      loadManagedAccounts().then(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('accountModal') === 'add') openAccountEditorModal();
+        if (params.get('accountModal') === 'edit') openAccountEditorModal(params.get('accountId'));
+      });
+    }
   } else if (routePage) {
     homePage?.classList.add('hidden');
     settingsPage?.classList.add('hidden');
@@ -459,6 +488,16 @@ document.querySelector('#menu-manager-rows')?.addEventListener('click', async ev
   } catch(error) { window.Swal.fire({ showCloseButton: true,icon:'error',title:'Không thể cập nhật menu',text:error.message}); }
 });
 document.querySelector('#account-editor-form')?.addEventListener('submit', saveAccountEditor);
+document.querySelector('#add-account-button')?.addEventListener('click', () => openAccountEditorModal());
+document.querySelector('#account-manager-rows')?.addEventListener('click', event => {
+  const button = event.target.closest('.account-edit-button');
+  if (button) openAccountEditorModal(button.dataset.accountId);
+});
+document.querySelector('#account-editor-close')?.addEventListener('click', closeAccountEditorModal);
+document.querySelector('#account-editor-cancel')?.addEventListener('click', closeAccountEditorModal);
+document.querySelector('#account-editor-modal')?.addEventListener('click', event => {
+  if (event.target === event.currentTarget) closeAccountEditorModal();
+});
 document.querySelector('#account-manager-rows')?.addEventListener('click', async event => {
   const button = event.target.closest('.account-delete-button');
   if (!button) return;

@@ -1,0 +1,6 @@
+2026-12-20 14:09:48 +07:00 - Created page-audit skill for modal CRUD, button colors/icons/contrast, responsive typography, and SQL disclosure review; updated .agent.md logging policy and .gitignore to track this change log.
+2026-12-20 14:34:24 +07:00 - employee-management: fix semantic button colors and icons, increase helper text sizes, add modal focus trap and focus restoration, refresh page asset versions.
+2026-12-20 14:36:00 +07:00 - accounts: removed the menu management button from the horizontal account list page.
+2026-12-20 14:37:20 +07:00 - accounts: removed the configuration heading/menu action and return-to-settings link from vertical and horizontal account pages.
+2026-12-20 14:40:00 +07:00 - page headers: removed redundant configuration heading and menu-management action from account editor and menu management pages in both layout variants.
+2026-12-20 14:42:00 +07:00 - settings: removed the redundant top configuration banner and menu-management button from settings pages in vertical and horizontal layouts; kept section content.

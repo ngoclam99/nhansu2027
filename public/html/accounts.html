@@ -8,7 +8,7 @@
   <title>
    Quản lý tài khoản — HRM Quản lý nhân sự
   </title>
-  <link href="/css/styles.css?v=41" rel="stylesheet"/>
+  <link href="/css/styles.css?v=44" rel="stylesheet"/>
  </head>
  <body>
   <section aria-label="Trang quản lý nhân sự" class="dashboard-view" id="dashboard-view">
@@ -30,51 +30,7 @@
      KHÔNG GIAN LÀM VIỆC
     </div>
     <nav aria-label="Điều hướng chính" class="main-nav">
-     <a class="nav-item active" data-page="Tổng quan" href="/home">
-      <span class="nav-icon">
-       ⌂
-      </span>
-      Tổng quan
-     </a>
-     <a class="nav-item" data-page="Nhân viên" href="/employees">
-      <span class="nav-icon">
-       ♓
-      </span>
-      Nhân viên
-     </a>
-     <a class="nav-item" data-page="Chấm công" href="/attendance">
-      <span class="nav-icon">
-       ◙
-      </span>
-      Chấm công
-     </a>
-     <a class="nav-item" data-page="Nghỉ phép" href="/leave">
-      <span class="nav-icon">
-       ▣
-      </span>
-      Nghỉ phép
-     </a>
-     <a class="nav-item" data-page="Lương &amp; phúc lợi" href="/payroll">
-      <span class="nav-icon">
-       $
-      </span>
-      Lương &amp; phúc lợi
-     </a>
-     <div class="nav-divider">
-     </div>
-     <a class="nav-item" data-page="Báo cáo" href="/reports">
-      <span class="nav-icon">
-       ▤
-      </span>
-      Báo cáo
-     </a>
-     <a class="nav-item" data-menu-key="settings" data-page="Cài đặt" href="/settings">
-      <span class="nav-icon">
-       ⚙
-      </span>
-      Cài đặt
-     </a>
-    </nav>
+     </nav>
     <div class="sidebar-bottom">
      <div class="help-card">
       <span class="help-icon">
@@ -126,30 +82,6 @@
    </aside>
    <div class="main-column">
     <main class="settings-page hidden" id="settings-page">
-     <div class="settings-heading">
-      <div>
-       <span class="eyebrow eyebrow-blue">
-        QUẢN TRỊ HỆ THỐNG
-       </span>
-       <h1>
-        Cấu hình
-       </h1>
-       <p class="muted">
-        Thiết lập giao diện và điều hướng phù hợp với tài khoản của bạn.
-       </p>
-      </div>
-      <a class="primary-button add-button" href="/settings/menus" id="manage-menus-button">
-       <span aria-hidden="true" class="nav-icon">
-        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24">
-         <circle cx="12" cy="12" r="3">
-         </circle>
-         <path d="m19 13 2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h5v2l2 1 2-1 2 4-2 1z">
-         </path>
-        </svg>
-       </span>
-       Quản lý menu
-      </a>
-     </div>
      <div class="settings-frame">
       <section class="settings-content">
        <section class="settings-section account-manager-section" data-settings-panel="account-management">
@@ -162,17 +94,15 @@
            Danh sách tài khoản đăng nhập, vai trò và trạng thái hoạt động.
           </p>
          </div>
-         <a class="secondary-settings-button" href="/settings">
-          Quay lại cấu hình
-         </a>
         </div>
         <div class="menu-manager-toolbar">
          <span id="account-manager-count">
           Đang tải tài khoản...
          </span>
-         <a class="primary-button add-button" href="/settings/accounts/new" id="add-account-button">
-          ? Thêm tài khoản
-         </a>
+         <button class="button-base button-info button-large" id="add-account-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Th&#234;m t&#224;i kho&#7843;n</span>
+         </button>
         </div>
         <div class="menu-manager-table-wrap">
          <table class="menu-manager-table account-manager-table">
@@ -205,6 +135,29 @@
     </main>
    </div>
   </section>
+  <dialog aria-labelledby="account-editor-title" aria-modal="true" class="account-editor-modal" id="account-editor-modal">
+   <section class="account-editor-dialog-card">
+    <div class="account-editor-dialog-heading">
+     <div>
+      <h2 id="account-editor-title">Th&#234;m t&#224;i kho&#7843;n</h2>
+      <p id="account-editor-description">T&#7841;o t&#224;i kho&#7843;n truy c&#7853;p h&#7879; th&#7889;ng nh&#226;n s&#7921;.</p>
+     </div>
+     <button aria-label="&#272;&#243;ng" class="menu-manager-close" id="account-editor-close" type="button">&#215;</button>
+    </div>
+    <form class="account-edit-form" id="account-editor-form">
+     <input id="account-edit-id" type="hidden"/>
+     <label>H&#7885; v&#224; t&#234;n<input autocomplete="name" id="account-edit-name" maxlength="255" required/></label>
+     <label>T&#234;n &#273;&#259;ng nh&#7853;p<input autocomplete="username" id="account-edit-username" maxlength="80" minlength="3" pattern="[A-Za-z0-9_.-]+" required/></label>
+     <label>M&#7853;t kh&#7849;u<input autocomplete="new-password" id="account-edit-password" minlength="8" type="password"/><small id="account-password-hint">T&#7889;i thi&#7875;u 8 k&#253; t&#7921;.</small></label>
+     <label>Vai tr&#242;<select id="account-edit-role" required></select></label>
+     <label class="account-edit-active"><input checked id="account-edit-active" type="checkbox"/>T&#224;i kho&#7843;n ho&#7841;t &#273;&#7897;ng</label>
+     <div class="account-editor-actions">
+      <button class="button-base button-neutral" id="account-editor-cancel" type="button">H&#7911;y</button>
+      <button class="button-base button-blue" type="submit">L&#432;u t&#224;i kho&#7843;n</button>
+     </div>
+    </form>
+   </section>
+  </dialog>
   <div aria-live="polite" class="toast" id="toast" role="status">
   </div>
   <script src="/js/vendor/sweetalert2/sweetalert2.all.min.js">
@@ -213,9 +166,9 @@
   </script>
   <script src="/js/permissions.js?v=1">
   </script>
-  <script src="/js/menu.js?v=1">
+  <script src="/js/menu.js?v=2">
   </script>
-  <script src="/js/app.js?v=53">
+  <script src="/js/app.js?v=57">
   </script>
  </body>
 </html>

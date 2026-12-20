@@ -24,7 +24,8 @@ const routeByKey = {
     'settings-general': '/settings',
     'settings-menu': '/settings/menu',
     'menu-management': '/settings/menus',
-    'settings-account': '/settings/accounts'
+    'settings-account': '/settings/accounts',
+    'account-management': '/accounts'
 };
 
 const glyphs = {
