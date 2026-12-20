@@ -1,0 +1,241 @@
+module.exports = function createEmployeeModel(dbPool) {
+  const asDate = value => value instanceof Date
+    ? value.toISOString().slice(0, 10)
+    : (value ? String(value).slice(0, 10) : '');
+  const parseDeviceIds = value => {
+    try { return value ? JSON.parse(value) : []; } catch { return []; }
+  };
+
+  return {
+    async list(filters = {}) {
+      const conditions = ["r.role_key = 'employee'"];
+      const parameters = [];
+      const containsFilters = [
+        ['keyword', '(u.username LIKE ? OR u.full_name LIKE ? OR p.employee_code LIKE ? OR p.email LIKE ?)'],
+        ['phone', 'p.phone LIKE ?'],
+        ['position', 'p.position LIKE ?'],
+        ['mcc_id', 'p.mcc_id LIKE ?'],
+        ['notes', 'p.notes LIKE ?']
+      ];
+
+      for (const [key, expression] of containsFilters) {
+        const value = String(filters[key] || '').trim();
+        if (!value) continue;
+        conditions.push(expression);
+        for (let index = 0; index < (key === 'keyword' ? 4 : 1); index += 1) {
+          parameters.push(`%${value}%`);
+        }
+      }
+      for (const key of ['department_id', 'group_id']) {
+        const value = Number(filters[key]);
+        if (value > 0) {
+          conditions.push(`p.${key} = ?`);
+          parameters.push(value);
+        }
+      }
+      if (filters.is_active === '0' || filters.is_active === '1') {
+        conditions.push('u.is_active = ?');
+        parameters.push(Number(filters.is_active));
+      }
+      for (const [key, column] of [['birthday', 'p.birthday'], ['starting_date', 'p.starting_date']]) {
+        const value = String(filters[key] || '').trim();
+        if (!value) continue;
+        const type = filters[`${key}_type`] || 'exact';
+        if (type === 'month' && /^\d{4}-\d{2}$/.test(value)) {
+          conditions.push(`DATE_FORMAT(${column}, '%Y-%m') = ?`);
+          parameters.push(value);
+        } else if (type === 'year' && /^\d{4}$/.test(value)) {
+          conditions.push(`YEAR(${column}) = ?`);
+          parameters.push(Number(value));
+        } else if (type === 'exact' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          conditions.push(`${column} = ?`);
+          parameters.push(value);
+        }
+      }
+
+      const [rows] = await dbPool.execute(
+        `SELECT u.id AS user_id, u.username, u.full_name, u.is_active,
+                p.employee_code, p.email, p.gender, p.birthday,
+                p.department_id, d.title AS department_name,
+                p.group_id, g.title AS group_name, p.position, p.phone,
+                p.mcc_id, p.starting_date, p.notes,
+                p.add_to_mcc_devices, p.sync_to_mcc, p.mcc_device_ids
+         FROM hrm_users AS u
+         INNER JOIN hrm_roles AS r ON r.id = u.role_id
+         LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
+         LEFT JOIN hrm_department AS d ON d.id = p.department_id
+         LEFT JOIN hrm_group AS g ON g.id = p.group_id
+         WHERE ${conditions.join(' AND ')}
+         ORDER BY u.id DESC`,
+        parameters
+      );
+
+      return rows.map(row => ({
+        ...row,
+        birthday: asDate(row.birthday),
+        starting_date: asDate(row.starting_date),
+        mcc_device_ids: parseDeviceIds(row.mcc_device_ids)
+      }));
+    },
+
+    async find(userId) {
+      const [rows] = await dbPool.execute(
+        `SELECT u.id AS user_id, u.username, u.full_name, u.is_active,
+                p.employee_code, p.email, p.gender, p.birthday,
+                p.department_id, p.group_id, p.position, p.phone,
+                p.mcc_id, p.starting_date, p.notes,
+                p.add_to_mcc_devices, p.sync_to_mcc, p.mcc_device_ids
+         FROM hrm_users AS u
+         INNER JOIN hrm_roles AS r ON r.id = u.role_id
+         LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
+         WHERE u.id = ? AND r.role_key = 'employee' LIMIT 1`,
+        [userId]
+      );
+      if (!rows[0]) return null;
+      return {
+        ...rows[0],
+        birthday: asDate(rows[0].birthday),
+        starting_date: asDate(rows[0].starting_date),
+        mcc_device_ids: parseDeviceIds(rows[0].mcc_device_ids)
+      };
+    },
+
+    async lookups() {
+      const [departments] = await dbPool.execute(
+        'SELECT id, title FROM hrm_department ORDER BY weight, title'
+      );
+      const [groups] = await dbPool.execute(
+        'SELECT id, title, id_department AS department_id FROM hrm_group ORDER BY id_department, title'
+      );
+      let devices = [];
+      try {
+        [devices] = await dbPool.execute(
+          `SELECT id, device_name, device_ip, device_port
+           FROM hrm_api_attendance_devices WHERE is_active = 1 ORDER BY device_name`
+        );
+      } catch { /* Device management is optional until the check-in schema is installed. */ }
+      return { departments, groups, devices };
+    },
+
+    async usernameExists(username, exceptId = null) {
+      const [rows] = exceptId === null
+        ? await dbPool.execute('SELECT id FROM hrm_users WHERE username = ? LIMIT 1', [username])
+        : await dbPool.execute('SELECT id FROM hrm_users WHERE username = ? AND id <> ? LIMIT 1', [username, exceptId]);
+      return rows.length > 0;
+    },
+
+    async nextMccId() {
+      const [rows] = await dbPool.execute(
+        "SELECT mcc_id FROM hrm_employee_profiles WHERE mcc_id <> ''"
+      );
+      let maximum = 0;
+      rows.forEach(row => {
+        const digits = String(row.mcc_id || '').replace(/\D/g, '');
+        maximum = Math.max(maximum, Number(digits) || 0);
+      });
+      let next = maximum + 1;
+      const existing = new Set(rows.map(row => String(row.mcc_id)));
+      while (existing.has(String(next))) next += 1;
+      return next;
+    },
+
+    async create(employee) {
+      const connection = await dbPool.getConnection();
+      try {
+        await connection.beginTransaction();
+        const [roles] = await connection.execute(
+          "SELECT id FROM hrm_roles WHERE role_key = 'employee' LIMIT 1"
+        );
+        if (!roles[0]) throw new Error('Chưa cấu hình vai trò nhân viên trong hệ thống.');
+        const [userResult] = await connection.execute(
+          `INSERT INTO hrm_users
+             (username, full_name, password_hash, role_id, is_active)
+           VALUES (?, ?, ?, ?, ?)`,
+          [employee.username, employee.fullName, employee.passwordHash, roles[0].id, employee.isActive]
+        );
+        await connection.execute(
+          `INSERT INTO hrm_employee_profiles
+             (user_id, employee_code, email, gender, birthday, department_id,
+              group_id, position, phone, mcc_id, starting_date, notes,
+              add_to_mcc_devices, sync_to_mcc, mcc_device_ids)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            userResult.insertId, employee.employeeCode, employee.email,
+            employee.gender, employee.birthday, employee.departmentId,
+            employee.groupId, employee.position, employee.phone, employee.mccId,
+            employee.startingDate, employee.notes, employee.addToMccDevices,
+            employee.syncToMcc, JSON.stringify(employee.mccDeviceIds)
+          ]
+        );
+        await connection.commit();
+        return userResult.insertId;
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
+    },
+
+    async update(employee) {
+      const connection = await dbPool.getConnection();
+      try {
+        await connection.beginTransaction();
+        await connection.execute(
+          `UPDATE hrm_users AS u
+           INNER JOIN hrm_roles AS r ON r.id = u.role_id
+           SET u.full_name = ?, u.is_active = ?
+           WHERE u.id = ? AND r.role_key = 'employee'`,
+          [employee.fullName, employee.isActive, employee.userId]
+        );
+        if (employee.passwordHash) {
+          await connection.execute(
+            `UPDATE hrm_users AS u
+             INNER JOIN hrm_roles AS r ON r.id = u.role_id
+             SET u.password_hash = ?
+             WHERE u.id = ? AND r.role_key = 'employee'`,
+            [employee.passwordHash, employee.userId]
+          );
+        }
+        await connection.execute(
+          `INSERT INTO hrm_employee_profiles
+             (user_id, employee_code, email, gender, birthday, department_id,
+              group_id, position, phone, mcc_id, starting_date, notes,
+              add_to_mcc_devices, sync_to_mcc, mcc_device_ids)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE employee_code = VALUES(employee_code),
+             email = VALUES(email), gender = VALUES(gender), birthday = VALUES(birthday),
+             department_id = VALUES(department_id), group_id = VALUES(group_id),
+             position = VALUES(position), phone = VALUES(phone), mcc_id = VALUES(mcc_id),
+             starting_date = VALUES(starting_date), notes = VALUES(notes),
+             add_to_mcc_devices = VALUES(add_to_mcc_devices),
+             sync_to_mcc = VALUES(sync_to_mcc),
+             mcc_device_ids = VALUES(mcc_device_ids)`,
+          [
+            employee.userId, employee.employeeCode, employee.email,
+            employee.gender, employee.birthday, employee.departmentId,
+            employee.groupId, employee.position, employee.phone, employee.mccId,
+            employee.startingDate, employee.notes, employee.addToMccDevices,
+            employee.syncToMcc, JSON.stringify(employee.mccDeviceIds)
+          ]
+        );
+        await connection.commit();
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
+    },
+
+    async deactivate(userId) {
+      const [result] = await dbPool.execute(
+        `UPDATE hrm_users AS u
+         INNER JOIN hrm_roles AS r ON r.id = u.role_id
+         SET u.is_active = 0 WHERE u.id = ? AND r.role_key = 'employee'`,
+        [userId]
+      );
+      return result.affectedRows > 0;
+    }
+  };
+};

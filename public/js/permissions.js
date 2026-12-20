@@ -33,6 +33,10 @@
       return canAccessRole(ADMIN_ROLE, userRole);
     }
 
+    if (pathname.startsWith('/employees/manage')) {
+      return canAccessRole(ADMIN_ROLE, userRole);
+    }
+
     return userRole === ADMIN_ROLE || userRole === EMPLOYEE_ROLE;
   }
 

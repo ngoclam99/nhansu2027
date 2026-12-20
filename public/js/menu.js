@@ -4,6 +4,7 @@
     const routeByKey = {
         overview: '/home',
         employees: '/employees',
+        'employee-management': '/employees/manage',
         attendance: '/attendance',
         leave: '/leave',
         payroll: '/payroll',
@@ -15,7 +16,7 @@
         'settings-account': '/settings/accounts'
     };
 
-    const peopleKeys = new Set(['employees', 'attendance', 'leave']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'attendance', 'leave']);
 
     function createNavIcon(iconKey, className = 'nav-icon') {
         const paths = {

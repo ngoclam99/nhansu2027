@@ -9,6 +9,12 @@ const routePages = {
         title: 'Nhân viên',
         description: 'Danh sách hồ sơ và thông tin nhân viên.'
     },
+    '/employees/manage': {
+        key: 'employee-management',
+        title: 'Quáº£n lÃ½ nhÃ¢n viÃªn',
+        description: 'Danh sÃ¡ch vÃ  há»“ sÆ¡ nhÃ¢n viÃªn.',
+        role: 'admin'
+    },
     '/attendance': {
         key: 'attendance',
         title: 'Chấm công',

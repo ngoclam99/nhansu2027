@@ -8,6 +8,7 @@ const createUserModel = require('./models/users');
 const createSettingsModel = require('./models/settings');
 const createAccountModel = require('./models/accounts');
 const createMenuModel = require('./models/menus');
+const createEmployeeModel = require('./models/employees');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -22,6 +23,7 @@ const settingsHtmlPath = path.join(htmlRoot, 'setting.html');
 const menuHtmlPath = path.join(htmlRoot, 'menu.html');
 const routeHtmlFiles = {
   employees: employeesHtmlPath,
+  'employee-management': path.join(htmlRoot, 'employee-management.html'),
   attendance: path.join(htmlRoot, 'attendance.html'),
   leave: path.join(htmlRoot, 'leave.html'),
   payroll: path.join(htmlRoot, 'payroll.html'),
@@ -55,6 +57,7 @@ const userModel = createUserModel(dbPool);
 const settingsModel = createSettingsModel(dbPool);
 const accountModel = createAccountModel(dbPool);
 const menuModel = createMenuModel(dbPool);
+const employeeModel = createEmployeeModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 
@@ -109,6 +112,33 @@ function escapeHtml(value) {
 }
 function userInitials(value) {
   return String(value || '').trim().split(/\s+/).slice(-2).map(part => part[0] || '').join('').toLocaleUpperCase('vi');
+}
+function normalizeEmployeeInput(body, userId = null) {
+  const dateValue = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) ? String(value) : null;
+  const deviceIds = Array.isArray(body.mcc_device_ids)
+    ? body.mcc_device_ids.map(Number).filter(id => Number.isInteger(id) && id > 0)
+    : [];
+  return {
+    userId,
+    employeeCode: String(body.employee_code || '').trim(),
+    fullName: String(body.full_name || '').trim(),
+    username: String(body.username || '').trim(),
+    email: String(body.email || '').trim().toLowerCase(),
+    passwordHash: body.password ? bcrypt.hashSync(String(body.password), 12) : '',
+    gender: ['M', 'F', 'N'].includes(body.gender) ? body.gender : 'N',
+    birthday: dateValue(body.birthday),
+    departmentId: Number(body.department_id) || 0,
+    groupId: Number(body.group_id) || 0,
+    position: String(body.position || '').trim(),
+    phone: String(body.phone || '').trim(),
+    mccId: String(body.mcc_id || '').trim(),
+    startingDate: dateValue(body.starting_date),
+    notes: String(body.notes || '').trim(),
+    addToMccDevices: body.add_to_mcc_devices ? 1 : 0,
+    syncToMcc: body.sync_to_mcc ? 1 : 0,
+    mccDeviceIds: body.add_to_mcc_devices ? deviceIds : [],
+    isActive: body.is_active === false ? 0 : 1
+  };
 }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -240,6 +270,62 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, { ok: true });
         }
         return sendJson(res, 404, { ok: false, message: 'KhÃ´ng tÃ¬m tháº¥y thao tÃ¡c menu.' });
+      }
+      if (pathname.startsWith('/api/admin/employees')) {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý nhân viên.' });
+        const employeeIdMatch = pathname.match(/^\/api\/admin\/employees\/(\d+)$/);
+        if (req.method === 'GET' && pathname === '/api/admin/employees') {
+          const filters = Object.fromEntries(url.searchParams.entries());
+          const [employees, lookups] = await Promise.all([
+            employeeModel.list(filters),
+            employeeModel.lookups()
+          ]);
+          return sendJson(res, 200, { ok: true, employees, ...lookups });
+        }
+        if (req.method === 'GET' && pathname === '/api/admin/employees/next-mcc-id') {
+          return sendJson(res, 200, { ok: true, next_id: await employeeModel.nextMccId() });
+        }
+        if (req.method === 'POST' && pathname === '/api/admin/employees') {
+          const body = await readBody(req);
+          const employee = normalizeEmployeeInput(body);
+          if (!employee.employeeCode || !employee.fullName || !employee.username || !employee.email || !employee.passwordHash) {
+            return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập mã, họ tên, tài khoản, email và mật khẩu nhân viên.' });
+          }
+          if (!/^[a-zA-Z0-9_.-]{3,80}$/.test(employee.username)) return sendJson(res, 400, { ok: false, message: 'Tên đăng nhập cần từ 3 đến 80 ký tự gồm chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.' });
+          if (String(body.password || '').length < 8) return sendJson(res, 400, { ok: false, message: 'Mật khẩu nhân viên cần có ít nhất 8 ký tự.' });
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employee.email)) return sendJson(res, 400, { ok: false, message: 'Email không hợp lệ.' });
+          if (await employeeModel.usernameExists(employee.username)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã tồn tại.' });
+          try {
+            const id = await employeeModel.create(employee);
+            return sendJson(res, 201, { ok: true, id });
+          } catch (error) {
+            if (error.code === 'ER_DUP_ENTRY') return sendJson(res, 409, { ok: false, message: 'Mã nhân viên hoặc email đã được sử dụng.' });
+            throw error;
+          }
+        }
+        if (req.method === 'PUT' && employeeIdMatch) {
+          const employee = normalizeEmployeeInput(await readBody(req), Number(employeeIdMatch[1]));
+          if (!employee.employeeCode || !employee.fullName || !employee.email) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập mã nhân viên, họ tên và email.' });
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employee.email)) return sendJson(res, 400, { ok: false, message: 'Email không hợp lệ.' });
+          if (employee.username && await employeeModel.usernameExists(employee.username, employee.userId)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã tồn tại.' });
+          if (!await employeeModel.find(employee.userId)) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy nhân viên.' });
+          try {
+            await employeeModel.update(employee);
+            return sendJson(res, 200, { ok: true });
+          } catch (error) {
+            if (error.code === 'ER_DUP_ENTRY') return sendJson(res, 409, { ok: false, message: 'Mã nhân viên hoặc email đã được sử dụng.' });
+            throw error;
+          }
+        }
+        if (req.method === 'DELETE' && employeeIdMatch) {
+          const deactivated = await employeeModel.deactivate(Number(employeeIdMatch[1]));
+          return deactivated
+            ? sendJson(res, 200, { ok: true })
+            : sendJson(res, 404, { ok: false, message: 'Không tìm thấy nhân viên.' });
+        }
+        return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác nhân viên.' });
       }
       if (req.method === 'GET' && pathname === '/api/me') {
         const user = readSession(req);

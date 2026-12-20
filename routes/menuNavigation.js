@@ -15,6 +15,7 @@ function escapeHtml(value) {
 const routeByKey = {
     overview: '/home',
     employees: '/employees',
+    'employee-management': '/employees/manage',
     attendance: '/attendance',
     leave: '/leave',
     payroll: '/payroll',
@@ -71,7 +72,7 @@ function renderMenuNavigation(menus, pathname) {
     const accountMenu = menus.find((menu) => {
         return menu.menu_key === 'settings-account';
     });
-    const peopleKeys = new Set(['employees', 'attendance', 'leave']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'attendance', 'leave']);
     const peopleMenus = roots.filter((menu) => peopleKeys.has(menu.menu_key));
     const rendered = new Set();
     const parts = [];

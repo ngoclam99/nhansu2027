@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#f4f7fb" name="theme-color"/>
+  <link href="/img/favicon.svg" rel="icon" type="image/svg+xml"/>
+  <title>Quản lý nhân viên — HRM Quản lý nhân sự</title>
+  <link href="/css/styles.css?v=41" rel="stylesheet"/>
+  <link href="/css/employee-management.css?v=3" rel="stylesheet"/>
+ </head>
+ <body>
+  <main id="app">
+   <section aria-label="Trang quản lý nhân sự" class="dashboard-view" id="dashboard-view">
+    <aside class="sidebar" id="sidebar">
+     <a class="brand sidebar-brand" href="/home"><span class="brand-mark">H</span><span class="brand-name"><strong>HRM</strong><small>Quản lý nhân sự</small></span></a>
+     <div class="workspace-label">KHÔNG GIAN LÀM VIỆC</div>
+     <nav aria-label="Điều hướng chính" class="main-nav"></nav>
+     <div class="sidebar-bottom">
+      <div class="help-card"><span class="help-icon">i</span><strong>Cần hỗ trợ?</strong><small>Đội ngũ của chúng tôi luôn sẵn sàng.</small><a href="mailto:hotro@nhansu.example">Liên hệ hỗ trợ →</a></div>
+      <div class="user-account" id="user-account">
+       <button aria-controls="user-account-dropdown" aria-expanded="false" class="user-mini" id="user-menu-toggle" type="button"><span class="avatar avatar-admin"></span><span class="user-meta"><strong></strong><small>Quản trị viên</small></span><span aria-hidden="true" class="user-menu"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></span></button>
+       <div class="user-account-dropdown hidden" id="user-account-dropdown"><div class="account-dropdown-info"><strong class="account-dropdown-name">Quản trị viên HRM</strong><small class="account-dropdown-role">Quản trị viên</small></div><button class="account-logout" id="logout-button" type="button">↪ Đăng xuất</button></div>
+      </div>
+     </div>
+    </aside>
+    <div class="main-column">
+     <main class="dashboard-content route-content" id="route-page">
+      <div class="welcome-row employee-management-heading">
+       <div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Quản lý nhân viên</h1><p class="muted">Quản lý hồ sơ, tài khoản, phòng ban và thông tin chấm công.</p></div>
+       <button class="primary-button add-button" id="employee-add-button" type="button">＋ Thêm nhân viên</button>
+      </div>
+      <section class="panel employee-management-panel">
+       <form class="employee-filters" id="employee-filter-form">
+        <label>Tìm kiếm<input name="keyword" placeholder="Tên, mã, tài khoản hoặc email" type="search"/></label>
+        <label>Phòng ban<select id="employee-filter-department" name="department_id"><option value="">Tất cả phòng ban</option></select></label>
+        <label>Tổ / Nhóm<select id="employee-filter-group" name="group_id"><option value="">Tất cả tổ / nhóm</option></select></label>
+        <label>Trạng thái<select name="is_active"><option value="">Tất cả trạng thái</option><option value="1">Đang hoạt động</option><option value="0">Đã ngưng</option></select></label>
+        <button class="secondary-settings-button" type="submit">Tìm kiếm</button>
+        <button class="text-button" id="employee-filter-reset" type="button">Xóa lọc</button>
+        <details class="employee-advanced-filters">
+         <summary>Tìm kiếm nâng cao</summary>
+         <div class="employee-filter-grid">
+          <label>Số điện thoại<input name="phone" type="search"/></label>
+          <label>Chức vụ<input name="position" type="search"/></label>
+          <label>ID MCC<input min="1" name="mcc_id" type="number"/></label>
+          <label>Ngày sinh<span class="employee-date-filter"><select aria-label="Kiểu lọc ngày sinh" name="birthday_type"><option value="exact">Ngày</option><option value="month">Tháng</option><option value="year">Năm</option></select><input name="birthday" placeholder="YYYY-MM-DD" type="text"/></span></label>
+          <label>Ngày vào làm<span class="employee-date-filter"><select aria-label="Kiểu lọc ngày vào làm" name="starting_date_type"><option value="exact">Ngày</option><option value="month">Tháng</option><option value="year">Năm</option></select><input name="starting_date" placeholder="YYYY-MM-DD" type="text"/></span></label>
+          <label>Ghi chú<input name="notes" type="search"/></label>
+         </div>
+        </details>
+       </form>
+       <div class="employee-list-toolbar"><strong id="employee-list-count">Đang tải nhân viên…</strong><span>Chọn Sửa để cập nhật hồ sơ; Xóa sẽ ngưng tài khoản.</span></div>
+       <div class="employee-table-wrap">
+        <table class="employee-table">
+         <thead><tr><th>NHÂN VIÊN</th><th>MÃ NHÂN VIÊN</th><th>GIỚI TÍNH</th><th>CHỨC VỤ</th><th>ĐIỆN THOẠI</th><th>ID MCC</th><th>NGÀY SINH</th><th>NGÀY VÀO LÀM</th><th>GHI CHÚ</th><th>PHÒNG BAN / TỔ</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead>
+         <tbody id="employee-manager-rows"><tr><td class="employee-loading" colspan="12">Đang tải dữ liệu nhân viên…</td></tr></tbody>
+        </table>
+       </div>
+       <div class="employee-empty hidden" id="employee-empty"><span class="settings-info-icon">N</span><strong>Chưa có nhân viên phù hợp</strong><p>Thử đổi bộ lọc hoặc thêm hồ sơ nhân viên mới.</p></div>
+      </section>
+     </main>
+    </div>
+   </section>
+   <div aria-hidden="true" aria-labelledby="employee-editor-title" aria-modal="true" class="employee-modal hidden" id="employee-editor-dialog" role="dialog">
+    <div class="employee-modal-card">
+     <div class="employee-modal-header"><div><span class="eyebrow eyebrow-blue">HỒ SƠ NHÂN SỰ</span><h2 id="employee-editor-title">Thêm nhân viên mới</h2><p class="muted">Nhập thông tin tài khoản và hồ sơ của nhân viên.</p></div><button aria-label="Đóng" class="icon-button" data-close-employee-modal type="button">×</button></div>
+     <form id="employee-editor-form">
+      <input id="employee-edit-id" type="hidden"/>
+      <fieldset class="employee-form-section"><legend>Thông tin tài khoản</legend>
+       <div class="employee-form-grid">
+        <label>Mã nhân viên <span class="required-mark">*</span><input autocomplete="off" id="employee-edit-code" maxlength="100" name="employee_code" required/></label>
+        <label>Họ và tên <span class="required-mark">*</span><input autocomplete="name" id="employee-edit-name" maxlength="255" name="full_name" required/></label>
+        <label>Tên đăng nhập <span class="required-mark">*</span><input autocomplete="username" id="employee-edit-username" maxlength="80" minlength="3" name="username" pattern="[A-Za-z0-9_.-]+" required/></label>
+        <label>Email <span class="required-mark">*</span><input autocomplete="email" id="employee-edit-email" maxlength="255" name="email" required type="email"/></label>
+        <label class="employee-password-field">Mật khẩu <span class="required-mark" id="employee-password-required">*</span><input autocomplete="new-password" id="employee-edit-password" minlength="8" name="password" type="password"/><small id="employee-password-note">Ít nhất 8 ký tự.</small></label>
+        <label class="employee-active-field hidden" id="employee-active-field"><span>Trạng thái tài khoản</span><span class="employee-checkbox"><input checked id="employee-edit-active" type="checkbox"/> Đang hoạt động</span></label>
+       </div>
+      </fieldset>
+      <fieldset class="employee-form-section"><legend>Thông tin cá nhân</legend>
+       <div class="employee-form-grid">
+        <fieldset class="employee-gender-field"><legend>Giới tính</legend><label><input name="gender" type="radio" value="M"/> Nam</label><label><input checked name="gender" type="radio" value="F"/> Nữ</label><label><input name="gender" type="radio" value="N"/> Không xác định</label></fieldset>
+        <label>Ngày sinh<input id="employee-edit-birthday" name="birthday" type="date"/></label>
+        <label>Phòng ban<select id="employee-edit-department" name="department_id"><option value="">-- Chọn phòng ban --</option></select></label>
+        <label>Tổ / Nhóm<select id="employee-edit-group" name="group_id"><option value="">-- Chọn tổ / nhóm --</option></select></label>
+        <label>Chức vụ<input id="employee-edit-position" maxlength="255" name="position" placeholder="Nhập chức vụ"/></label>
+        <label>Số điện thoại<input autocomplete="tel" id="employee-edit-phone" name="phone" type="tel"/></label>
+        <label>ID MCC<div class="employee-inline-input"><input id="employee-edit-mcc" min="1" name="mcc_id" type="number"/><button class="secondary-settings-button" id="employee-generate-mcc" type="button">Lấy mã mới</button></div></label>
+        <label>Ngày vào làm<input id="employee-edit-starting-date" name="starting_date" type="date"/></label>
+        <label class="employee-notes-field">Ghi chú<textarea id="employee-edit-notes" name="notes" placeholder="Nhập ghi chú về nhân viên" rows="3"></textarea></label>
+       </div>
+      </fieldset>
+      <fieldset class="employee-form-section employee-device-section"><legend>Máy chấm công</legend>
+       <div class="employee-mcc-info hidden" id="employee-mcc-info"><strong>Thông tin MCC hiện tại</strong><span>Mã MCC: <b id="employee-current-mcc-id">—</b></span><span>Nhân viên: <b id="employee-current-mcc-name">—</b></span></div>
+       <label class="employee-checkbox"><input id="employee-add-to-devices" type="checkbox"/> Thêm nhân viên này trên máy chấm công</label>
+       <label id="employee-device-picker" class="hidden">Chọn máy chấm công<select id="employee-edit-devices" multiple></select><small>Giữ Ctrl (Windows) hoặc Cmd (Mac) để chọn nhiều máy. Danh sách lựa chọn được lưu công hồ sơ.</small></label>
+       <label class="employee-checkbox hidden" id="employee-sync-mcc-field"><input id="employee-sync-to-mcc" type="checkbox"/> Cập nhật thông tin nhân viên trên các máy chấm công đã liên kết</label>
+      </fieldset>
+      <div class="employee-modal-actions"><button class="secondary-settings-button" data-close-employee-modal type="button">Hủy</button><button class="primary-button add-button" type="submit">Lưu nhân viên</button></div>
+     </form>
+    </div>
+   </div>
+   <div aria-live="polite" class="toast" id="toast" role="status"></div>
+  </main>
+  <script src="/js/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <script src="/js/shared-shell.js?v=1"></script>
+  <script src="/js/permissions.js?v=2"></script>
+  <script src="/js/menu.js?v=2"></script>
+  <script src="/js/app.js?v=54"></script>
+  <script src="/js/employee-management.js?v=3"></script>
+ </body>
+</html>
+

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">HRM</title>
+  <rect width="64" height="64" rx="20" fill="#eaf4ff"/>
+  <path d="M22 19h5v10h10V19h5v26h-5V34H27v11h-5z" fill="#2564be"/>
+</svg>
