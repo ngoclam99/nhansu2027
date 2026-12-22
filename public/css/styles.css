@@ -322,3 +322,7 @@ body.modal-open{overflow:hidden}
 .brand-mark{display:block;flex:0 0 auto;background:transparent url("/img/hrm-logo.svg") center/contain no-repeat;box-shadow:none;font-size:0;letter-spacing:0}
 
 .brand-name small{font-family:Roboto,Arial,sans-serif;font-size:10px;font-weight:400;letter-spacing:.1px;line-height:1.35}
+
+.forgot-row{text-align:right;margin-top:-12px;margin-bottom:18px}
+.forgot-row a{font-size:clamp(11px,calc(12px * var(--type-scale)),14px);color:#4380da;text-decoration:none;transition:color .2s ease}
+.forgot-row a:hover{color:#215fbe;text-decoration:underline;text-underline-offset:3px}

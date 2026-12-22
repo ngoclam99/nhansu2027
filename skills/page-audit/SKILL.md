@@ -23,7 +23,7 @@ Audit the specific route, URL, or page the user names. Start read-only. Do not s
 - Check that pages use the project's shared font and do not unexpectedly fall back to a different family or weight.
 - Review body copy, labels, table text, buttons, headings, and helper text. As a practical baseline, body and control text should generally be at least 14px, dense table text at least 12px, and secondary text should remain readable rather than being shrunk to fit.
 - Inspect the page at narrow phone, tablet, laptop, and wide desktop sizes (approximately 360, 768, 1024, and 1440 CSS pixels). Look for clipped content, horizontal overflow, overlapping controls, inaccessible modals, and inconsistent text scaling.
-- Compare menu-vertical and menu-horizontal variants when both exist.
+- Review the page in both menu orientations: the vertical default and the horizontal class toggled on `#dashboard-view`.
 
 ### Security and SQL exposure
 

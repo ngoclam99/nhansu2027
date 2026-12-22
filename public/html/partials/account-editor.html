@@ -1,0 +1,64 @@
+<!--layout:dashboard-->
+<!--title:Thông tin tài khoản — HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=41-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=2-->
+<!--script:/js/app.js?v=54-->
+<main class="settings-page hidden" id="settings-page">
+     <div class="settings-frame">
+      <section class="settings-content">
+       <section class="settings-section account-editor-section" data-settings-panel="account-editor">
+        <div class="settings-section-heading">
+         <div>
+          <h2 id="account-editor-title">
+           Thêm tài khoản
+          </h2>
+          <p>
+           Tạo tài khoản truy cập hệ thống nhân sự.
+          </p>
+         </div>
+         <a class="secondary-settings-button" href="/accounts">
+          Quay lại danh sách
+         </a>
+        </div>
+        <form class="account-edit-form" id="account-editor-form">
+         <input id="account-edit-id" type="hidden"/>
+         <label>
+          Họ và tên
+          <input autocomplete="name" id="account-edit-name" maxlength="255" required=""/>
+         </label>
+         <label>
+          Tên đăng nhập
+          <input autocomplete="username" id="account-edit-username" maxlength="80" minlength="3" pattern="[A-Za-z0-9_.-]+" required=""/>
+         </label>
+         <label>
+          Mật khẩu
+          <input autocomplete="new-password" id="account-edit-password" minlength="8" type="password"/>
+          <small id="account-password-hint">
+           Tối thiểu 8 ký tự.
+          </small>
+         </label>
+         <label>
+          Vai trò
+          <select id="account-edit-role" required="">
+          </select>
+         </label>
+         <label class="account-edit-active">
+          <input checked="" id="account-edit-active" type="checkbox"/>
+          Tài khoản hoạt động
+         </label>
+         <div class="menu-editor-actions">
+          <a class="secondary-settings-button" href="/accounts">
+           Hủy
+          </a>
+          <button class="primary-button add-button" type="submit">
+           Lưu menu
+          </button>
+         </div>
+        </form>
+       </section>
+      </section>
+     </div>
+    </main>

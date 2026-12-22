@@ -12,7 +12,7 @@ Use this skill when the user wants a new feature/page scaffold in the `nhansu202
 Create exactly one matching file in each location:
 
 - `models/<feature>.js`
-- `public/html/<feature>.html`
+- `public/html/partials/<feature>.html`
 - `public/css/<feature>.css`
 - `routes/<feature>.js`
 
@@ -32,8 +32,8 @@ Each file uses the same `<feature>` basename. Do not put page markup in JavaScri
    - If the user has not specified placement, inspect the current menu rows and feature purpose, choose the closest existing parent when clear, and state the assumption. Ask only if the parent choice cannot be inferred safely.
    - Add the route, label, icon key, permission/role, sort order, visibility, and `parent_id` consistently. A top-level item uses a null parent; a dropdown child uses the selected parent's database ID. Use the existing menu model/API and SQL conventions; do not add hard-coded HTML menu items.
    - Confirm the page route is reachable from the resulting menu and works with both menu orientations.
-8. Keep the shared navigation data-driven. Do not add a static fallback menu to the new HTML. If the project serves a horizontal layout with paired `*-horizontal.html` files, follow the user's requested scope and the current routing convention for that variant.
-9. When the feature supports adding or editing records, implement both forms as modal dialogs within `public/html/<feature>.html`. Do not create a separate HTML page/route for an add or edit form. Wire modal actions to the feature's API routes in `routes/<feature>.js`; keep delete confirmation and other record actions on the same feature page unless the user requests a different flow.
+8. Keep the shared navigation data-driven. Do not add a static fallback menu to the new HTML. Pages are server-composed fragments under `public/html/partials/` with shared layouts; add page markup to the feature fragment and shared shell markup only to `partials/layout-dashboard.html` / `partials/layout-bare.html`. Menu orientation is a server-injected class, so a single fragment covers both orientations.
+9. When the feature supports adding or editing records, implement both forms as modal dialogs within `public/html/partials/<feature>.html`. Do not create a separate HTML page/route for an add or edit form. Wire modal actions to the feature's API routes in `routes/<feature>.js`; keep delete confirmation and other record actions on the same feature page unless the user requests a different flow.
 10. Use the shared styles for buttons and controls. Preserve Vietnamese text as UTF-8 and avoid changing unrelated pages or configuration.
 
 ## Completion

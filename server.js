@@ -1,4 +1,4 @@
-const http = require('node:http');
+﻿const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -14,26 +14,21 @@ const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
 const publicRoot = path.join(root, 'public');
 const htmlRoot = path.join(publicRoot, 'html');
+const partialsRoot = path.join(htmlRoot, 'partials');
 const appHtmlPath = path.join(htmlRoot, 'index.html');
-const loginHtmlPath = path.join(htmlRoot, 'login.html');
-const adminHomeHtmlPath = path.join(htmlRoot, 'home-admin.html');
-const userHomeHtmlPath = path.join(htmlRoot, 'home-user.html');
-const employeesHtmlPath = path.join(htmlRoot, 'employees.html');
-const settingsHtmlPath = path.join(htmlRoot, 'setting.html');
-const menuHtmlPath = path.join(htmlRoot, 'menu.html');
-const routeHtmlFiles = {
-  employees: employeesHtmlPath,
-  'employee-management': path.join(htmlRoot, 'employee-management.html'),
-  attendance: path.join(htmlRoot, 'attendance.html'),
-  leave: path.join(htmlRoot, 'leave.html'),
-  payroll: path.join(htmlRoot, 'payroll.html'),
-  reports: path.join(htmlRoot, 'reports.html'),
-  'settings-general': settingsHtmlPath,
-  'settings-menu': path.join(htmlRoot, 'settings-menu.html'),
-  'settings-account': path.join(htmlRoot, 'accounts.html'),
-  'account-management': path.join(htmlRoot, 'accounts.html'),
-  'account-editor': path.join(htmlRoot, 'account-editor.html'),
-  'menu-management': menuHtmlPath
+const routeFragments = {
+  employees: 'employees',
+  'employee-management': 'employee-management',
+  attendance: 'attendance',
+  leave: 'leave',
+  payroll: 'payroll',
+  reports: 'reports',
+  'settings-general': 'setting',
+  'settings-menu': 'settings-menu',
+  'settings-account': 'accounts',
+  'account-management': 'accounts',
+  'account-editor': 'account-editor',
+  'menu-management': 'menu'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -140,6 +135,76 @@ function normalizeEmployeeInput(body, userId = null) {
     mccDeviceIds: body.add_to_mcc_devices ? deviceIds : [],
     isActive: body.is_active === false ? 0 : 1
   };
+}
+const partialCache = new Map();
+function readPartialFile(relativeName) {
+  const filePath = path.join(partialsRoot, relativeName);
+  const stats = fs.statSync(filePath);
+  const cached = partialCache.get(filePath);
+  if (cached && cached.mtimeMs === stats.mtimeMs) return cached.content;
+  const content = fs.readFileSync(filePath, 'utf8');
+  partialCache.set(filePath, { mtimeMs: stats.mtimeMs, content });
+  return content;
+}
+function parsePageFragment(source) {
+  const fragment = { layout: 'dashboard', title: '', styles: [], scripts: [], content: '' };
+  let rest = source;
+  const metaLine = /^<!--(layout|title|style|script):(.*)-->\r?\n?/;
+  let match;
+  while ((match = rest.match(metaLine))) {
+    const [, field, value] = match;
+    if (field === 'style') fragment.styles.push(value);
+    else if (field === 'script') fragment.scripts.push(value);
+    else fragment[field] = value;
+    rest = rest.slice(match[0].length);
+  }
+  fragment.content = rest.trim();
+  if (!fragment.title || !fragment.content) throw new Error(`Fragment metadata is incomplete: ${source.slice(0, 80)}`);
+  return fragment;
+}
+function resolveIncludes(source) {
+  return source.replace(/<!--include:([^-]+?)-->/g, (_, name) => resolveIncludes(readPartialFile(name.trim())));
+}
+function renderPage(fragmentName, orientationClass = '') {
+  const fragment = parsePageFragment(readPartialFile(`${fragmentName}.html`));
+  const layoutSource = readPartialFile(fragment.layout === 'bare' ? 'layout-bare.html' : 'layout-dashboard.html');
+  const layout = resolveIncludes(layoutSource);
+  const styleLines = fragment.styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
+  const scriptLines = fragment.scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
+  return layout
+    .split('{{TITLE}}').join(fragment.title)
+    .split('{{STYLES}}').join(styleLines)
+    .split('{{SCRIPTS}}').join(scriptLines)
+    .split('{{ORIENTATION}}').join(orientationClass)
+    .split('{{CONTENT}}').join(fragment.content);
+}
+async function personalizeHtml(html, routeUser, page, pathname) {
+  const displayName = escapeHtml(routeUser.full_name);
+  const initials = escapeHtml(userInitials(routeUser.full_name));
+  html = html.replace(/(<span class="user-meta"><strong>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
+  html = html.replace(/(<span class="avatar avatar-admin">)[\s\S]*?(<\/span>)/g, `$1${initials}$2`);
+  html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
+  try {
+    const menus = await menuModel.listVisibleForRole(routeUser.role);
+    if (menus.length) html = html.replace(/(<nav class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
+  } catch { /* Keep the static navigation if the menu query is unavailable. */ }
+  html = html.replace('id="login-view" class="login-view"', 'id="login-view" class="login-view hidden"');
+  if (routeUser.role === 'admin') {
+    html = html.replace(/id="dashboard-view" class="dashboard-view( menu-horizontal)? hidden"/, 'id="dashboard-view" class="dashboard-view$1"');
+    if (page?.settingsSection) {
+      html = html.replace('id="home" class="dashboard-content"', 'id="home" class="dashboard-content hidden"');
+      html = html.replace('id="settings-page" class="settings-page hidden"', 'id="settings-page" class="settings-page"');
+      html = html.replace(/(<section class="settings-section)( hidden)?(" data-settings-panel="[^"]+")/g, (match, start, hidden, end) => {
+        const section = end.match(/data-settings-panel="([^"]+)"/)?.[1];
+        const showInSummary = pathname === '/settings' && ['general', 'menu', 'account'].includes(section);
+        const selected = section === page.settingsSection;
+        return `${start}${showInSummary || selected ? '' : ' hidden'}${end}`;
+      });
+    }
+  } else {
+    html = html.replace('id="employee-dashboard" class="employee-dashboard hidden"', 'id="employee-dashboard" class="employee-dashboard"');
+  }
+  return html;
 }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -377,69 +442,48 @@ const server = http.createServer(async (req, res) => {
         return res.end();
       }
     }
-    let filePath = pathname === '/login'
-      ? loginHtmlPath
-      : page && routeHtmlFiles[page.key]
-        ? routeHtmlFiles[page.key]
+    const fragmentName = pathname === '/login'
+      ? 'login'
+      : page && routeFragments[page.key]
+        ? routeFragments[page.key]
         : page?.key === 'overview' && routeUser?.role === 'admin'
-          ? adminHomeHtmlPath
+          ? 'home-admin'
           : page?.key === 'overview' && routeUser
-            ? userHomeHtmlPath
-            : isAppRoute
-              ? appHtmlPath
-              : path.resolve(publicRoot, `.${decodeURIComponent(pathname)}`);
-    if (routeUser?.role === 'admin' && routeUser.menu_orientation === 'horizontal' && filePath.startsWith(htmlRoot + path.sep)) {
-      const horizontalPath = filePath.replace(/\.html$/i, '-horizontal.html');
-      if (fs.existsSync(horizontalPath)) filePath = horizontalPath;
-    }
+            ? 'home-user'
+            : null;
+    let filePath = fragmentName
+      ? null
+      : isAppRoute
+        ? appHtmlPath
+        : path.resolve(publicRoot, `.${decodeURIComponent(pathname)}`);
     if (pathname.toLowerCase().startsWith('/html/')) return res.writeHead(404).end('Not found');
-    if (!filePath.startsWith(publicRoot + path.sep)) return res.writeHead(403).end('Forbidden');
+    if (filePath && !filePath.startsWith(publicRoot + path.sep)) return res.writeHead(403).end('Forbidden');
+    const responseHeaders = { 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
+    if (fragmentName) {
+      let html = renderPage(fragmentName, routeUser?.role === 'admin' && routeUser.menu_orientation === 'horizontal' ? ' menu-horizontal' : '');
+      if (routeUser) html = await personalizeHtml(html, routeUser, page, pathname);
+      res.writeHead(200, { 'Content-Type': mimeTypes['.html'], ...responseHeaders });
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    }
     fs.readFile(filePath, async (error, originalContent) => {
       if (error) {
         res.writeHead(error.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end(error.code === 'ENOENT' ? 'Not found' : 'Server error');
       }
       let content = originalContent;
-      if (path.dirname(filePath) === htmlRoot && path.extname(filePath).toLowerCase() === '.html') {
-        if (routeUser) {
-          let html = content.toString('utf8');
-          const displayName = escapeHtml(routeUser.full_name);
-          const initials = escapeHtml(userInitials(routeUser.full_name));
-          html = html.replace(/(<span class="user-meta"><strong>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
-          html = html.replace(/(<span class="avatar avatar-admin">)[\s\S]*?(<\/span>)/g, `$1${initials}$2`);
-          html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
-          try {
-            const menus = await menuModel.listVisibleForRole(routeUser.role);
-            if (menus.length) html = html.replace(/(<nav class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
-          } catch { /* Keep the static navigation if the menu query is unavailable. */ }
-          html = html.replace('id="login-view" class="login-view"', 'id="login-view" class="login-view hidden"');
-          if (routeUser.role === 'admin') {
-            html = html.replace(/id="dashboard-view" class="dashboard-view( menu-horizontal)? hidden"/, 'id="dashboard-view" class="dashboard-view$1"');
-            if (page?.settingsSection) {
-              html = html.replace('id="home" class="dashboard-content"', 'id="home" class="dashboard-content hidden"');
-              html = html.replace('id="settings-page" class="settings-page hidden"', 'id="settings-page" class="settings-page"');
-              html = html.replace(/(<section class="settings-section)( hidden)?(" data-settings-panel="[^"]+")/g, (match, start, hidden, end) => {
-                const section = end.match(/data-settings-panel="([^"]+)"/)?.[1];
-                const showInSummary = pathname === '/settings' && ['general', 'menu', 'account'].includes(section);
-                const selected = section === page.settingsSection;
-                return `${start}${showInSummary || selected ? '' : ' hidden'}${end}`;
-              });
-            }
-          } else {
-            html = html.replace('id="employee-dashboard" class="employee-dashboard hidden"', 'id="employee-dashboard" class="employee-dashboard"');
-          }
-          content = Buffer.from(html, 'utf8');
-        }
+      if (path.dirname(filePath) === htmlRoot && path.extname(filePath).toLowerCase() === '.html' && routeUser) {
+        content = Buffer.from(await personalizeHtml(content.toString('utf8'), routeUser, page, pathname), 'utf8');
       }
-      res.writeHead(200, { 'Content-Type': mimeTypes[path.extname(filePath)] || 'application/octet-stream', 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+      res.writeHead(200, { 'Content-Type': mimeTypes[path.extname(filePath)] || 'application/octet-stream', ...responseHeaders });
       res.end(req.method === 'HEAD' ? undefined : content);
     });
   } catch (error) {
     if (pathname.startsWith('/api/')) {
-      console.error('API request failed:', error.message);
-      return sendJson(res, 500, { ok: false, message: 'KhÃ´ng thá»ƒ káº¿t ná»‘i cÆ¡ sá»Ÿ dá»¯ liá»‡u. Kiá»ƒm tra MySQL vÃ  cÃ¡c biáº¿n DB_* trong .env.' });
+      console.error('[API error]', req.method, pathname + ':', error.message, error.stack?.split('\n')[1] || '');
+      if (res.headersSent) return;
+      return sendJson(res, 500, { ok: false, message: 'Không thể kết nối cơ sở dữ liệu. Kiểm tra MySQL và các biến DB_* trong .env.' });
     }
-    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bad request');
+    if (!res.headersSent) res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bad request');
   }
 });
 

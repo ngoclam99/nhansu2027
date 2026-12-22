@@ -1,87 +1,12 @@
-<!DOCTYPE html>
-<html lang="vi">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <meta content="#f4f7fb" name="theme-color"/>
-  <link href="/img/favicon.svg" rel="icon" type="image/svg+xml"/>
-  <title>
-   Quản lý menu — HRM Quản lý nhân sự
-  </title>
-  <link href="/css/styles.css?v=41" rel="stylesheet"/>
- </head>
- <body>
-  <section aria-label="Trang quản lý nhân sự" class="dashboard-view" id="dashboard-view">
-   <aside class="sidebar" id="sidebar">
-    <a class="brand sidebar-brand" href="/home">
-     <span class="brand-mark">
-      H
-     </span>
-     <span class="brand-name">
-      <strong>
-       HRM
-      </strong>
-      <small>
-       Quản lý nhân sự
-      </small>
-     </span>
-    </a>
-    <div class="workspace-label">
-     KHÔNG GIAN LÀM VIỆC
-    </div>
-    <nav aria-label="Điều hướng chính" class="main-nav">
-     </nav>
-    <div class="sidebar-bottom">
-     <div class="help-card">
-      <span class="help-icon">
-       i
-      </span>
-      <strong>
-       Cần hỗ trợ?
-      </strong>
-      <small>
-       Đội ngũ của chúng tôi luôn sẵn sàng.
-      </small>
-      <a href="mailto:hotro@nhansu.example">
-       Liên hệ hỗ trợ →
-      </a>
-     </div>
-     <div class="user-account" id="user-account">
-      <button aria-controls="user-account-dropdown" aria-expanded="false" class="user-mini" id="user-menu-toggle" type="button">
-       <span class="avatar avatar-admin">
-       </span>
-       <span class="user-meta">
-        <strong>
-        </strong>
-        <small>
-         Quản trị viên
-        </small>
-       </span>
-       <span aria-hidden="true" class="user-menu">
-        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
-         <path d="m6 9 6 6 6-6">
-         </path>
-        </svg>
-       </span>
-      </button>
-      <div class="user-account-dropdown hidden" id="user-account-dropdown">
-       <div class="account-dropdown-info">
-        <strong class="account-dropdown-name">
-         Quản trị viên HRM
-        </strong>
-        <small class="account-dropdown-role">
-         Quản trị viên
-        </small>
-       </div>
-       <button class="account-logout" id="logout-button" type="button">
-        ↪ Đăng xuất
-       </button>
-      </div>
-     </div>
-    </div>
-   </aside>
-   <div class="main-column">
-    <main class="settings-page hidden" id="settings-page">
+<!--layout:dashboard-->
+<!--title:Quản lý menu — HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=41-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=2-->
+<!--script:/js/app.js?v=52-->
+<main class="settings-page hidden" id="settings-page">
      <div class="settings-frame">
       <section class="settings-content">
        <section class="settings-section hidden" data-settings-panel="menu-management">
@@ -234,19 +159,3 @@
       </section>
      </div>
     </main>
-   </div>
-  </section>
-  <div aria-live="polite" class="toast" id="toast" role="status">
-  </div>
-  <script src="/js/vendor/sweetalert2/sweetalert2.all.min.js">
-  </script>
-  <script src="/js/shared-shell.js?v=1">
-  </script>
-  <script src="/js/permissions.js?v=1">
-  </script>
-  <script src="/js/menu.js?v=2">
-  </script>
-  <script src="/js/app.js?v=52">
-  </script>
- </body>
-</html>

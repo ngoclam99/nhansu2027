@@ -65,7 +65,7 @@ server.js       HTTP server, session, API và phục vụ trang
 
 Các route chính gồm `/login`, `/home`, `/employees`, `/employees/manage`, `/attendance`, `/leave`, `/payroll`, `/reports`, `/settings` và `/accounts`. Chi tiết route được khai báo tại `routes/pages.js`.
 
-Trang dọc và ngang có hai file HTML riêng theo quy ước `ten-trang.html` và `ten-trang-horizontal.html`. Server chọn biến thể ngang dựa trên cấu hình đã lưu cho tài khoản quản trị.
+Các trang được compose từ master layout phía server: mỗi trang là một fragment tại `public/html/partials/ten-trang.html` (gồm các dòng metadata `layout:`, `title:`, `style:`, `script:` và phần markup riêng của trang), được ghép với `partials/layout-dashboard.html` hoặc `partials/layout-bare.html`. Kiểu menu ngang được áp bằng class `menu-horizontal` do server chèn vào `#dashboard-view` theo cấu hình đã lưu cho tài khoản quản trị.
 
 Các mục điều hướng được lưu trong bảng `hrm_menus`, lọc theo vai trò và tải qua server/API. Khi thêm hoặc thay đổi menu, kiểm tra cấu hình trong model, route API, quyền truy cập và HTML tương ứng.
 

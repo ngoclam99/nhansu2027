@@ -1,18 +1,12 @@
-<!DOCTYPE html>
-<html lang="vi">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <meta content="#f4f7fb" name="theme-color"/>
-  <link href="/img/favicon.svg" rel="icon" type="image/svg+xml"/>
-  <title>
-   HRM Quản lý nhân sự — Đăng nhập
-  </title>
-  <link href="/css/styles.css?v=41" rel="stylesheet"/>
- </head>
- <body>
-  <main id="app">
-   <section aria-labelledby="login-title" class="login-view" id="login-view">
+<!--layout:bare-->
+<!--title:HRM Quản lý nhân sự — Đăng nhập-->
+<!--style:/css/styles.css?v=41-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=1-->
+<!--script:/js/app.js?v=53-->
+<section aria-labelledby="login-title" class="login-view" id="login-view">
     <div class="login-art">
      <a class="brand brand-light" href="/login">
       <span class="brand-mark">
@@ -188,9 +182,6 @@
         <label for="password">
          Mật khẩu
         </label>
-        <a href="#" id="forgot-link">
-         Quên mật khẩu?
-        </a>
        </div>
        <div class="input-wrap">
         <span aria-hidden="true" class="input-icon">
@@ -210,6 +201,11 @@
           </circle>
          </svg>
         </button>
+       </div>
+       <div class="forgot-row">
+        <a href="#" id="forgot-link">
+         Quên mật khẩu?
+        </a>
        </div>
        <button class="primary-button login-button" type="submit">
         Đăng nhập
@@ -245,18 +241,3 @@
      </div>
     </div>
    </section>
-   <div aria-live="polite" class="toast" id="toast" role="status">
-   </div>
-  </main>
-  <script src="/js/vendor/sweetalert2/sweetalert2.all.min.js">
-  </script>
-  <script src="/js/shared-shell.js?v=1">
-  </script>
-  <script src="/js/permissions.js?v=1">
-  </script>
-  <script src="/js/menu.js?v=1">
-  </script>
-  <script src="/js/app.js?v=53">
-  </script>
- </body>
-</html>
