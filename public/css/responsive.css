@@ -1,0 +1,630 @@
+/* ============================================================
+   responsive.css — Mobile-first responsive overrides
+   Áp dụng cho tất cả các trang: login, home-user, home-admin
+   ============================================================ */
+
+/* ── 1. BASE FONT & BOX ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ── 2. EMPLOYEE / HOME-USER PAGE ──────────────────────────
+   Layout chính: topbar + content area
+   ─────────────────────────────────────────────────────────── */
+
+/* Topbar mobile */
+@media (max-width: 600px) {
+  .employee-topbar {
+    height: 58px;
+    padding: 0 16px;
+  }
+  .employee-role {
+    display: none;
+  }
+  .employee-name {
+    font-size: 13px;
+    max-width: 90px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .employee-logout {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+}
+
+/* Welcome row */
+@media (max-width: 600px) {
+  .employee-content {
+    padding: 20px 16px 24px;
+    width: 100%;
+  }
+  .employee-welcome {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .employee-welcome h1 {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .employee-welcome .eyebrow {
+    font-size: 10px;
+  }
+  .employee-welcome .muted {
+    font-size: 12px;
+  }
+  .employee-date {
+    text-align: left;
+  }
+  .employee-date span {
+    font-size: 9px;
+  }
+  .employee-date strong {
+    font-size: 12px;
+  }
+}
+
+/* Summary section: stack cards vertically on mobile */
+@media (max-width: 700px) {
+  .employee-summary {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* Clock card */
+@media (max-width: 600px) {
+  .employee-clock-card {
+    padding: 20px 16px 16px;
+    border-radius: 14px;
+  }
+  .clock-card-top {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .clock-label {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
+  .live-time {
+    font-size: 38px;
+    letter-spacing: -1.5px;
+    margin-top: 8px;
+  }
+  .clock-date {
+    font-size: 11px;
+  }
+  .clock-status {
+    font-size: 10px;
+    padding: 6px 9px;
+    white-space: nowrap;
+  }
+  .shift-details {
+    gap: 10px;
+    margin: 16px 0 14px;
+    padding: 12px 0;
+  }
+  .shift-details span {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+  .shift-details strong {
+    font-size: 13px;
+  }
+  .clock-action {
+    height: 44px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .clock-helper {
+    font-size: 10px;
+    margin-top: 8px;
+  }
+}
+
+/* Side card (phép năm / ca tiếp theo) */
+@media (max-width: 700px) {
+  .employee-side-card {
+    padding: 18px 16px;
+  }
+  .side-card-heading strong {
+    font-size: 20px;
+  }
+  .side-card-heading em {
+    font-size: 11px;
+  }
+  .secondary-action {
+    width: 100%;
+    height: 38px;
+    font-size: 12px;
+  }
+  .next-shift strong {
+    font-size: 13px;
+  }
+}
+
+/* Lower section: stack panels on mobile */
+@media (max-width: 700px) {
+  .employee-lower {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+}
+
+/* Attendance table: scroll horizontally on small screens */
+@media (max-width: 600px) {
+  .employee-panel {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .employee-panel-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .employee-panel-heading h2 {
+    font-size: 14px;
+  }
+  .employee-panel-heading p {
+    font-size: 10px;
+  }
+  .period-chip {
+    font-size: 10px;
+    padding: 5px 8px;
+    white-space: nowrap;
+  }
+  .employee-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .employee-table {
+    min-width: 480px;
+  }
+  .employee-table th {
+    font-size: 8px;
+    height: 30px;
+    padding-inline: 10px;
+  }
+  .employee-table td {
+    height: 42px;
+    font-size: 11px;
+    padding-inline: 10px;
+  }
+  .employee-table td strong {
+    font-size: 11px;
+  }
+  .attendance-pill {
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+  .employee-view-all {
+    font-size: 11px;
+    padding-top: 10px;
+    margin-top: 4px;
+  }
+}
+
+/* Month metrics panel */
+@media (max-width: 600px) {
+  .month-panel {
+    padding: 16px 14px;
+  }
+  .month-metrics {
+    gap: 12px;
+  }
+  .month-metrics > div {
+    gap: 10px;
+  }
+  .metric-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  .month-metrics strong {
+    font-size: 16px;
+  }
+  .month-metrics small {
+    font-size: 10px;
+  }
+  .employee-notice {
+    padding: 10px;
+    border-radius: 8px;
+    gap: 8px;
+  }
+  .employee-notice p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
+
+/* Footer */
+@media (max-width: 600px) {
+  .employee-footer {
+    font-size: 10px;
+    padding: 8px 0 20px;
+  }
+}
+
+
+/* ── 3. HOME-ADMIN / DASHBOARD PAGE ────────────────────────
+   Sidebar đã có media query trong styles.css;
+   file này bổ sung responsive cho nội dung chính
+   ─────────────────────────────────────────────────────────── */
+
+/* Stats grid: 2 cột trên tablet, 1 cột trên mobile nhỏ */
+@media (max-width: 520px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-card {
+    min-height: 110px;
+    padding: 12px;
+    border-radius: 10px;
+  }
+  .stat-heading {
+    font-size: 11px;
+  }
+  .stat-value {
+    font-size: 24px;
+  }
+  .stat-unit {
+    font-size: 11px;
+  }
+  .stat-foot {
+    font-size: 10px;
+  }
+  .mini-bars {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dashboard grid panels */
+@media (max-width: 800px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .employees-panel {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-content {
+    padding: 18px 14px 24px;
+  }
+  .welcome-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .welcome-row h1 {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .welcome-row p {
+    font-size: 12px;
+  }
+  .add-button {
+    width: 100%;
+    justify-content: center;
+    height: 40px;
+    font-size: 13px;
+  }
+  .panel {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .panel h2 {
+    font-size: 14px;
+  }
+  .panel-header p {
+    font-size: 11px;
+  }
+}
+
+/* Attendance donut panel */
+@media (max-width: 600px) {
+  .attendance-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+  }
+  .donut {
+    width: 110px;
+    height: 110px;
+  }
+  .attendance-legend {
+    width: 100%;
+    gap: 10px;
+  }
+  .attendance-legend > div {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .attendance-legend strong {
+    font-size: 12px;
+  }
+  .attendance-legend small {
+    font-size: 10px;
+  }
+}
+
+/* Leave list */
+@media (max-width: 600px) {
+  .leave-row {
+    gap: 8px;
+    padding: 9px 0;
+  }
+  .leave-person strong {
+    font-size: 12px;
+  }
+  .leave-person small {
+    font-size: 10px;
+  }
+  .leave-days {
+    font-size: 11px;
+  }
+  .leave-days small {
+    font-size: 10px;
+  }
+  .approve-button {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+}
+
+/* Employees table */
+@media (max-width: 600px) {
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-wrap table {
+    min-width: 460px;
+  }
+  th {
+    height: 34px;
+    font-size: 9px;
+    padding-inline: 10px;
+  }
+  td {
+    height: 48px;
+    font-size: 11px;
+    padding-inline: 10px;
+  }
+  .table-person .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+  .table-person strong {
+    font-size: 11px;
+  }
+  .table-person small {
+    font-size: 9px;
+  }
+  .status-pill {
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+}
+
+/* Activity list */
+@media (max-width: 600px) {
+  .activity-item {
+    padding: 10px 0;
+    gap: 10px;
+  }
+  .activity-item strong {
+    font-size: 11px;
+  }
+  .activity-item small,
+  .activity-item time {
+    font-size: 10px;
+  }
+  .activity-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+}
+
+/* Dashboard footer */
+@media (max-width: 600px) {
+  .dashboard-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    font-size: 10px;
+    margin-top: 16px;
+    padding-bottom: 20px;
+  }
+}
+
+
+/* ── 4. TOPBAR (admin) ──────────────────────────────────── */
+@media (max-width: 600px) {
+  .topbar {
+    height: 56px;
+    padding-inline: 14px;
+  }
+  .topbar-date {
+    display: none;
+  }
+  .breadcrumbs {
+    font-size: 12px;
+  }
+  .topbar-actions {
+    gap: 8px;
+  }
+  .profile-button > span:nth-child(2) {
+    display: none;
+  }
+  .search-top {
+    display: none;
+  }
+}
+
+
+/* ── 5. SIDEBAR ─────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.22s cubic-bezier(0.22, 0.78, 0.22, 1);
+    box-shadow: 4px 0 24px rgba(20, 50, 80, 0.14);
+    width: 240px !important;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .main-column {
+    margin-left: 0 !important;
+  }
+  .menu-toggle {
+    display: flex !important;
+  }
+  /* Overlay khi sidebar mở */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    background: rgba(10, 25, 45, 0.35);
+    backdrop-filter: blur(2px);
+  }
+  .sidebar.open ~ .sidebar-overlay,
+  .sidebar-overlay.active {
+    display: block;
+  }
+}
+
+
+/* ── 6. LOGIN PAGE ─────────────────────────────────────── */
+@media (max-width: 600px) {
+  .login-panel {
+    padding: 32px 20px 28px;
+    min-height: 100dvh;
+  }
+  .login-form-wrap {
+    width: 100%;
+    padding: 0;
+  }
+  .login-form-wrap h2 {
+    font-size: 28px;
+  }
+  .login-form-wrap > .muted {
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .input-wrap {
+    height: 48px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+  }
+  .input-wrap input {
+    font-size: 14px;
+  }
+  .primary-button.login-button {
+    height: 48px;
+    font-size: 14px;
+    border-radius: 9px;
+  }
+  .google-login {
+    height: 46px;
+    font-size: 13px;
+  }
+  .login-divider {
+    margin: 16px 0 12px;
+  }
+  .forgot-row {
+    margin-top: -8px;
+    margin-bottom: 14px;
+  }
+  .login-footer {
+    margin-top: 24px;
+    font-size: 11px;
+  }
+}
+
+
+/* ── 7. SETTINGS PAGE ──────────────────────────────────── */
+@media (max-width: 700px) {
+  .settings-page {
+    padding: 18px 14px 32px;
+  }
+  .settings-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .settings-heading h1 {
+    font-size: 22px;
+  }
+  .settings-frame {
+    grid-template-columns: 1fr;
+  }
+  .settings-info-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .orientation-options {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+
+/* ── 8. UTILITY — tắt hover effect trên touch ──────────── */
+@media (hover: none) {
+  .stat-card:hover,
+  .feature-card:hover,
+  .leave-row:hover,
+  .nav-item:hover,
+  .clock-action:hover,
+  .primary-button:hover,
+  .google-login:hover {
+    transform: none !important;
+    box-shadow: inherit !important;
+  }
+}
+
+
+/* ── 9. SAFE AREA cho màn hình có notch (iPhone) ─────────── */
+@supports (padding: max(0px)) {
+  .employee-topbar,
+  .topbar {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .employee-content,
+  .dashboard-content {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .employee-footer,
+  .dashboard-footer {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}

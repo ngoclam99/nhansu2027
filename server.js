@@ -396,7 +396,12 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && pathname === '/api/me') {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
-        const account = await queryUser(user.username);
+        let account;
+        try { account = await queryUser(user.username); } catch { /* DB lỗi thoáng qua: trả về dữ liệu từ cookie, không xóa session */ }
+        if (account === undefined) {
+          // Lỗi DB khi query — dùng lại thông tin từ token (không phá session)
+          return sendJson(res, 200, { ok: true, user: { id: user.id, username: user.username, full_name: user.full_name, role: user.role, menu_orientation: user.menu_orientation || 'vertical' } });
+        }
         if (!account) return sendJson(res, 401, { ok: false }, { 'Set-Cookie': sessionCookie('', 0) });
         const refreshed = publicUser(account);
         return sendJson(res, 200, { ok: true, user: refreshed }, { 'Set-Cookie': sessionCookie(createSession(refreshed)) });
@@ -415,7 +420,8 @@ const server = http.createServer(async (req, res) => {
     if (isAppRoute) {
       const sessionUser = readSession(req);
       if (sessionUser) {
-        try { routeUser = await queryUser(sessionUser.username); } catch { routeUser = null; }
+        try { routeUser = await queryUser(sessionUser.username); } catch { routeUser = sessionUser; }
+        // queryUser trả null = tài khoản bị xóa/vô hiệu hóa; giữ nguyên null để redirect /login
       }
       if (pathname === '/') {
         res.writeHead(302, { Location: routeUser ? '/home' : '/login', 'Cache-Control': 'no-store' });
