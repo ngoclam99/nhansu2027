@@ -528,10 +528,19 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'POST' && pathname.match(/^\/api\/admin\/work-schedule$/)) {
           const body = await readBody(req);
           await workScheduleModel.saveConfig({
+            title:            String(body.title            || '').slice(0, 100),
             morningAddtime:   String(body.morningAddtime   || '').slice(0, 8),
             morningEndtime:   String(body.morningEndtime   || '').slice(0, 8),
             afternoonAddtime: String(body.afternoonAddtime || '').slice(0, 8),
-            afternoonEndtime: String(body.afternoonEndtime || '').slice(0, 8)
+            afternoonEndtime: String(body.afternoonEndtime || '').slice(0, 8),
+            shiftType:        String(body.shiftType        || 'HC'),
+            applyDays:        String(body.applyDays        || 'mon-fri'),
+            customDays:       String(body.customDays       || '[]').slice(0, 50),
+            lateAllowMin:     body.lateAllowMin,
+            breakMin:         body.breakMin,
+            workCoeff:        body.workCoeff,
+            otMode:           String(body.otMode           || 'manual'),
+            overnight:        body.overnight ? 1 : 0
           });
           return sendJson(res, 200, { ok: true });
         }

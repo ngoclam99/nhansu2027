@@ -2,13 +2,13 @@
 <!--title:Lịch làm việc — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=43-->
 <!--style:/css/responsive.css?v=1-->
-<!--style:/css/work-schedule.css?v=1-->
+<!--style:/css/work-schedule.css?v=2-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=2-->
 <!--script:/js/app.js?v=58-->
-<!--script:/js/work-schedule.js?v=1-->
+<!--script:/js/work-schedule.js?v=3-->
 <main class="dashboard-content route-content" id="route-page">
  <div class="welcome-row"><div>
   <div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div>
@@ -45,6 +45,84 @@
   </div>
  </section>
 </main>
-<div class="ws-overlay" id="ws-overlay-schedule"><div class="ws-modal"><div class="ws-modal-header"><span class="ws-modal-title">Cài đặt ca làm việc</span><button class="ws-modal-close" id="ws-close-schedule" type="button">&#10005;</button></div><div class="ws-form-row"><div class="ws-form-col"><div class="ws-form-section-title">BUỔI SÁNG</div><div class="ws-form-group"><label>Giờ bắt đầu (Check-in)</label><input type="time" id="ws-morning-in" step="60"></div><div class="ws-form-group"><label>Giờ kết thúc (Check-out)</label><input type="time" id="ws-morning-out" step="60"></div></div><div class="ws-form-col"><div class="ws-form-section-title">BUỔI CHIỀU</div><div class="ws-form-group"><label>Giờ bắt đầu (Check-in)</label><input type="time" id="ws-afternoon-in" step="60"></div><div class="ws-form-group"><label>Giờ kết thúc (Check-out)</label><input type="time" id="ws-afternoon-out" step="60"></div></div></div><div class="ws-modal-footer"><button class="ws-btn ws-btn-secondary" type="button" onclick="document.getElementById('ws-overlay-schedule').classList.remove('open')">Huỷ</button><button class="ws-btn ws-btn-primary" id="ws-save-schedule" type="button">Lưu ca làm việc</button></div></div></div>
+<div class="ws-overlay" id="ws-overlay-schedule"><div class="ws-modal ws-modal-wide"><div class="ws-modal-header"><span class="ws-modal-title">Cài đặt ca làm việc</span><button class="ws-modal-close" id="ws-close-schedule" type="button">&#10005;</button></div>
+ <!-- Preset nhanh -->
+ <div class="ws-preset-row">
+  <span class="ws-preset-label">Chọn nhanh:</span>
+  <button class="ws-preset-btn" data-preset="HC"   type="button">HC</button>
+  <button class="ws-preset-btn" data-preset="ca1"  type="button">Ca 1</button>
+  <button class="ws-preset-btn" data-preset="ca2"  type="button">Ca 2</button>
+  <button class="ws-preset-btn" data-preset="dem"  type="button">Ca Đêm</button>
+ </div>
+ <!-- Tên ca -->
+ <div class="ws-form-group" style="margin-bottom:16px">
+  <label>Tên ca làm việc</label>
+  <input type="text" id="ws-shift-title" placeholder="Ví dụ: Ca hành chính, Ca 1..." maxlength="100">
+ </div>
+ <!-- Giờ làm việc -->
+ <div class="ws-form-section-title">KHUNG GIỜ</div>
+ <div class="ws-form-row" style="margin-top:10px">
+  <div class="ws-form-col">
+   <div class="ws-form-section-subtitle">Buổi sáng</div>
+   <div class="ws-form-group"><label>Giờ bắt đầu (Check-in)</label><input type="time" id="ws-morning-in" step="60"></div>
+   <div class="ws-form-group"><label>Giờ kết thúc (Check-out)</label><input type="time" id="ws-morning-out" step="60"></div>
+  </div>
+  <div class="ws-form-col">
+   <div class="ws-form-section-subtitle">Buổi chiều / Tiếp theo</div>
+   <div class="ws-form-group"><label>Giờ bắt đầu (Check-in)</label><input type="time" id="ws-afternoon-in" step="60"></div>
+   <div class="ws-form-group"><label>Giờ kết thúc (Check-out)</label><input type="time" id="ws-afternoon-out" step="60"></div>
+  </div>
+ </div>
+ <div class="ws-form-group ws-overnight-row">
+  <label class="ws-checkbox-label"><input type="checkbox" id="ws-overnight"> Ca qua ngày (kết thúc ngày hôm sau)</label>
+ </div>
+ <!-- Ngày áp dụng -->
+ <div class="ws-form-section-title" style="margin-top:18px">NGÀY ÁP DỤNG</div>
+ <div class="ws-apply-days-row">
+  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="mon-fri" checked> T2 – T6</label>
+  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="mon-sat"> T2 – T7</label>
+  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="custom"> Tùy chọn theo lịch tháng</label>
+ </div>
+ <!-- Chọn ngày trong tuần (hiện khi chọn custom) -->
+ <div class="ws-custom-days" id="ws-custom-days-wrap">
+  <p class="ws-custom-days-hint">Chọn các ngày làm việc trong tuần:</p>
+  <div class="ws-dow-chips">
+   <button type="button" class="ws-dow-chip" data-dow="1">T2</button>
+   <button type="button" class="ws-dow-chip" data-dow="2">T3</button>
+   <button type="button" class="ws-dow-chip" data-dow="3">T4</button>
+   <button type="button" class="ws-dow-chip" data-dow="4">T5</button>
+   <button type="button" class="ws-dow-chip" data-dow="5">T6</button>
+   <button type="button" class="ws-dow-chip ws-dow-weekend" data-dow="6">T7</button>
+   <button type="button" class="ws-dow-chip ws-dow-weekend" data-dow="0">CN</button>
+  </div>
+ </div>
+ <!-- Quy tắc chấm công -->
+ <div class="ws-form-section-title" style="margin-top:18px">QUY TẮC CHẤM CÔNG</div>
+ <div class="ws-form-row" style="margin-top:10px">
+  <div class="ws-form-group">
+   <label>Cho phép trễ (phút)</label>
+   <input type="number" id="ws-late-min" min="0" max="120" value="15">
+  </div>
+  <div class="ws-form-group">
+   <label>Nghỉ giữa ca (phút)</label>
+   <input type="number" id="ws-break-min" min="0" max="480" value="60">
+  </div>
+  <div class="ws-form-group">
+   <label>Hệ số công chuẩn</label>
+   <select id="ws-work-coeff">
+    <option value="1.0">1.0 — Nguyên công</option>
+    <option value="0.5">0.5 — Nửa công</option>
+   </select>
+  </div>
+  <div class="ws-form-group">
+   <label>OT (ngoài giờ)</label>
+   <select id="ws-ot-mode">
+    <option value="manual">Cần duyệt</option>
+    <option value="auto">Tự động</option>
+   </select>
+  </div>
+ </div>
+ <div class="ws-modal-footer"><button class="ws-btn ws-btn-secondary" type="button" onclick="document.getElementById('ws-overlay-schedule').classList.remove('open')">Huỷ</button><button class="ws-btn ws-btn-primary" id="ws-save-schedule" type="button">Lưu ca làm việc</button></div>
+</div></div>
 <div class="ws-overlay" id="ws-overlay-dayoff"><div class="ws-modal"><div class="ws-modal-header"><span class="ws-modal-title">Thêm ngày nghỉ</span><button class="ws-modal-close" id="ws-close-dayoff" type="button">&#10005;</button></div><div class="ws-form-group" style="margin-bottom:14px"><label>Tên ngày nghỉ</label><input type="text" id="ws-dayoff-title" placeholder="Ví dụ: Tết Nguyên Đán"></div><div class="ws-form-row"><div class="ws-form-group"><label>Ngày</label><input type="number" id="ws-dayoff-day" min="1" max="31"></div><div class="ws-form-group"><label>Tháng</label><select id="ws-dayoff-month"><option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option></select></div></div><div class="ws-form-group" style="margin-bottom:14px"><label>Năm</label><input type="number" id="ws-dayoff-year" min="2020" max="2099"></div><div class="ws-modal-footer"><button class="ws-btn ws-btn-secondary" id="ws-cancel-dayoff" type="button">Huỷ</button><button class="ws-btn ws-btn-primary" id="ws-save-dayoff" type="button">Thêm ngày nghỉ</button></div></div></div>
 <div class="ws-overlay" id="ws-overlay-edit"><div class="ws-modal"><div class="ws-modal-header"><span class="ws-modal-title">Sửa ngày nghỉ</span><button class="ws-modal-close" id="ws-close-edit" type="button">&#10005;</button></div><div class="ws-form-group" style="margin-bottom:14px"><label>Tên ngày nghỉ</label><input type="text" id="ws-edit-title"></div><div class="ws-form-row"><div class="ws-form-group"><label>Ngày</label><input type="number" id="ws-edit-day" min="1" max="31"></div><div class="ws-form-group"><label>Tháng</label><select id="ws-edit-month"><option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option></select></div></div><div class="ws-form-group" style="margin-bottom:14px"><label>Năm</label><input type="number" id="ws-edit-year" min="2020" max="2099"></div><div class="ws-modal-footer"><button class="ws-btn ws-btn-secondary" id="ws-delete-edit" type="button" style="margin-right:auto;background:#fef2f2;color:#d14343">Xóa</button><button class="ws-btn ws-btn-secondary" id="ws-cancel-edit" type="button">Huỷ</button><button class="ws-btn ws-btn-primary" id="ws-save-edit" type="button">Lưu thay đổi</button></div></div></div>

@@ -1,4 +1,4 @@
-/* work-schedule.css v1 */
+/* work-schedule.css v2 */
 .ws-header-actions{display:flex;gap:10px;flex-wrap:wrap}
 .ws-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:none;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s,transform .1s}
 .ws-btn:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
@@ -40,18 +40,44 @@
 .ws-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .2s}
 .ws-overlay.open{opacity:1;visibility:visible}
 .ws-modal{background:#fff;border-radius:20px;padding:28px 32px;width:min(560px,calc(100vw - 32px));max-height:90vh;overflow-y:auto;transform:translateY(12px);transition:transform .2s;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.ws-modal-wide{width:min(700px,calc(100vw - 32px))}
 .ws-overlay.open .ws-modal{transform:translateY(0)}
 .ws-modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .ws-modal-title{font-size:16px;font-weight:700;color:#1e3550}
 .ws-modal-close{width:32px;height:32px;border:none;background:#f0f4fa;border-radius:8px;cursor:pointer;font-size:16px;color:#5a7399;display:grid;place-items:center}
 .ws-modal-close:hover{background:#e5ebf2}
 .ws-form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.ws-form-row-4{grid-template-columns:repeat(4,1fr)}
 .ws-form-col{display:flex;flex-direction:column;gap:14px}
 .ws-form-group{display:flex;flex-direction:column;gap:5px}
 .ws-form-group label{font-size:12px;font-weight:600;color:#5a7399}
 .ws-form-group input,.ws-form-group select{padding:9px 12px;border:1px solid #e5ebf2;border-radius:10px;font:inherit;font-size:13px;color:#2d4059;outline:none;transition:border .15s}
 .ws-form-group input:focus,.ws-form-group select:focus{border-color:#2d6bcf}
-.ws-form-section-title{font-size:12px;font-weight:700;color:#2d6bcf;letter-spacing:.5px;padding-bottom:8px;border-bottom:1px solid #edf1f7;margin-bottom:4px}
+.ws-form-section-title{font-size:11px;font-weight:700;color:#2d6bcf;letter-spacing:.8px;padding-bottom:8px;border-bottom:1px solid #edf1f7;margin-bottom:4px;text-transform:uppercase}
+.ws-form-section-subtitle{font-size:11px;font-weight:700;color:#8898ae;letter-spacing:.4px;text-transform:uppercase;margin-bottom:2px}
 .ws-modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #edf1f7}
-@media(max-width:760px){.ws-stats-row{grid-template-columns:1fr 1fr}.ws-cal-day{min-height:56px;padding:4px 6px}.ws-form-row{grid-template-columns:1fr}.ws-modal{padding:20px 18px}}
-@media(max-width:480px){.ws-stats-row{grid-template-columns:1fr}}
+/* Preset buttons */
+.ws-preset-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding:12px 14px;background:#f7f9fc;border-radius:12px}
+.ws-preset-label{font-size:11px;font-weight:700;color:#8898ae;letter-spacing:.4px;margin-right:4px}
+.ws-preset-btn{padding:5px 14px;border:1.5px solid #d6e0f0;border-radius:8px;background:#fff;font:inherit;font-size:12px;font-weight:700;color:#2d4059;cursor:pointer;transition:all .15s}
+.ws-preset-btn:hover{border-color:#2d6bcf;color:#2d6bcf;background:#edf4ff}
+.ws-preset-btn.active{border-color:#2d6bcf;background:#2d6bcf;color:#fff}
+/* Radio / Checkbox */
+.ws-apply-days-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;margin-bottom:4px}
+.ws-radio-label{display:flex;align-items:center;gap:6px;font-size:13px;color:#2d4059;cursor:pointer;font-weight:500}
+.ws-radio-label input{accent-color:#2d6bcf;width:15px;height:15px;cursor:pointer}
+.ws-overnight-row{margin-top:10px;margin-bottom:4px}
+.ws-checkbox-label{display:flex;align-items:center;gap:7px;font-size:13px;color:#2d4059;cursor:pointer;font-weight:500}
+.ws-checkbox-label input{accent-color:#2d6bcf;width:15px;height:15px;cursor:pointer}
+/* Custom days picker */
+.ws-custom-days{display:none;margin-top:12px;padding:14px 16px;background:#f7f9fc;border-radius:12px;border:1px solid #e5ebf2}
+.ws-custom-days.visible{display:block}
+.ws-custom-days-hint{font-size:12px;font-weight:600;color:#5a7399;margin:0 0 10px}
+.ws-dow-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ws-dow-chip{width:42px;height:42px;border-radius:50%;border:1.5px solid #d6e0f0;background:#fff;font:inherit;font-size:12px;font-weight:700;color:#2d4059;cursor:pointer;transition:all .15s;display:grid;place-items:center}
+.ws-dow-chip:hover{border-color:#2d6bcf;color:#2d6bcf}
+.ws-dow-chip.on{border-color:#2d6bcf;background:#2d6bcf;color:#fff}
+.ws-dow-weekend{color:#d14343}
+.ws-dow-weekend.on{border-color:#d14343;background:#d14343;color:#fff}
+@media(max-width:760px){.ws-stats-row{grid-template-columns:1fr 1fr}.ws-cal-day{min-height:56px;padding:4px 6px}.ws-form-row{grid-template-columns:1fr}.ws-form-row-4{grid-template-columns:1fr 1fr}.ws-modal,.ws-modal-wide{padding:20px 18px}}
+@media(max-width:480px){.ws-stats-row{grid-template-columns:1fr}.ws-form-row-4{grid-template-columns:1fr}}

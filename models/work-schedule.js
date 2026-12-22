@@ -3,25 +3,51 @@
     async getConfig() {
       try {
         const [rows] = await dbPool.execute(
-          'SELECT id, title, morning_addtime, morning_endtime, afternoon_addtime, afternoon_endtime, addtime, finishtime FROM hrm_work_schedule ORDER BY id DESC LIMIT 1'
+          `SELECT id, title, morning_addtime, morning_endtime, afternoon_addtime, afternoon_endtime,
+                  shift_type, apply_days, custom_days, late_allow_min, break_min, work_coeff, ot_mode, overnight,
+                  addtime, finishtime
+           FROM hrm_work_schedule ORDER BY id DESC LIMIT 1`
         );
         return rows[0] || null;
       } catch { return null; }
     },
-    async saveConfig({ title, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime }) {
-      const addtime = Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() / 1000);
+    async saveConfig({
+      title, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime,
+      shiftType, applyDays, customDays, lateAllowMin, breakMin, workCoeff, otMode, overnight
+    }) {
+      const addtime  = Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() / 1000);
       const finishtime = Math.floor(new Date(new Date().getFullYear() + 10, 0, 1).getTime() / 1000);
+      const safeTitle = String(title || 'Ca hành chính').slice(0, 100);
+      const safeShift = ['HC','ca1','ca2','dem'].includes(shiftType) ? shiftType : 'HC';
+      const safeDays  = ['mon-fri','mon-sat','custom'].includes(applyDays) ? applyDays : 'mon-fri';
+      const safeCDays = String(customDays || '[]').slice(0, 50);
+      const safeLate  = Math.min(Math.max(Number(lateAllowMin) || 0, 0), 120);
+      const safeBreak = Math.min(Math.max(Number(breakMin)     || 0, 0), 480);
+      const safeCoeff = [1.0, 0.5].includes(Number(workCoeff)) ? Number(workCoeff) : 1.0;
+      const safeOt    = otMode === 'auto' ? 'auto' : 'manual';
+      const safeOvnt  = overnight ? 1 : 0;
+
       const [existing] = await dbPool.execute('SELECT id FROM hrm_work_schedule ORDER BY id DESC LIMIT 1');
       if (existing.length) {
         await dbPool.execute(
-          'UPDATE hrm_work_schedule SET title=?, morning_addtime=?, morning_endtime=?, afternoon_addtime=?, afternoon_endtime=? WHERE id=?',
-          [title || 'Ca lam viec', morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime, existing[0].id]
+          `UPDATE hrm_work_schedule
+           SET title=?, morning_addtime=?, morning_endtime=?, afternoon_addtime=?, afternoon_endtime=?,
+               shift_type=?, apply_days=?, custom_days=?, late_allow_min=?, break_min=?, work_coeff=?, ot_mode=?, overnight=?
+           WHERE id=?`,
+          [safeTitle, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime,
+           safeShift, safeDays, safeCDays, safeLate, safeBreak, safeCoeff, safeOt, safeOvnt, existing[0].id]
         );
         return existing[0].id;
       }
       const [result] = await dbPool.execute(
-        'INSERT INTO hrm_work_schedule (title, morning_addtime, morning_endtime, afternoon_addtime, afternoon_endtime, day_off, workday, addtime, finishtime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [title || 'Ca lam viec', morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime, '[]', '[]', addtime, finishtime]
+        `INSERT INTO hrm_work_schedule
+           (title, morning_addtime, morning_endtime, afternoon_addtime, afternoon_endtime,
+            day_off, workday, addtime, finishtime,
+            shift_type, apply_days, custom_days, late_allow_min, break_min, work_coeff, ot_mode, overnight)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [safeTitle, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime,
+         '[]', '[]', addtime, finishtime,
+         safeShift, safeDays, safeCDays, safeLate, safeBreak, safeCoeff, safeOt, safeOvnt]
       );
       return result.insertId;
     },
