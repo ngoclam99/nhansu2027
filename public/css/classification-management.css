@@ -1,0 +1,64 @@
+.classification-management-heading { align-items: flex-end; }
+.classification-management-panel { padding: 20px; }
+.classification-list-toolbar { margin-bottom: 12px; color: #42536a; font-size: 14px; }
+.classification-table-wrap { overflow-x: auto; }
+.classification-table-wrap .dt-container { min-width: 820px; }
+.classification-table { min-width: 820px; }
+.classification-table th,
+.classification-table td { font-size: 12px; }
+.classification-table td { color: #53657b; }
+.classification-table th:first-child,
+.classification-table td:first-child { width: 70px; text-align: center; }
+.classification-table th:nth-child(4),
+.classification-table td:nth-child(4),
+.classification-table th:nth-child(5),
+.classification-table td:nth-child(5) { text-align: center; }
+.classification-table th:last-child,
+.classification-table td:last-child { width: 170px; text-align: center; }
+.classification-badge { display: inline-flex; justify-content: center; padding: 5px 9px; border-radius: 20px; background: #edf4ff; color: #2868d0; font-weight: 600; }
+.classification-type { display: inline-flex; min-width: 70px; justify-content: center; padding: 5px 9px; border-radius: 20px; font-weight: 600; }
+.classification-type-checkin { background: #e6f7ef; color: #167452; }
+.classification-type-checkout { background: #ffeded; color: #a93535; }
+.classification-symbol { background: #e9f8f2; color: #167452; }
+.classification-actions { display: inline-flex; gap: 7px; white-space: nowrap; }
+.classification-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px; border: 0; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 400; line-height: 1; }
+.classification-actions svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.classification-edit { background: #eaf2ff; color: #2868d0; }
+.classification-delete { background: #ffeded; color: #a93535; }
+.classification-edit:hover { background: #dce9ff; color: #1f5bb6; }
+.classification-delete:hover { background: #ffdddd; color: #8c2929; }
+.classification-actions button:focus-visible,
+.classification-modal-header .icon-button:focus-visible { outline: 3px solid rgba(54, 120, 229, .24); outline-offset: 2px; }
+.classification-empty { padding: 36px 20px; color: #8794a6; text-align: center; }
+.classification-empty strong { color: #4b5d74; }
+.classification-empty p { margin: 7px 0 0; font-size: 14px; }
+.classification-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(25, 39, 59, .5); }
+.classification-modal.hidden { display: none; }
+.classification-modal-card { width: min(520px, 100%); max-height: min(90vh, 760px); overflow: auto; border-radius: 14px; background: #fff; box-shadow: 0 20px 60px rgba(20, 35, 55, .22); padding: 22px; }
+.classification-modal-header { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.classification-modal-header h2 { margin: 6px 0 0; color: #2c3d53; font-size: 20px; }
+.classification-modal-header .icon-button { font-size: 24px; }
+.classification-modal-card form { display: grid; gap: 16px; }
+.classification-modal-card form > label { display: grid; gap: 7px; color: #53657b; font-size: 14px; font-weight: 700; }
+.classification-modal-card input,
+.classification-modal-card select { min-height: 40px; width: 100%; border: 1px solid #dfe5ec; border-radius: 8px; background: #fff; padding: 0 12px; color: #34465d; font: inherit; }
+.classification-modal-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 4px; }
+.classification-table-wrap .dt-layout-row { align-items: center; gap: 12px; margin: 0 0 14px; color: #68798f; font-size: 13px; }
+.classification-table-wrap .dt-layout-row:last-child { margin: 14px 0 0; }
+.classification-table-wrap .dt-search label,
+.classification-table-wrap .dt-length label { color: #68798f; font-size: 13px; }
+.classification-table-wrap .dt-input { min-height: 38px; border: 1px solid #dfe5ec !important; border-radius: 8px !important; background: #fff !important; color: #34465d; font: inherit; }
+.classification-table-wrap .dt-search .dt-input { width: min(260px, 100%); margin-left: 7px; padding: 0 11px; }
+.classification-table-wrap .dt-length .dt-input { margin: 0 6px; padding: 0 28px 0 10px; }
+.classification-table-wrap .dt-paging-button { min-width: 34px; min-height: 34px; margin-left: 4px !important; border: 1px solid #dfe6ef !important; border-radius: 7px !important; background: #fff !important; color: #53657b !important; font-weight: 400; }
+.classification-table-wrap div.dt-container .dt-paging .dt-paging-button.current,
+.classification-table-wrap div.dt-container .dt-paging .dt-paging-button.current:hover,
+.classification-table-wrap div.dt-container .dt-paging .dt-paging-button:hover:not(.disabled) { border-color: #2868d0 !important; background: #2868d0 !important; color: #fff !important; }
+.classification-table-wrap .dt-paging-button.disabled { opacity: .45; cursor: default !important; }
+.classification-table-wrap .dt-input:focus-visible,
+.classification-table-wrap .dt-paging-button:focus-visible { outline: 3px solid rgba(54, 120, 229, .24) !important; outline-offset: 2px; }
+@media (max-width: 600px) {
+    .classification-management-heading { align-items: flex-start; }
+    .classification-table-wrap .dt-layout-row { align-items: stretch; flex-direction: column; }
+    .classification-table-wrap .dt-search .dt-input { width: 100%; margin: 7px 0 0; }
+}

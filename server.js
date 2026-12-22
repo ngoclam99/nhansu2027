@@ -14,9 +14,11 @@ const createWorkScheduleModel = require('./models/work-schedule');
 const createCheckinAdminModel = require('./models/checkin-admin');
 const createGroupManagementModel = require('./models/group-management');
 const createDepartmentManagementModel = require('./models/department-management');
+const createClassificationManagementModel = require('./models/classification-management');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { handleGroupManagement } = require('./routes/group-management');
 const { handleDepartmentManagement } = require('./routes/department-management');
+const { handleClassificationManagement } = require('./routes/classification-management');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -24,6 +26,12 @@ const publicRoot = path.join(root, 'public');
 const htmlRoot = path.join(publicRoot, 'html');
 const partialsRoot = path.join(htmlRoot, 'partials');
 const appHtmlPath = path.join(htmlRoot, 'index.html');
+const vendorAssets = {
+  '/vendor/jquery/jquery.min.js': path.join(root, 'node_modules', 'jquery', 'dist', 'jquery.min.js'),
+  '/vendor/datatables/dataTables.min.js': path.join(root, 'node_modules', 'datatables.net', 'js', 'dataTables.min.js'),
+  '/vendor/datatables/dataTables.dataTables.min.js': path.join(root, 'node_modules', 'datatables.net-dt', 'js', 'dataTables.dataTables.min.js'),
+  '/vendor/datatables/dataTables.dataTables.min.css': path.join(root, 'node_modules', 'datatables.net-dt', 'css', 'dataTables.dataTables.min.css')
+};
 const routeFragments = {
   employees: 'employees',
   'employee-management': 'employee-management',
@@ -41,7 +49,8 @@ const routeFragments = {
   'work-schedule': 'work-schedule',
   'checkin-admin': 'checkin-admin',
   'group-management': 'group-management',
-  'department-management': 'department-management'
+  'department-management': 'department-management',
+  'classification-management': 'classification-management'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -72,6 +81,7 @@ const workScheduleModel = createWorkScheduleModel(dbPool);
 const checkinAdminModel = createCheckinAdminModel(dbPool);
 const groupManagementModel = createGroupManagementModel(dbPool);
 const departmentManagementModel = createDepartmentManagementModel(dbPool);
+const classificationManagementModel = createClassificationManagementModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 
@@ -447,6 +457,17 @@ const server = http.createServer(async (req, res) => {
           res
         });
       }
+      if (pathname.startsWith('/api/admin/classifications')) {
+        return await handleClassificationManagement({
+          model: classificationManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
       // ── Checkin APIs ───────────────────────────────────────────────
       if (pathname.startsWith('/api/checkin')) {
         const user = readSession(req);
@@ -675,13 +696,16 @@ const server = http.createServer(async (req, res) => {
           : page?.key === 'overview' && routeUser
             ? 'home-user'
             : null;
+    const vendorFilePath = vendorAssets[pathname] || null;
     let filePath = fragmentName
       ? null
+      : vendorFilePath
+        ? vendorFilePath
       : isAppRoute
         ? appHtmlPath
         : path.resolve(publicRoot, `.${decodeURIComponent(pathname)}`);
     if (pathname.toLowerCase().startsWith('/html/')) return res.writeHead(404).end('Not found');
-    if (filePath && !filePath.startsWith(publicRoot + path.sep)) return res.writeHead(403).end('Forbidden');
+    if (filePath && !vendorFilePath && !filePath.startsWith(publicRoot + path.sep)) return res.writeHead(403).end('Forbidden');
     const responseHeaders = { 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
     if (fragmentName) {
       let html = renderPage(fragmentName, routeUser?.role === 'admin' && routeUser.menu_orientation === 'horizontal' ? ' menu-horizontal' : '', routeUser?.role || '');

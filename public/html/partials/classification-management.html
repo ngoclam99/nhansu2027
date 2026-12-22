@@ -1,0 +1,73 @@
+<!--layout:dashboard-->
+<!--title:Quản lý phân loại chấm công - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/vendor/datatables/dataTables.dataTables.min.css-->
+<!--style:/css/classification-management.css?v=4-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/vendor/jquery/jquery.min.js-->
+<!--script:/vendor/datatables/dataTables.min.js-->
+<!--script:/vendor/datatables/dataTables.dataTables.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=2-->
+<!--script:/js/menu.js?v=4-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/classification-management.js?v=3-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row classification-management-heading">
+  <div>
+   <div class="eyebrow eyebrow-blue">QUẢN TRỊ CHẤM CÔNG</div>
+   <h1>Quản lý phân loại</h1>
+   <p class="muted">Quản lý phân loại Checkin, Checkout theo từng phòng ban.</p>
+  </div>
+  <button class="button-base button-blue" id="classification-add-button" type="button">
+   <span aria-hidden="true">＋</span><span>Thêm phân loại</span>
+  </button>
+ </div>
+ <section class="panel classification-management-panel">
+  <div class="classification-list-toolbar">
+   <strong id="classification-list-count">Đang tải phân loại...</strong>
+  </div>
+  <div class="classification-table-wrap">
+   <table class="classification-table">
+    <thead><tr><th>ID</th><th>Tiêu đề</th><th>Ghi chú</th><th>Phòng ban</th><th>Ký hiệu</th><th>Thao tác</th></tr></thead>
+    <tbody id="classification-table-rows"><tr><td colspan="6">Đang tải dữ liệu...</td></tr></tbody>
+   </table>
+  </div>
+  <div class="classification-empty hidden" id="classification-empty">
+   <strong>Chưa có phân loại</strong>
+   <p>Thêm phân loại đầu tiên để cấu hình Checkin hoặc Checkout.</p>
+  </div>
+ </section>
+</main>
+<div aria-hidden="true" aria-labelledby="classification-editor-title" aria-modal="true" class="classification-modal hidden" id="classification-editor-dialog" role="dialog">
+ <div class="classification-modal-card">
+  <div class="classification-modal-header">
+   <div><span class="eyebrow eyebrow-blue">PHÂN LOẠI</span><h2 id="classification-editor-title">Thêm phân loại mới</h2></div>
+   <button aria-label="Đóng" class="icon-button" data-close-classification-modal type="button">×</button>
+  </div>
+  <form id="classification-editor-form">
+   <input id="classification-edit-id" type="hidden">
+   <label>Tiêu đề <span class="required-mark">*</span>
+    <select id="classification-edit-title" required>
+     <option value="">-- Chọn tiêu đề --</option>
+     <option value="Checkin">Checkin</option>
+     <option value="Checkout">Checkout</option>
+    </select>
+   </label>
+   <label>Phòng ban <span class="required-mark">*</span>
+    <select id="classification-edit-department" required><option value="">-- Chọn phòng ban --</option></select>
+   </label>
+   <label>Ký hiệu <span class="required-mark">*</span>
+    <input id="classification-edit-symbol" maxlength="30" required>
+   </label>
+   <label>Ghi chú
+    <input id="classification-edit-note" maxlength="50">
+   </label>
+   <div class="classification-modal-actions">
+    <button class="button-base button-neutral" data-close-classification-modal type="button">Hủy</button>
+    <button class="button-base button-blue" type="submit">Lưu phân loại</button>
+   </div>
+  </form>
+ </div>
+</div>

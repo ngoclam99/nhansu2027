@@ -27,6 +27,12 @@
         description: 'Quản lý phòng ban và thứ tự hiển thị.',
         role: 'admin'
     },
+    '/classifications/manage': {
+        key: 'classification-management',
+        title: 'Quản lý phân loại',
+        description: 'Quản lý phân loại Checkin và Checkout theo phòng ban.',
+        role: 'admin'
+    },
     '/attendance': {
         key: 'attendance',
         title: 'Chấm công',
