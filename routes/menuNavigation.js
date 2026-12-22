@@ -1,4 +1,4 @@
-function escapeHtml(value) {
+﻿function escapeHtml(value) {
     const replacements = {
         '&': '&amp;',
         '<': '&lt;',
@@ -25,7 +25,8 @@ const routeByKey = {
     'settings-menu': '/settings/menu',
     'menu-management': '/settings/menus',
     'settings-account': '/settings/accounts',
-    'account-management': '/accounts'
+    'account-management': '/accounts',
+    'work-schedule': '/work-schedule'
 };
 
 const glyphs = {
@@ -73,7 +74,7 @@ function renderMenuNavigation(menus, pathname) {
     const accountMenu = menus.find((menu) => {
         return menu.menu_key === 'settings-account';
     });
-    const peopleKeys = new Set(['employees', 'employee-management', 'attendance', 'leave']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'attendance', 'leave', 'work-schedule']);
     const peopleMenus = roots.filter((menu) => peopleKeys.has(menu.menu_key));
     const rendered = new Set();
     const parts = [];

@@ -1,4 +1,4 @@
-const routePages = {
+﻿const routePages = {
     '/home': {
         key: 'overview',
         title: 'Tổng quan',
@@ -83,6 +83,12 @@ const routePages = {
         description: 'Tạo tài khoản đăng nhập mới.',
         role: 'admin',
         settingsSection: 'account-editor'
+    },
+    '/work-schedule': {
+        key: 'work-schedule',
+        title: 'Lich lam viec',
+        description: 'Quan ly ca lam viec va ngay nghi cua nhan vien.',
+        role: 'admin'
     },
     '/profile/settings': {
         key: 'profile-settings',

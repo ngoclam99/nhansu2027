@@ -10,6 +10,7 @@ const createAccountModel = require('./models/accounts');
 const createMenuModel = require('./models/menus');
 const createEmployeeModel = require('./models/employees');
 const createCheckinModel = require('./models/checkin');
+const createWorkScheduleModel = require('./models/work-schedule');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -30,7 +31,8 @@ const routeFragments = {
   'account-management': 'accounts',
   'account-editor': 'account-editor',
   'menu-management': 'menu',
-  'profile-settings': 'profile-settings'
+  'profile-settings': 'profile-settings',
+  'work-schedule': 'work-schedule'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -57,6 +59,7 @@ const accountModel = createAccountModel(dbPool);
 const menuModel = createMenuModel(dbPool);
 const employeeModel = createEmployeeModel(dbPool);
 const checkinModel = createCheckinModel(dbPool);
+const workScheduleModel = createWorkScheduleModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 
@@ -316,8 +319,8 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/admin/menus')) {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
-        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'B�n kh�ng c� quyền qu�n l� menu.' });
         if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý menu.' });
+        const menuIdMatch = pathname.match(/^[\/]api[\/]admin[\/]menus[\/]([0-9]+)[\/]?$/);
         if (req.method === 'GET' && pathname === '/api/admin/menus') {
           const menus = await menuModel.listAll();
           return sendJson(res, 200, { ok: true, menus });
@@ -500,6 +503,64 @@ const server = http.createServer(async (req, res) => {
         }
       }
       // ── End Geocode proxy ────────────────────────────────────────────
+      // ── Work Schedule APIs ───────────────────────────────────────────
+      if (pathname.startsWith('/api/admin/work-schedule')) {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Chi quan tri vien.' });
+        const dayOffIdMatch = pathname.match(/^\/api\/admin\/work-schedule\/dayoff\/(\d+)$/);
+
+        if (req.method === 'GET' && pathname.match(/^\/api\/admin\/work-schedule$/)) {
+          const year  = Number(url.searchParams.get('year'))  || new Date().getFullYear();
+          const month = Number(url.searchParams.get('month')) || (new Date().getMonth() + 1);
+          const [dayOffs, stats] = await Promise.all([
+            workScheduleModel.listDayOff(year, month),
+            workScheduleModel.getMonthStats(year, month)
+          ]);
+          return sendJson(res, 200, { ok: true, dayOffs, stats });
+        }
+
+        if (req.method === 'GET' && pathname === '/api/admin/work-schedule/config') {
+          const config = await workScheduleModel.getConfig();
+          return sendJson(res, 200, { ok: true, config });
+        }
+
+        if (req.method === 'POST' && pathname.match(/^\/api\/admin\/work-schedule$/)) {
+          const body = await readBody(req);
+          await workScheduleModel.saveConfig({
+            morningAddtime:   String(body.morningAddtime   || '').slice(0, 8),
+            morningEndtime:   String(body.morningEndtime   || '').slice(0, 8),
+            afternoonAddtime: String(body.afternoonAddtime || '').slice(0, 8),
+            afternoonEndtime: String(body.afternoonEndtime || '').slice(0, 8)
+          });
+          return sendJson(res, 200, { ok: true });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/work-schedule/dayoff') {
+          const body = await readBody(req);
+          const day = Number(body.day), month = Number(body.month), year = Number(body.year);
+          if (!day || !month || !year || day < 1 || day > 31 || month < 1 || month > 12) {
+            return sendJson(res, 400, { ok: false, message: 'Ngay thang nam khong hop le.' });
+          }
+          const id = await workScheduleModel.addDayOff({ day, month, year, title: String(body.title || '').slice(0, 100) });
+          return sendJson(res, 201, { ok: true, id });
+        }
+
+        if (req.method === 'PUT' && dayOffIdMatch) {
+          const body = await readBody(req);
+          const day = Number(body.day), month = Number(body.month), year = Number(body.year);
+          await workScheduleModel.updateDayOff({ id: Number(dayOffIdMatch[1]), day, month, year, title: String(body.title || '').slice(0, 100) });
+          return sendJson(res, 200, { ok: true });
+        }
+
+        if (req.method === 'DELETE' && dayOffIdMatch) {
+          await workScheduleModel.deleteDayOff(Number(dayOffIdMatch[1]));
+          return sendJson(res, 200, { ok: true });
+        }
+
+        return sendJson(res, 404, { ok: false, message: 'Khong tim thay API.' });
+      }
+      // ── End Work Schedule APIs ───────────────────────────────────────
 
       if (req.method === 'GET' && pathname === '/api/me') {        const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
