@@ -230,10 +230,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/api/')) {
       if (req.method === 'POST' && pathname === '/api/login') {
         const body = await readBody(req);
-        if (typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username.trim() || !body.password) return sendJson(res, 400, { ok: false, message: 'Vui lÃ²ng nháº­p tÃªn Ä‘Äƒng nháº­p vÃ  máº­t kháº©u.' });
+        if (typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username.trim() || !body.password) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập tên đăng nhập và mật khẩu.' });
         const account = await queryUser(body.username.trim());
         const hash = account?.password_hash ? String(account.password_hash).replace(/^\$2y\$/, '$2b$') : '';
-        if (!account || !bcrypt.compareSync(body.password, hash)) return sendJson(res, 401, { ok: false, message: 'TÃªn Ä‘Äƒng nháº­p hoáº·c máº­t kháº©u khÃ´ng chÃ­nh xÃ¡c.' });
+        if (!account || !bcrypt.compareSync(body.password, hash)) return sendJson(res, 401, { ok: false, message: 'Tên đăng nhập hoặc mật khẩu không chính xác.' });
         const user = publicUser(account);
         return sendJson(res, 200, { ok: true, user }, { 'Set-Cookie': sessionCookie(createSession(user)) });
       }
@@ -247,8 +247,8 @@ const server = http.createServer(async (req, res) => {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
         const body = await readBody(req);
-        if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'Kiá»ƒu menu khÃ´ng há»£p lá»‡.' });
-        await settingsModel.saveMenuOrientation(user.id, body.orientation);
+        if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'KiỒu menu kh�ng h�p l�!.' });
+        if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'Kiểu menu không hợp lệ.' });
         return sendJson(res, 200, { ok: true, orientation: body.orientation });
       }
       if (pathname.startsWith('/api/admin/accounts')) {
@@ -316,15 +316,15 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/admin/menus')) {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
-        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Báº¡n khÃ´ng cÃ³ quyá»n quáº£n lÃ½ menu.' });
-        const menuIdMatch = pathname.match(/^\/api\/admin\/menus\/(\d+)$/);
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'B�n kh�ng c� quyền qu�n l� menu.' });
+        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý menu.' });
         if (req.method === 'GET' && pathname === '/api/admin/menus') {
           const menus = await menuModel.listAll();
           return sendJson(res, 200, { ok: true, menus });
         }
         if (req.method === 'POST' && pathname === '/api/admin/menus/reorder') {
           const body = await readBody(req);
-          if (!Array.isArray(body.ids) || body.ids.some(id => !Number.isInteger(Number(id)))) return sendJson(res, 400, { ok: false, message: 'Danh sÃ¡ch thá»© tá»± menu khÃ´ng há»£p lá»‡.' });
+          if (!Array.isArray(body.ids) || body.ids.some(id => !Number.isInteger(Number(id)))) return sendJson(res, 400, { ok: false, message: 'Danh sách thứ tự menu không hợp lệ.' });
           await menuModel.reorder(body.ids);
           return sendJson(res, 200, { ok: true });
         }
@@ -333,7 +333,7 @@ const server = http.createServer(async (req, res) => {
           const key = String(body.menu_key || '').trim().toLowerCase();
           const label = String(body.label || '').trim();
           const permission = ['all', 'admin', 'employee'].includes(body.permission) ? body.permission : 'all';
-          if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'MÃ£ menu chá»‰ gá»“m chá»¯ thÆ°á»ng, sá»‘, gáº¡ch ngang; tÃªn menu khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.' });
+          if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'Mã menu chỉ gồm chữ thường, số, gạch ngang; tên menu không được để trống.' });
           const result = await menuModel.create({ parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission, sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 });
           return sendJson(res, 201, { ok: true, id: result.insertId });
         }
@@ -341,8 +341,8 @@ const server = http.createServer(async (req, res) => {
           const body = await readBody(req);
           const key = String(body.menu_key || '').trim().toLowerCase();
           const label = String(body.label || '').trim();
-          if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'MÃ£ menu hoáº·c tÃªn menu khÃ´ng há»£p lá»‡.' });
-          if (Number(body.parent_id) === Number(menuIdMatch[1])) return sendJson(res, 400, { ok: false, message: 'Menu khÃ´ng thá»ƒ lÃ  menu cha cá»§a chÃ­nh nÃ³.' });
+          if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'Mã menu hoặc tên menu không hợp lệ.' });
+          if (Number(body.parent_id) === Number(menuIdMatch[1])) return sendJson(res, 400, { ok: false, message: 'Menu không thể là menu cha của chính nó.' });
           await menuModel.update({ id: Number(menuIdMatch[1]), parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission: ['all','admin','employee'].includes(body.permission) ? body.permission : 'all', sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 });
           return sendJson(res, 200, { ok: true });
         }
@@ -351,7 +351,7 @@ const server = http.createServer(async (req, res) => {
           await menuModel.delete(Number(menuIdMatch[1]));
           return sendJson(res, 200, { ok: true });
         }
-        return sendJson(res, 404, { ok: false, message: 'KhÃ´ng tÃ¬m tháº¥y thao tÃ¡c menu.' });
+        return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác menu.' });
       }
       if (pathname.startsWith('/api/admin/employees')) {
         const user = readSession(req);
@@ -516,7 +516,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && pathname === '/api/logout') {
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
       }
-      return sendJson(res, 404, { ok: false, message: 'KhÃ´ng tÃ¬m tháº¥y API.' });
+      return sendJson(res, 404, { ok: false, message: 'Không tìm thấy API.' });
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end('Method not allowed');

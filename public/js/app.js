@@ -485,7 +485,13 @@ document.querySelector('#login-form')?.addEventListener('submit', async event =>
     const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Không thể đăng nhập.');
-    // The server reads the session cookie and serves the role-specific HTML page.
+    const _name = result.user?.full_name || username;
+    await window.Swal?.fire({
+      toast: true, position: 'top-end', icon: 'success',
+      title: 'Đăng nhập thành công!',
+      html: '<span style="font-size:13px;color:#3d5a73">Chào mừng, <strong>' + _name + '</strong></span>',
+      showConfirmButton: false, timer: 1800, timerProgressBar: true
+    });
     window.location.assign('/home');
   } catch (error) {
     if (window.Swal) await window.Swal.fire({ showCloseButton: true, icon: 'error', title: 'Đăng nhập thất bại', text: error.message || 'Không thể kết nối máy chủ.', confirmButtonText: 'Thử lại', buttonsStyling: false, customClass: { confirmButton: 'swal-confirm-button' } });
