@@ -1,362 +1,144 @@
-<!--layout:bare-->
-<!--title:Trang nhân viên — HRM Quản lý nhân sự-->
-<!--style:/css/styles.css?v=41-->
-<!--style:/css/responsive.css?v=1-->
+﻿<!--layout:bare-->
+<!--title:Chấm công — HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=43-->
+<!--style:/css/checkin.css?v=1-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=1-->
-<!--script:/js/app.js?v=51-->
+<!--script:/js/app.js?v=54-->
+<!--script:/js/checkin.js?v=1-->
 <section aria-label="Trang chấm công nhân viên" class="employee-dashboard" id="employee-dashboard">
-    <header class="employee-topbar">
-     <a class="brand employee-brand" href="/home">
-      <span class="brand-mark">
-       H
-      </span>
-      <span class="brand-name">
-       <strong>
-        HRM
-       </strong>
-       <small>
-        Quản lý nhân sự
-       </small>
-      </span>
-     </a>
-     <div class="employee-top-actions">
-      <span class="employee-role">
-       NHÂN VIÊN
-      </span>
-      <span class="avatar employee-avatar">
-       NA
-      </span>
-      <span class="employee-name">
-       Nguyễn An
-      </span>
-      <button class="employee-logout" id="employee-logout">
-       Đăng xuất
-      </button>
+ <header class="employee-topbar">
+  <a class="brand employee-brand" href="/home">
+   <span class="brand-mark">H</span>
+   <span class="brand-name">
+    <strong>HRM</strong>
+    <small>Quản lý nhân sự</small>
+   </span>
+  </a>
+  <nav aria-label="Điều hướng nhân viên" class="employee-nav" id="employee-nav"></nav>
+  <div class="employee-top-actions">
+   <span class="employee-role">NHÂN VIÊN</span>
+   <span class="avatar employee-avatar">NA</span>
+   <span class="employee-name">Nguyễn An</span>
+   <button class="employee-logout" id="employee-logout">Đăng xuất</button>
+  </div>
+ </header>
+ <main class="ci-layout">
+
+  <!-- ── Cột trái: Clock + nút checkin ── -->
+  <aside class="ci-sidebar">
+
+   <div class="ci-profile-card">
+    <div class="ci-avatar" id="ci-avatar">NA</div>
+    <div class="ci-profile-info">
+     <strong class="ci-username" id="ci-username">Nguyễn An</strong>
+     <span class="ci-position" id="ci-position">Nhân viên</span>
+    </div>
+   </div>
+
+   <div class="ci-clock-card" id="ci-clock-card">
+    <div class="ci-date" id="ci-date">Thứ Hai, 22 tháng 12, 2026</div>
+    <div class="ci-time" id="ci-time">--:--:--</div>
+    <div class="ci-status-row">
+     <span class="ci-status-dot" id="ci-status-dot"></span>
+     <span class="ci-status-label" id="ci-status-label">Chưa vào ca</span>
+    </div>
+   </div>
+
+   <div class="ci-shift-card" id="ci-shift-card">
+    <div class="ci-shift-row">
+     <span class="ci-shift-label">Ca làm việc</span>
+     <strong id="ci-shift-time">--:-- – --:--</strong>
+    </div>
+    <div class="ci-shift-row">
+     <span class="ci-shift-label">Giờ vào</span>
+     <strong id="ci-checkin-time">--:--</strong>
+    </div>
+    <div class="ci-shift-row">
+     <span class="ci-shift-label">Giờ ra</span>
+     <strong id="ci-checkout-time">--:--</strong>
+    </div>
+    <div class="ci-shift-row" id="ci-duration-row" style="display:none">
+     <span class="ci-shift-label">Thời gian làm</span>
+     <strong id="ci-duration">--:--:--</strong>
+    </div>
+   </div>
+
+   <button class="ci-action-btn" id="ci-action-btn" type="button" disabled>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="ci-action-label">Đang tải...</span>
+   </button>
+   <p class="ci-action-hint" id="ci-action-hint">Đang kiểm tra trạng thái...</p>
+
+   <div class="ci-location-row" id="ci-location-row" style="display:none">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span id="ci-location-text">Đang lấy vị trí...</span>
+   </div>
+
+  </aside>
+
+  <!-- ── Cột phải: Thống kê + Lịch sử ── -->
+  <section class="ci-main">
+
+   <div class="ci-stats-row">
+    <div class="ci-stat-card">
+     <span class="ci-stat-icon ci-stat-blue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+     </span>
+     <div>
+      <small>Ngày công tháng này</small>
+      <strong id="stat-days">--</strong>
      </div>
-    </header>
-    <main class="employee-content">
-     <div class="employee-welcome">
-      <div>
-       <span class="eyebrow eyebrow-blue">
-        CỔNG NHÂN VIÊN
-       </span>
-       <h1>
-        Xin chào, Nguyễn An
-        <span>
-         ✦
-        </span>
-       </h1>
-       <p class="muted">
-        Chúc bạn một ngày làm việc hiệu quả.
-       </p>
-      </div>
-      <div class="employee-date">
-       <span>
-        HÔM NAY
-       </span>
-       <strong id="employee-date">
-        Thứ Hai, 19 tháng 12, 2026
-       </strong>
-      </div>
+    </div>
+    <div class="ci-stat-card">
+     <span class="ci-stat-icon ci-stat-green">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+     </span>
+     <div>
+      <small>Tổng giờ làm</small>
+      <strong id="stat-hours">--</strong>
      </div>
-     <section class="employee-summary">
-      <article class="employee-clock-card">
-       <div class="clock-card-top">
-        <div>
-         <span class="clock-label">
-          CHẤM CÔNG HÔM NAY
-         </span>
-         <div class="live-time" id="live-clock">
-          --:--:--
-         </div>
-         <div class="clock-date" id="clock-date">
-          Đang cập nhật thời gian
-         </div>
-        </div>
-        <span class="clock-status" id="clock-status">
-         Chưa vào ca
-        </span>
-       </div>
-       <div class="shift-details">
-        <div>
-         <span>
-          CA LÀM VIỆC
-         </span>
-         <strong>
-          08:00 – 17:00
-         </strong>
-        </div>
-        <div>
-         <span>
-          GIỜ VÀO
-         </span>
-         <strong id="checkin-time">
-          --:--
-         </strong>
-        </div>
-        <div>
-         <span>
-          GIỜ RA
-         </span>
-         <strong id="checkout-time">
-          --:--
-         </strong>
-        </div>
-       </div>
-       <button class="clock-action" id="clock-action">
-        <svg aria-hidden="true" viewbox="0 0 24 24">
-         <circle cx="12" cy="12" r="9">
-         </circle>
-         <path d="M12 7v5l3 2">
-         </path>
-        </svg>
-        <span>
-         Chấm công vào
-        </span>
-       </button>
-       <p class="clock-helper" id="clock-helper">
-        Nhấn nút khi bạn bắt đầu ca làm việc.
-       </p>
-      </article>
-      <article class="employee-side-card">
-       <div class="side-card-heading">
-        <span class="side-icon leave-icon">
-         📅
-        </span>
-        <span>
-         <small>
-          PHÉP NĂM CÒN LẠI
-         </small>
-         <strong>
-          10
-          <em>
-           / 12 ngày
-          </em>
-         </strong>
-        </span>
-       </div>
-       <div class="leave-progress">
-        <span>
-        </span>
-       </div>
-       <p>
-        Bạn đã sử dụng 2 ngày phép trong năm nay.
-       </p>
-       <button class="secondary-action" id="request-leave">
-        + Tạo đơn xin nghỉ phép
-       </button>
-       <div class="side-card-divider">
-       </div>
-       <div class="next-shift">
-        <span class="side-icon calendar-icon">
-         🗓
-        </span>
-        <span>
-         <small>
-          CA TIẾP THEO
-         </small>
-         <strong>
-          Ngày mai · 08:00 – 17:00
-         </strong>
-        </span>
-       </div>
-      </article>
-     </section>
-     <section class="employee-lower">
-      <article class="employee-panel">
-       <div class="employee-panel-heading">
-        <div>
-         <h2>
-          Lịch sử chấm công
-         </h2>
-         <p>
-          Thông tin chấm công gần đây của bạn
-         </p>
-        </div>
-        <button class="period-chip">
-         Tháng này ↓
-        </button>
-       </div>
-       <div class="employee-table-wrap">
-        <table class="employee-table">
-         <thead>
-          <tr>
-           <th>
-            NGÀY
-           </th>
-           <th>
-            GIỜ VÀO
-           </th>
-           <th>
-            GIỜ RA
-           </th>
-           <th>
-            TỔNG GIỜ
-           </th>
-           <th>
-            TRẠNG THÁI
-           </th>
-          </tr>
-         </thead>
-         <tbody>
-          <tr>
-           <td>
-            <strong>
-             Thứ Sáu, 18/12
-            </strong>
-           </td>
-           <td>
-            07:56
-           </td>
-           <td>
-            17:04
-           </td>
-           <td>
-            8 giờ 08 phút
-           </td>
-           <td>
-            <span class="attendance-pill on-time">
-             Đúng giờ
-            </span>
-           </td>
-          </tr>
-          <tr>
-           <td>
-            <strong>
-             Thứ Năm, 17/12
-            </strong>
-           </td>
-           <td>
-            08:02
-           </td>
-           <td>
-            17:10
-           </td>
-           <td>
-            8 giờ 08 phút
-           </td>
-           <td>
-            <span class="attendance-pill on-time">
-             Đúng giờ
-            </span>
-           </td>
-          </tr>
-          <tr>
-           <td>
-            <strong>
-             Thứ Tư, 16/12
-            </strong>
-           </td>
-           <td>
-            08:12
-           </td>
-           <td>
-            17:01
-           </td>
-           <td>
-            7 giờ 49 phút
-           </td>
-           <td>
-            <span class="attendance-pill late-pill">
-             Đi muộn
-            </span>
-           </td>
-          </tr>
-          <tr>
-           <td>
-            <strong>
-             Thứ Ba, 15/12
-            </strong>
-           </td>
-           <td>
-            07:58
-           </td>
-           <td>
-            17:03
-           </td>
-           <td>
-            8 giờ 05 phút
-           </td>
-           <td>
-            <span class="attendance-pill on-time">
-             Đúng giờ
-            </span>
-           </td>
-          </tr>
-         </tbody>
-        </table>
-       </div>
-       <a class="employee-view-all" href="/attendance">
-        Xem toàn bộ lịch sử →
-       </a>
-      </article>
-      <article class="employee-panel month-panel">
-       <div class="employee-panel-heading">
-        <div>
-         <h2>
-          Tổng quan tháng 12
-         </h2>
-         <p>
-          Kết quả làm việc của bạn
-         </p>
-        </div>
-       </div>
-       <div class="month-metrics">
-        <div>
-         <span class="metric-icon present-metric">
-          ✅
-         </span>
-         <span>
-          <strong>
-           18
-          </strong>
-          <small>
-           Ngày công
-          </small>
-         </span>
-        </div>
-        <div>
-         <span class="metric-icon hours-metric">
-          ⏱
-         </span>
-         <span>
-          <strong>
-           142.5
-          </strong>
-          <small>
-           Giờ làm việc
-          </small>
-         </span>
-        </div>
-        <div>
-         <span class="metric-icon leave-metric">
-          🏖
-         </span>
-         <span>
-          <strong>
-           02
-          </strong>
-          <small>
-           Ngày nghỉ phép
-          </small>
-         </span>
-        </div>
-       </div>
-       <div class="employee-notice">
-        <span>
-         💡
-        </span>
-        <p>
-         Nhắc nhở — Hãy chấm công ra khi kết thúc ca nhé.
-        </p>
-       </div>
-      </article>
-     </section>
-     <footer class="employee-footer">
-      © 2027 HRM · Dữ liệu minh họa cho giao diện mẫu
-     </footer>
-    </main>
-   </section>
+    </div>
+    <div class="ci-stat-card">
+     <span class="ci-stat-icon ci-stat-orange">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 11 3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+     </span>
+     <div>
+      <small>Phiên hoàn thành</small>
+      <strong id="stat-complete">--</strong>
+     </div>
+    </div>
+   </div>
+
+   <div class="ci-history-card">
+    <div class="ci-history-header">
+     <h2>Lịch sử chấm công</h2>
+     <span class="ci-history-badge" id="ci-history-badge">30 ngày gần nhất</span>
+    </div>
+    <div class="ci-history-wrap">
+     <table class="ci-history-table">
+      <thead>
+       <tr>
+        <th>Ngày</th>
+        <th>Vào</th>
+        <th>Ra</th>
+        <th>Thời gian</th>
+        <th>Địa điểm</th>
+        <th>Trạng thái</th>
+       </tr>
+      </thead>
+      <tbody id="ci-history-body">
+       <tr class="ci-history-loading">
+        <td colspan="6">Đang tải lịch sử...</td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+
+  </section>
+
+ </main>
+</section>

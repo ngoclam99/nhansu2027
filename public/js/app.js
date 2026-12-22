@@ -322,6 +322,43 @@ async function deleteManagedAccount(accountId) {
   if (!response.ok || !result.ok) throw new Error(result.message || 'Không xóa được tài khoản.');
   await loadManagedAccounts();
 }
+const iconPaths = {
+  grid: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
+  chart: '<path d="M3 3v18h18M7 14l4-4 4 3 6-7"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h5v2l2 1 2-1 2 4-2 1z"/>'
+};
+async function renderEmployeeNav() {
+  const nav = document.querySelector('#employee-nav');
+  if (!nav) return;
+  try {
+    const response = await fetch('/api/menus');
+    if (!response.ok) return;
+    const { menus } = await response.json();
+    if (!Array.isArray(menus) || !menus.length) return;
+    const pathname = window.location.pathname;
+    nav.replaceChildren();
+    menus.forEach(menu => {
+      const route = String(menu.route || '').startsWith('/') ? menu.route : '/home';
+      const a = document.createElement('a');
+      a.className = 'employee-nav-link' + (pathname === route ? ' active' : '');
+      a.href = route;
+      a.dataset.menuKey = menu.menu_key;
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'employee-nav-icon';
+      iconWrap.setAttribute('aria-hidden', 'true');
+      iconWrap.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[menu.icon_key] || iconPaths.grid}</svg>`;
+      const label = document.createElement('span');
+      label.className = 'employee-nav-label';
+      label.textContent = menu.label;
+      a.append(iconWrap, label);
+      nav.append(a);
+    });
+  } catch { /* Bỏ qua lỗi mạng */ }
+}
 function enterDashboard(user) {
   currentUser = user;
   const pathname = window.location.pathname.replace(/\/$/, '') || '/';
@@ -361,7 +398,17 @@ function enterDashboard(user) {
     if (employeeName) employeeName.textContent = user.full_name;
     const employeeAvatar = document.querySelector('.employee-avatar');
     if (employeeAvatar) employeeAvatar.textContent = initials(user.full_name);
-    document.querySelector('.employee-welcome h1').innerHTML = `Xin chào, ${user.full_name} <span>✦</span>`;
+    const welcomeH1 = document.querySelector('.employee-welcome h1');
+    if (welcomeH1) welcomeH1.innerHTML = `Xin chào, ${user.full_name} <span>✦</span>`;
+    renderEmployeeNav();
+    if (pathname === '/profile/settings') {
+      const profileSettingsPage = document.querySelector('#profile-settings-page');
+      if (profileSettingsPage) {
+        profileSettingsPage.classList.remove('hidden');
+        loadMenuSettings(user.menu_orientation);
+      }
+      document.title = 'Cài đặt cá nhân — HRM Quản lý nhân sự';
+    }
   }
   const routeTitle = document.querySelector('#route-page h1')?.textContent || document.querySelector('[data-settings-panel]:not(.hidden) .settings-section-heading h2')?.textContent || 'Tổng quan';
   document.title = `${routeTitle} — HRM Quản lý nhân sự`;
@@ -509,6 +556,20 @@ document.querySelector('#save-menu-orientation')?.addEventListener('click', asyn
   if(!orientation) return;
   try { const response=await fetch('/api/settings/menu-layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orientation})}); const result=await response.json(); if(!response.ok||!result.ok)throw new Error(result.message||'Không lưu được cấu hình.'); document.querySelector('#settings-save-status').textContent='Đã lưu cấu hình. Đang tải bố cục menu mới…'; window.location.reload(); }
   catch(error) { window.Swal.fire({ showCloseButton: true,icon:'error',title:'Lưu cấu hình thất bại',text:error.message}); }
+});
+document.querySelector('#save-profile-menu-orientation')?.addEventListener('click', async () => {
+  const orientation = document.querySelector('input[name="settings-menu-orientation"]:checked')?.value;
+  if (!orientation) return;
+  const statusEl = document.querySelector('#profile-settings-save-status');
+  try {
+    const response = await fetch('/api/settings/menu-layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orientation }) });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.message || 'Không lưu được cấu hình.');
+    if (statusEl) statusEl.textContent = 'Đã lưu cài đặt. Đang tải lại…';
+    window.location.reload();
+  } catch (error) {
+    window.Swal?.fire({ showCloseButton: true, icon: 'error', title: 'Lưu cài đặt thất bại', text: error.message, confirmButtonText: 'Đóng' });
+  }
 });
 document.querySelectorAll('.approve-button').forEach(button => button.addEventListener('click', () => { const person = button.closest('.leave-row').querySelector('.leave-person strong').textContent; button.closest('.leave-row').remove(); showToast(`Đã duyệt đơn nghỉ phép của ${person}. (Bản xem trước)`); }));
 document.querySelector('#show-leaves')?.addEventListener('click', () => showToast('Đang hiển thị 3 trong 4 đơn nghỉ phép mẫu.'));

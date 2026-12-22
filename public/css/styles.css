@@ -173,7 +173,7 @@ body{font-size:clamp(14px,calc(14px * var(--type-scale)),18px)}
 .swal-confirm-button:hover{background:#2868d3}
 /* Employee attendance home */
 .employee-dashboard{min-height:100vh;background:#f4f7fb;color:#24344a}
-.employee-topbar{height:72px;background:#fff;border-bottom:1px solid #e8edf3;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between}
+.employee-topbar{height:72px;background:#fff;border-bottom:1px solid #e8edf3;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;gap:16px}
 .employee-brand .brand-name{color:#26364c}.employee-brand .brand-name small{color:#8795a8}
 .employee-top-actions{display:flex;align-items:center;gap:12px}.employee-role{font-size:10px;letter-spacing:.9px;color:#4380da;font-weight:800;background:#edf4ff;padding:7px 10px;border-radius:20px}.employee-avatar{width:34px;height:34px;background:linear-gradient(135deg,#4e94d6,#42b59d)}.employee-name{font-size:13px;font-weight:700}.employee-logout{background:none;border:0;color:#738199;font-size:12px;margin-left:8px}.employee-logout:hover{color:#3477df}
 .employee-content{width:min(1220px,calc(100% - 48px));margin:0 auto;padding:38px 0 24px}.employee-welcome{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}.employee-welcome .eyebrow{font-size:10px}.employee-welcome h1{font-size:clamp(25px,2.2vw,34px);letter-spacing:-.7px;margin:9px 0 5px}.employee-welcome h1 span{color:#e9b64f;font-size:.75em}.employee-welcome p{font-size:13px;margin:0}.employee-date{display:grid;gap:6px;text-align:right}.employee-date span{font-size:9px;color:#8d9aab;font-weight:800;letter-spacing:1px}.employee-date strong{font-size:13px;color:#4c5e75}
@@ -326,3 +326,26 @@ body.modal-open{overflow:hidden}
 .forgot-row{text-align:right;margin-top:-12px;margin-bottom:18px}
 .forgot-row a{font-size:clamp(11px,calc(12px * var(--type-scale)),14px);color:#4380da;text-decoration:none;transition:color .2s ease}
 .forgot-row a:hover{color:#215fbe;text-decoration:underline;text-underline-offset:3px}
+
+/* ── Profile Settings (non-admin) ─────────────────────────────── */
+.profile-settings-page{padding:0 0 40px}
+.profile-settings-page.hidden{display:none}
+.profile-settings-card{background:#fff;border:1px solid #e5ebf2;border-radius:15px;padding:clamp(20px,2.4vw,32px);max-width:680px}
+.employee-welcome--compact{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #edf1f5}
+.employee-welcome--compact h1{font-size:22px;margin:8px 0 0}
+.employee-footer-link{color:#3978d2;text-decoration:none;font-weight:600;margin-left:4px}.employee-footer-link:hover{text-decoration:underline;text-underline-offset:2px}
+
+/* ── Employee top nav ──────────────────────────────────────────── */
+.employee-nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.employee-nav-link{display:inline-flex;align-items:center;gap:7px;padding:0 13px;height:40px;border-radius:9px;color:#4b607a;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.employee-nav-link:hover{background:#f0f4f9;color:#2358b0}
+.employee-nav-link.active{background:#edf4ff;color:#2358b0}
+.employee-nav-icon{width:16px;height:16px;flex:none}
+.employee-nav-icon svg{width:16px;height:16px;display:block}
+@media(max-width:860px){.employee-nav-label{display:none}.employee-nav-link{padding:0 10px;gap:0}}
+@media(max-width:600px){.employee-nav{display:none}}
+
+/* ── Employee sub-pages (attendance, leave…) ──────────────────── */
+.employee-dashboard .dashboard-content{width:min(1220px,calc(100% - 48px));margin:0 auto;padding:32px 0 24px;box-sizing:border-box}
+.employee-dashboard .dashboard-content .eyebrow{font-size:10px}
+.employee-dashboard .welcome-row{margin-bottom:clamp(18px,1.6vw,28px)}

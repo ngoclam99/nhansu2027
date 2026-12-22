@@ -1,0 +1,75 @@
+﻿<!--layout:bare-->
+<!--title:Cài đặt cá nhân — HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=43-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=2-->
+<!--script:/js/app.js?v=54-->
+<section aria-label="Trang nhân viên" class="employee-dashboard" id="employee-dashboard">
+ <header class="employee-topbar">
+  <a class="brand employee-brand" href="/home">
+   <span class="brand-mark">H</span>
+   <span class="brand-name">
+    <strong>HRM</strong>
+    <small>Quản lý nhân sự</small>
+   </span>
+  </a>
+  <nav aria-label="Điều hướng nhân viên" class="employee-nav" id="employee-nav">
+  </nav>
+  <div class="employee-top-actions">
+   <span class="employee-role">NHÂN VIÊN</span>
+   <span class="avatar employee-avatar">NA</span>
+   <span class="employee-name">Nguyễn An</span>
+   <button class="employee-logout" id="employee-logout">Đăng xuất</button>
+  </div>
+ </header>
+ <main class="employee-content">
+  <div class="employee-welcome employee-welcome--compact">
+   <div>
+    <span class="eyebrow eyebrow-blue">CÀI ĐẶT CÁ NHÂN</span>
+    <h1>Tùy chỉnh giao diện</h1>
+    <p class="muted">Thay đổi kiểu hiển thị menu điều hướng của bạn.</p>
+   </div>
+   <a class="secondary-settings-button" href="/home">← Quay lại</a>
+  </div>
+  <section class="profile-settings-page hidden" id="profile-settings-page">
+   <div class="profile-settings-card">
+    <div class="settings-section-heading">
+     <div>
+      <h2>Giao diện menu</h2>
+      <p>Chọn menu dọc bên trái hoặc menu ngang phía trên.</p>
+     </div>
+    </div>
+    <div class="orientation-options">
+     <label class="orientation-option">
+      <input name="settings-menu-orientation" type="radio" value="vertical"/>
+      <span class="orientation-preview vertical-preview">
+       <i></i><i></i><i></i>
+      </span>
+      <span>
+       <strong>Menu dọc</strong>
+       <small>Thanh điều hướng cố định ở cạnh trái.</small>
+      </span>
+     </label>
+     <label class="orientation-option">
+      <input name="settings-menu-orientation" type="radio" value="horizontal"/>
+      <span class="orientation-preview horizontal-preview">
+       <i></i><i></i><i></i>
+      </span>
+      <span>
+       <strong>Menu ngang</strong>
+       <small>Thanh điều hướng nằm phía trên trang.</small>
+      </span>
+     </label>
+    </div>
+    <div class="settings-save-row">
+     <span id="profile-settings-save-status">Tùy chọn hiện tại được tải từ cơ sở dữ liệu.</span>
+     <button class="primary-button add-button" id="save-profile-menu-orientation" type="button">
+      Lưu cài đặt
+     </button>
+    </div>
+   </div>
+  </section>
+ </main>
+</section>

@@ -83,6 +83,11 @@ const routePages = {
         description: 'Tạo tài khoản đăng nhập mới.',
         role: 'admin',
         settingsSection: 'account-editor'
+    },
+    '/profile/settings': {
+        key: 'profile-settings',
+        title: 'Cài đặt cá nhân',
+        description: 'Tùy chỉnh giao diện và hiển thị menu cá nhân.'
     }
 };
 

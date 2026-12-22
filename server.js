@@ -9,6 +9,7 @@ const createSettingsModel = require('./models/settings');
 const createAccountModel = require('./models/accounts');
 const createMenuModel = require('./models/menus');
 const createEmployeeModel = require('./models/employees');
+const createCheckinModel = require('./models/checkin');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -28,7 +29,8 @@ const routeFragments = {
   'settings-account': 'accounts',
   'account-management': 'accounts',
   'account-editor': 'account-editor',
-  'menu-management': 'menu'
+  'menu-management': 'menu',
+  'profile-settings': 'profile-settings'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -54,6 +56,7 @@ const settingsModel = createSettingsModel(dbPool);
 const accountModel = createAccountModel(dbPool);
 const menuModel = createMenuModel(dbPool);
 const employeeModel = createEmployeeModel(dbPool);
+const checkinModel = createCheckinModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 
@@ -142,7 +145,7 @@ function readPartialFile(relativeName) {
   const stats = fs.statSync(filePath);
   const cached = partialCache.get(filePath);
   if (cached && cached.mtimeMs === stats.mtimeMs) return cached.content;
-  const content = fs.readFileSync(filePath, 'utf8');
+  const content = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
   partialCache.set(filePath, { mtimeMs: stats.mtimeMs, content });
   return content;
 }
@@ -165,9 +168,13 @@ function parsePageFragment(source) {
 function resolveIncludes(source) {
   return source.replace(/<!--include:([^-]+?)-->/g, (_, name) => resolveIncludes(readPartialFile(name.trim())));
 }
-function renderPage(fragmentName, orientationClass = '') {
+function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const fragment = parsePageFragment(readPartialFile(`${fragmentName}.html`));
-  const layoutSource = readPartialFile(fragment.layout === 'bare' ? 'layout-bare.html' : 'layout-dashboard.html');
+  const layoutFile = fragment.layout === 'bare'
+    ? 'layout-bare.html'
+    : (fragment.layout !== 'dashboard' ? 'layout-bare.html'
+      : (userRole === 'employee' ? 'layout-employee.html' : 'layout-dashboard.html'));
+  const layoutSource = readPartialFile(layoutFile);
   const layout = resolveIncludes(layoutSource);
   const styleLines = fragment.styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = fragment.scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
@@ -202,7 +209,17 @@ async function personalizeHtml(html, routeUser, page, pathname) {
       });
     }
   } else {
+    // Thay tên và avatar trong layout-employee (trang con employee)
+    html = html.replace(/(<span class="employee-name">)[\s\S]*?(<\/span>)/, `$1${displayName}$2`);
+    html = html.replace(/(<span class="avatar employee-avatar">)[\s\S]*?(<\/span>)/, `$1${initials}$2`);
+    // Checkin page: avatar + tên trong sidebar
+    html = html.replace(/(<div class="ci-avatar"[^>]*>)[\s\S]*?(<\/div>)/, `$1${initials}$2`);
+    html = html.replace(/(<strong class="ci-username"[^>]*>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
+    // home-user.html SPA: bỏ hidden
     html = html.replace('id="employee-dashboard" class="employee-dashboard hidden"', 'id="employee-dashboard" class="employee-dashboard"');
+    if (page?.key === 'profile-settings') {
+      html = html.replace('id="profile-settings-page" class="profile-settings-page hidden"', 'id="profile-settings-page" class="profile-settings-page"');
+    }
   }
   return html;
 }
@@ -229,7 +246,6 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && pathname === '/api/settings/menu-layout') {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
-        if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Báº¡n khÃ´ng cÃ³ quyá»n thay Ä‘á»•i cáº¥u hÃ¬nh.' });
         const body = await readBody(req);
         if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'Kiá»ƒu menu khÃ´ng há»£p lá»‡.' });
         await settingsModel.saveMenuOrientation(user.id, body.orientation);
@@ -393,8 +409,61 @@ const server = http.createServer(async (req, res) => {
         }
         return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác nhân viên.' });
       }
-      if (req.method === 'GET' && pathname === '/api/me') {
+      // ── Checkin APIs ───────────────────────────────────────────────
+      if (pathname.startsWith('/api/checkin')) {
         const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+
+        if (req.method === 'GET' && pathname === '/api/checkin/status') {
+          const [status, schedule, stats] = await Promise.all([
+            checkinModel.getStatus(user.id),
+            checkinModel.getWorkSchedule(),
+            checkinModel.getMonthStats(user.id)
+          ]);
+          return sendJson(res, 200, { ok: true, status, schedule, stats });
+        }
+
+        if (req.method === 'GET' && pathname === '/api/checkin/history') {
+          const history = await checkinModel.getHistory(user.id, 30);
+          return sendJson(res, 200, { ok: true, history });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/checkin/in') {
+          const existing = await checkinModel.getStatus(user.id);
+          if (existing.checkedIn) return sendJson(res, 409, { ok: false, message: 'Bạn đang trong ca làm việc, chưa checkout.' });
+          const body = await readBody(req);
+          const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '';
+          const result = await checkinModel.checkin({
+            userId: user.id,
+            latitude: body.latitude || '',
+            longitude: body.longitude || '',
+            address: String(body.address || '').slice(0, 255),
+            ip,
+            note: String(body.note || '').slice(0, 255)
+          });
+          return sendJson(res, 200, { ok: true, record: result });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/checkin/out') {
+          const existing = await checkinModel.getStatus(user.id);
+          if (!existing.checkedIn) return sendJson(res, 409, { ok: false, message: 'Bạn chưa checkin hoặc đã checkout rồi.' });
+          const body = await readBody(req);
+          const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '';
+          const result = await checkinModel.checkout({
+            userId: user.id,
+            latitude: body.latitude || '',
+            longitude: body.longitude || '',
+            address: String(body.address || '').slice(0, 255),
+            ip
+          });
+          return sendJson(res, 200, { ok: true, record: result });
+        }
+
+        return sendJson(res, 404, { ok: false, message: 'Không tìm thấy API checkin.' });
+      }
+      // ── End Checkin APIs ────────────────────────────────────────────
+
+      if (req.method === 'GET' && pathname === '/api/me') {        const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
         let account;
         try { account = await queryUser(user.username); } catch { /* DB lỗi thoáng qua: trả về dữ liệu từ cookie, không xóa session */ }
@@ -466,7 +535,7 @@ const server = http.createServer(async (req, res) => {
     if (filePath && !filePath.startsWith(publicRoot + path.sep)) return res.writeHead(403).end('Forbidden');
     const responseHeaders = { 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
     if (fragmentName) {
-      let html = renderPage(fragmentName, routeUser?.role === 'admin' && routeUser.menu_orientation === 'horizontal' ? ' menu-horizontal' : '');
+      let html = renderPage(fragmentName, routeUser?.role === 'admin' && routeUser.menu_orientation === 'horizontal' ? ' menu-horizontal' : '', routeUser?.role || '');
       if (routeUser) html = await personalizeHtml(html, routeUser, page, pathname);
       res.writeHead(200, { 'Content-Type': mimeTypes['.html'], ...responseHeaders });
       return res.end(req.method === 'HEAD' ? undefined : html);
