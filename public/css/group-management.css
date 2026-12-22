@@ -1,0 +1,37 @@
+.group-management-heading { align-items: flex-end; }
+.group-management-panel { padding: 20px; }
+.group-filter { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.group-filter label { display: grid; gap: 7px; min-width: 250px; color: #65758b; font-size: 11px; font-weight: 700; }
+.group-filter select,
+.group-modal-card input,
+.group-modal-card select { min-height: 40px; border: 1px solid #dfe5ec; border-radius: 8px; background: #fff; padding: 0 12px; color: #34465d; font: inherit; }
+.group-list-toolbar { display: flex; justify-content: space-between; margin: 20px 0 10px; color: #42536a; font-size: 12px; }
+.group-table-wrap { overflow-x: auto; }
+.group-table { min-width: 620px; }
+.group-table th:first-child,
+.group-table td:first-child { width: 70px; text-align: center; }
+.group-table th:last-child,
+.group-table td:last-child { width: 180px; text-align: center; }
+.group-table td { color: #53657b; font-size: 12px; }
+.group-actions { display: inline-flex; gap: 7px; }
+.group-actions button { min-height: 31px; border: 0; border-radius: 7px; padding: 0 11px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.group-edit { background: #fff4df; color: #b67b20; }
+.group-delete { background: #ffeded; color: #c54b4b; }
+.group-empty { padding: 36px 20px; text-align: center; color: #8794a6; }
+.group-empty strong { color: #4b5d74; }
+.group-empty p { margin: 7px 0 0; font-size: 11px; }
+.group-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(25, 39, 59, .5); }
+.group-modal.hidden { display: none; }
+.group-modal-card { width: min(480px, 100%); border-radius: 14px; background: #fff; box-shadow: 0 20px 60px rgba(20, 35, 55, .22); padding: 22px; }
+.group-modal-header { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.group-modal-header h2 { margin: 6px 0 0; color: #2c3d53; font-size: 20px; }
+.group-modal-header .icon-button { font-size: 24px; }
+.group-modal-card form { display: grid; gap: 16px; }
+.group-modal-card form > label { display: grid; gap: 7px; color: #53657b; font-size: 12px; font-weight: 700; }
+.required-mark { color: #d64e4e; }
+.group-modal-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 4px; }
+@media (max-width: 600px) {
+    .group-management-heading { align-items: flex-start; }
+    .group-filter label { min-width: 100%; }
+    .group-filter .button-base { flex: 1; }
+}

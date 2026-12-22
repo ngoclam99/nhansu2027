@@ -15,6 +15,18 @@
         description: 'Danh sÃ¡ch vÃ  há»“ sÆ¡ nhÃ¢n viÃªn.',
         role: 'admin'
     },
+    '/groups/manage': {
+        key: 'group-management',
+        title: 'Quản lý tổ nhóm',
+        description: 'Quản lý tổ nhóm theo phòng ban.',
+        role: 'admin'
+    },
+    '/departments/manage': {
+        key: 'department-management',
+        title: 'Quản lý phòng ban',
+        description: 'Quản lý phòng ban và thứ tự hiển thị.',
+        role: 'admin'
+    },
     '/attendance': {
         key: 'attendance',
         title: 'Chấm công',

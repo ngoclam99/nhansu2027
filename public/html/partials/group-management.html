@@ -1,0 +1,70 @@
+<!--layout:dashboard-->
+<!--title:Quản lý tổ nhóm - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=43-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/group-management.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=2-->
+<!--script:/js/menu.js?v=3-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/group-management.js?v=1-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row group-management-heading">
+  <div>
+   <div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div>
+   <h1>Quản lý tổ nhóm</h1>
+   <p class="muted">Quản lý danh sách tổ nhóm và phòng ban trực thuộc.</p>
+  </div>
+  <button class="button-base button-blue" id="group-add-button" type="button">
+   <span aria-hidden="true">＋</span><span>Thêm tổ nhóm</span>
+  </button>
+ </div>
+ <section class="panel group-management-panel">
+  <form class="group-filter" id="group-filter-form">
+   <label>Phòng ban
+    <select id="group-filter-department" name="department_id">
+     <option value="">Tất cả phòng ban</option>
+    </select>
+   </label>
+   <button class="button-base button-info button-small" type="submit">Lọc dữ liệu</button>
+   <button class="button-base button-neutral button-small" id="group-filter-reset" type="button">Xóa lọc</button>
+  </form>
+  <div class="group-list-toolbar">
+   <strong id="group-list-count">Đang tải tổ nhóm...</strong>
+  </div>
+  <div class="group-table-wrap">
+   <table class="group-table">
+    <thead><tr><th>ID</th><th>Tên tổ nhóm</th><th>Phòng ban</th><th>Thao tác</th></tr></thead>
+    <tbody id="group-table-rows"><tr><td colspan="4">Đang tải dữ liệu...</td></tr></tbody>
+   </table>
+  </div>
+  <div class="group-empty hidden" id="group-empty">
+   <strong>Không có dữ liệu</strong>
+   <p>Chưa có tổ nhóm phù hợp với phòng ban đã chọn.</p>
+  </div>
+ </section>
+</main>
+<div aria-hidden="true" aria-labelledby="group-editor-title" aria-modal="true" class="group-modal hidden" id="group-editor-dialog" role="dialog">
+ <div class="group-modal-card">
+  <div class="group-modal-header">
+   <div><span class="eyebrow eyebrow-blue">TỔ NHÓM</span><h2 id="group-editor-title">Thêm tổ nhóm mới</h2></div>
+   <button aria-label="Đóng" class="icon-button" data-close-group-modal type="button">×</button>
+  </div>
+  <form id="group-editor-form">
+   <input id="group-edit-id" type="hidden">
+   <label>Tên tổ nhóm <span class="required-mark">*</span>
+    <input id="group-edit-title" maxlength="255" name="title" required>
+   </label>
+   <label>Phòng ban <span class="required-mark">*</span>
+    <select id="group-edit-department" name="id_department" required>
+     <option value="">-- Chọn phòng ban --</option>
+    </select>
+   </label>
+   <div class="group-modal-actions">
+    <button class="button-base button-neutral" data-close-group-modal type="button">Hủy</button>
+    <button class="button-base button-blue" type="submit">Lưu tổ nhóm</button>
+   </div>
+  </form>
+ </div>
+</div>

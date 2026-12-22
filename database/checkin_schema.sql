@@ -97,7 +97,8 @@ CREATE TABLE IF NOT EXISTS `hrm_classification` (
 CREATE TABLE IF NOT EXISTS `hrm_department` (
   `id` int NOT NULL AUTO_INCREMENT, `title` varchar(255) NOT NULL DEFAULT '',
   `alias` varchar(255) NOT NULL DEFAULT '', `addtime` int NOT NULL DEFAULT 0,
-  `weight` int NOT NULL DEFAULT 1, PRIMARY KEY (`id`)
+  `weight` int NOT NULL DEFAULT 1, `list_admin` json DEFAULT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `hrm_group` (

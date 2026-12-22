@@ -12,7 +12,11 @@ const createEmployeeModel = require('./models/employees');
 const createCheckinModel = require('./models/checkin');
 const createWorkScheduleModel = require('./models/work-schedule');
 const createCheckinAdminModel = require('./models/checkin-admin');
+const createGroupManagementModel = require('./models/group-management');
+const createDepartmentManagementModel = require('./models/department-management');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
+const { handleGroupManagement } = require('./routes/group-management');
+const { handleDepartmentManagement } = require('./routes/department-management');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -35,7 +39,9 @@ const routeFragments = {
   'menu-management': 'menu',
   'profile-settings': 'profile-settings',
   'work-schedule': 'work-schedule',
-  'checkin-admin': 'checkin-admin'
+  'checkin-admin': 'checkin-admin',
+  'group-management': 'group-management',
+  'department-management': 'department-management'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -64,6 +70,8 @@ const employeeModel = createEmployeeModel(dbPool);
 const checkinModel = createCheckinModel(dbPool);
 const workScheduleModel = createWorkScheduleModel(dbPool);
 const checkinAdminModel = createCheckinAdminModel(dbPool);
+const groupManagementModel = createGroupManagementModel(dbPool);
+const departmentManagementModel = createDepartmentManagementModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 
@@ -416,6 +424,28 @@ const server = http.createServer(async (req, res) => {
             : sendJson(res, 404, { ok: false, message: 'Không tìm thấy nhân viên.' });
         }
         return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác nhân viên.' });
+      }
+      if (pathname.startsWith('/api/admin/groups')) {
+        return handleGroupManagement({
+          model: groupManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+      if (pathname.startsWith('/api/admin/departments')) {
+        return await handleDepartmentManagement({
+          model: departmentManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
       }
       // ── Checkin APIs ───────────────────────────────────────────────
       if (pathname.startsWith('/api/checkin')) {

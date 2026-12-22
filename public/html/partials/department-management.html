@@ -1,0 +1,97 @@
+<!--layout:dashboard-->
+<!--title:Quản lý phòng ban - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/department-management.css?v=5-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=2-->
+<!--script:/js/menu.js?v=4-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/department-management.js?v=5-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row department-management-heading">
+  <div>
+   <div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div>
+   <h1>Quản lý phòng ban</h1>
+   <p class="muted">Quản lý phòng ban, thứ tự hiển thị và số tổ nhóm trực thuộc.</p>
+  </div>
+  <button class="button-base button-blue" id="department-add-button" type="button">
+   <span aria-hidden="true">＋</span><span>Thêm phòng ban</span>
+  </button>
+ </div>
+ <section class="panel department-management-panel">
+  <div class="department-list-toolbar">
+   <strong id="department-list-count">Đang tải phòng ban...</strong>
+   <small>Kéo bằng nút lên/xuống để thay đổi thứ tự.</small>
+  </div>
+  <div class="department-table-wrap">
+   <table class="department-table">
+    <thead><tr><th>Thứ tự</th><th>ID</th><th>Tên phòng ban</th><th>Alias</th><th>Admin phụ trách</th><th>Số tổ nhóm</th><th>Thao tác</th></tr></thead>
+    <tbody id="department-table-rows"><tr><td colspan="7">Đang tải dữ liệu...</td></tr></tbody>
+   </table>
+  </div>
+  <div class="department-empty hidden" id="department-empty">
+   <strong>Chưa có phòng ban</strong>
+   <p>Thêm phòng ban đầu tiên để bắt đầu phân loại nhân sự.</p>
+  </div>
+ </section>
+</main>
+<div aria-hidden="true" aria-labelledby="department-editor-title" aria-modal="true" class="department-modal hidden" id="department-editor-dialog" role="dialog">
+ <div class="department-modal-card">
+  <div class="department-modal-header">
+   <div><span class="eyebrow eyebrow-blue">PHÒNG BAN</span><h2 id="department-editor-title">Thêm phòng ban mới</h2></div>
+   <button aria-label="Đóng" class="icon-button" data-close-department-modal type="button">×</button>
+  </div>
+  <form id="department-editor-form">
+   <input id="department-edit-id" type="hidden">
+   <label>Tên phòng ban <span class="required-mark">*</span>
+    <input id="department-edit-title" maxlength="255" name="title" required>
+   </label>
+   <div class="department-modal-actions">
+    <button class="button-base button-neutral" data-close-department-modal type="button">Hủy</button>
+    <button class="button-base button-blue" type="submit">Lưu phòng ban</button>
+   </div>
+  </form>
+ </div>
+</div>
+<div aria-hidden="true" aria-labelledby="department-groups-title" aria-modal="true" class="department-modal hidden" id="department-groups-dialog" role="dialog">
+ <div class="department-modal-card department-groups-card">
+  <div class="department-modal-header">
+   <div><span class="eyebrow eyebrow-blue">TỔ NHÓM</span><h2 id="department-groups-title">Danh sách tổ nhóm</h2><p class="muted" id="department-groups-name"></p></div>
+   <button aria-label="Đóng" class="icon-button" data-close-department-groups-modal type="button">×</button>
+  </div>
+  <div class="department-groups-table-wrap">
+   <table class="department-groups-table">
+    <thead><tr><th>ID</th><th>Tên tổ nhóm</th><th>Số nhân viên</th></tr></thead>
+    <tbody id="department-groups-rows"><tr><td colspan="3">Đang tải dữ liệu...</td></tr></tbody>
+   </table>
+  </div>
+  <div class="department-modal-actions">
+   <button class="button-base button-neutral" data-close-department-groups-modal type="button">Đóng</button>
+  </div>
+ </div>
+</div>
+<div aria-hidden="true" aria-labelledby="department-admin-title" aria-modal="true" class="department-modal hidden" id="department-admin-dialog" role="dialog">
+ <div class="department-modal-card department-admin-card">
+  <div class="department-modal-header">
+   <div><span class="eyebrow eyebrow-blue">ADMIN PHỤ TRÁCH</span><h2 id="department-admin-title">Thêm admin</h2><p class="muted" id="department-admin-name"></p></div>
+   <button aria-label="Đóng" class="icon-button" data-close-department-admin-modal type="button">×</button>
+  </div>
+  <form id="department-admin-form">
+   <input id="department-admin-id" type="hidden">
+   <label class="department-admin-search">Tìm nhân viên
+    <input id="department-admin-search" type="search" placeholder="Tên, tài khoản hoặc mã nhân viên" autocomplete="off">
+   </label>
+   <fieldset class="department-admin-list">
+    <legend>Chọn nhân viên phụ trách phòng ban</legend>
+    <div id="department-admin-options"></div>
+   </fieldset>
+   <p class="department-admin-note">Chỉ hiển thị nhân viên đang hoạt động, thuộc phòng ban này và có tài khoản hệ thống.</p>
+   <div class="department-modal-actions">
+    <button class="button-base button-neutral" data-close-department-admin-modal type="button">Hủy</button>
+    <button class="button-base button-blue" type="submit">Lưu admin</button>
+   </div>
+  </form>
+ </div>
+</div>
