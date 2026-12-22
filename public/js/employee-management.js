@@ -1,326 +1,510 @@
 (function initializeEmployeeManagement() {
   'use strict';
 
-  const page = document.querySelector('#employee-manager-rows');
-  if (!page) return;
+  if (!document.querySelector('#employee-manager-rows')) return;
 
-  const endpoint = '/api/admin/employees';
-  const form = document.querySelector('#employee-editor-form');
-  const modal = document.querySelector('#employee-editor-dialog');
+  const LIMIT = 10; // cố định 10 dòng/trang
+
+  const endpoint   = '/api/admin/employees';
+  const form       = document.querySelector('#employee-editor-form');
+  const modal      = document.querySelector('#employee-editor-dialog');
   const filterForm = document.querySelector('#employee-filter-form');
-  const rows = document.querySelector('#employee-manager-rows');
-  const count = document.querySelector('#employee-list-count');
-  const empty = document.querySelector('#employee-empty');
+  const rows       = document.querySelector('#employee-manager-rows');
+  const countEl    = document.querySelector('#employee-list-count');
+  const empty      = document.querySelector('#employee-empty');
+  const pagination = document.querySelector('#employee-pagination');
+  const pageInfo   = document.querySelector('#emp-page-info');
+  const prevBtn    = document.querySelector('#emp-page-prev');
+  const nextBtn    = document.querySelector('#emp-page-next');
+  const firstBtn   = document.querySelector('#emp-page-first');
+  const lastBtn    = document.querySelector('#emp-page-last');
+
   const fields = {
-    id: document.querySelector('#employee-edit-id'),
-    code: document.querySelector('#employee-edit-code'),
-    name: document.querySelector('#employee-edit-name'),
-    username: document.querySelector('#employee-edit-username'),
-    email: document.querySelector('#employee-edit-email'),
-    password: document.querySelector('#employee-edit-password'),
-    active: document.querySelector('#employee-edit-active'),
-    birthday: document.querySelector('#employee-edit-birthday'),
-    department: document.querySelector('#employee-edit-department'),
-    group: document.querySelector('#employee-edit-group'),
-    position: document.querySelector('#employee-edit-position'),
-    phone: document.querySelector('#employee-edit-phone'),
-    mcc: document.querySelector('#employee-edit-mcc'),
-    startingDate: document.querySelector('#employee-edit-starting-date'),
-    notes: document.querySelector('#employee-edit-notes'),
-    addToDevices: document.querySelector('#employee-add-to-devices'),
-    syncToMcc: document.querySelector('#employee-sync-to-mcc'),
-    devices: document.querySelector('#employee-edit-devices'),
-    devicePicker: document.querySelector('#employee-device-picker')
-  };
-  let employees = [];
-  let lookups = { departments: [], groups: [], devices: [] };
-  let returnFocusTarget = null;
-
-  const actionIcons = {
-    edit: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>',
-    deactivate: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>'
+    id:          document.querySelector('#employee-edit-id'),
+    code:        document.querySelector('#employee-edit-code'),
+    name:        document.querySelector('#employee-edit-name'),
+    username:    document.querySelector('#employee-edit-username'),
+    email:       document.querySelector('#employee-edit-email'),
+    password:    document.querySelector('#employee-edit-password'),
+    active:      document.querySelector('#employee-edit-active'),
+    birthday:    document.querySelector('#employee-edit-birthday'),
+    department:  document.querySelector('#employee-edit-department'),
+    group:       document.querySelector('#employee-edit-group'),
+    position:    document.querySelector('#employee-edit-position'),
+    phone:       document.querySelector('#employee-edit-phone'),
+    mcc:         document.querySelector('#employee-edit-mcc'),
+    startDate:   document.querySelector('#employee-edit-starting-date'),
+    notes:       document.querySelector('#employee-edit-notes'),
+    addDevices:  document.querySelector('#employee-add-to-devices'),
+    syncMcc:     document.querySelector('#employee-sync-to-mcc'),
+    devices:     document.querySelector('#employee-edit-devices'),
+    devicePicker:document.querySelector('#employee-device-picker')
   };
 
-  function notify(message) {
-    if (window.Swal) return window.Swal.fire({ toast: true, position: 'top-end', icon: 'success', titleText: message, showConfirmButton: false, timer: 2400 });
-    const toast = document.querySelector('#toast');
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add('show');
-    window.setTimeout(() => toast.classList.remove('show'), 2400);
+  let employees   = [];
+  let lookups     = { departments: [], groups: [], devices: [] };
+  let currentPage = 1;
+  let totalPages  = 1;
+  let totalCount  = 0;
+  let returnFocus = null;
+
+  /* ── Helpers ──────────────────────────────────────────────────── */
+  function notify(msg, icon = 'success') {
+    if (window.Swal) return window.Swal.fire({ toast: true, position: 'top-end', icon, titleText: msg, showConfirmButton: false, timer: 2200 });
+    const t = document.querySelector('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  async function request(url, options = {}) {
-    const response = await fetch(url, options);
-    const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error(result.message || 'Không thể tải dữ liệu nhân viên.');
-    return result;
+  async function apiFetch(url, options = {}) {
+    const res = await fetch(url, options);
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.message || 'Lỗi không xác định');
+    return data;
   }
 
-  function addOptions(select, items, placeholder, selectedValue = '') {
-    select.replaceChildren(new Option(placeholder, ''));
-    items.forEach(item => select.add(new Option(item.title, String(item.id))));
-    select.value = selectedValue ? String(selectedValue) : '';
+  function addOpts(sel, items, placeholder, selected = '') {
+    sel.replaceChildren(new Option(placeholder, ''));
+    items.forEach(i => sel.add(new Option(i.title, String(i.id))));
+    sel.value = selected ? String(selected) : '';
   }
 
-  function filterGroups(select, departmentId = '', selectedValue = '') {
-    const groups = lookups.groups.filter(group => !departmentId || Number(group.department_id) === Number(departmentId));
-    addOptions(select, groups, '-- Chọn tổ / nhóm --', selectedValue);
+  function filterGroups(sel, deptId = '', selected = '') {
+    const list = lookups.groups.filter(g => !deptId || Number(g.department_id) === Number(deptId));
+    addOpts(sel, list, '-- Chọn tổ / nhóm --', selected);
   }
 
-  function textCell(value, className = '') {
-    const cell = document.createElement('td');
-    cell.textContent = value || '—';
-    if (className) cell.className = className;
-    return cell;
+  function initials(name) {
+    return (name || '').trim().split(/\s+/).slice(-2).map(p => p[0] || '').join('').toUpperCase() || '?';
   }
 
-  function employeeCell(employee) {
-    const cell = document.createElement('td');
-    const content = document.createElement('span');
-    const name = document.createElement('strong');
-    const account = document.createElement('small');
-    content.className = 'employee-cell';
-    name.textContent = employee.full_name;
-    account.textContent = `${employee.username} · ${employee.email || 'Chưa có email'}`;
-    content.append(name, account);
-    cell.append(content);
-    return cell;
-  }
-
+  /* ── Render bảng ──────────────────────────────────────────────── */
   function renderRows() {
     rows.replaceChildren();
-    count.textContent = `${employees.length} nhân viên`;
+    countEl.textContent = `${totalCount} nhân viên`;
     empty.classList.toggle('hidden', employees.length > 0);
-    if (!employees.length) return;
 
-    employees.forEach(employee => {
-      const row = document.createElement('tr');
-      row.append(employeeCell(employee));
-      row.append(textCell(employee.employee_code));
-      row.append(textCell(({ M: 'Nam', F: 'Nữ', N: 'Không xác định' })[employee.gender] || 'Chưa cập nhật'));
-      row.append(textCell(employee.position));
-      row.append(textCell(employee.phone));
-      row.append(textCell(employee.mcc_id));
-      row.append(textCell(employee.birthday ? new Date(`${employee.birthday}T00:00:00`).toLocaleDateString('vi-VN') : 'Chưa cập nhật'));
-      row.append(textCell(employee.starting_date ? new Date(`${employee.starting_date}T00:00:00`).toLocaleDateString('vi-VN') : '—'));
-      const noteCell = textCell(employee.notes || '—');
-      noteCell.title = employee.notes || '';
-      row.append(noteCell);
-      row.append(textCell([employee.department_name, employee.group_name].filter(Boolean).join(' / ')));
+    if (!employees.length) {
+      pagination.style.display = 'none';
+      return;
+    }
 
-      const statusCell = document.createElement('td');
-      const status = document.createElement('span');
-      status.className = `employee-status${Number(employee.is_active) ? '' : ' inactive'}`;
-      status.textContent = Number(employee.is_active) ? 'Đang hoạt động' : 'Đã ngưng';
-      statusCell.append(status);
-      row.append(statusCell);
+    employees.forEach(emp => {
+      const tr = document.createElement('tr');
+      if (!Number(emp.is_active)) tr.classList.add('emp-row-inactive');
 
-      const actions = document.createElement('td');
-      actions.className = 'employee-actions';
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.className = 'button-base button-blue button-small employee-action-button';
-      edit.innerHTML = `${actionIcons.edit}<span>Sửa</span>`;
-      edit.dataset.action = 'edit';
-      edit.dataset.id = employee.user_id;
-      actions.append(edit);
-      if (Number(employee.is_active)) {
-        const deactivate = document.createElement('button');
-        deactivate.type = 'button';
-        deactivate.className = 'button-base button-red button-small employee-action-button';
-        deactivate.innerHTML = `${actionIcons.deactivate}<span>Ngừng</span>`;
-        deactivate.dataset.action = 'deactivate';
-        deactivate.dataset.id = employee.user_id;
-        actions.append(deactivate);
+      /* Ảnh */
+      const avTd = document.createElement('td');
+      avTd.className = 'emp-avatar-cell';
+      const av = document.createElement('div');
+      av.className = 'emp-avatar' + (Number(emp.is_active) ? '' : ' emp-avatar-inactive');
+      av.textContent = initials(emp.full_name);
+      avTd.append(av);
+      tr.append(avTd);
+
+      /* Mã */
+      const codeTd = document.createElement('td');
+      codeTd.className = 'emp-code-cell';
+      codeTd.textContent = emp.employee_code || '—';
+      tr.append(codeTd);
+
+      /* Họ tên */
+      const nameTd = document.createElement('td');
+      const nameA = document.createElement('a');
+      nameA.href = '#';
+      nameA.className = 'emp-name-link';
+      nameA.textContent = emp.full_name || '—';
+      nameA.addEventListener('click', e => { e.preventDefault(); openEditor(emp); });
+      nameTd.append(nameA);
+      // Thêm username nhỏ bên dưới
+      const sub = document.createElement('small');
+      sub.className = 'emp-name-sub';
+      sub.textContent = emp.username;
+      nameTd.append(document.createElement('br'), sub);
+      tr.append(nameTd);
+
+      /* Chức vụ */
+      tr.append(td(emp.position || '—'));
+
+      /* ID MCC */
+      tr.append(td(emp.mcc_id || '—'));
+
+      /* Phòng ban — dropdown inline */
+      const deptTd = document.createElement('td');
+      deptTd.append(makeInlineSel(
+        lookups.departments, emp.department_id, '—',
+        async val => {
+          await patchEmployee(emp, { department_id: val, group_id: emp.group_id });
+          emp.department_id = Number(val);
+        }
+      ));
+      tr.append(deptTd);
+
+      /* Tổ/Nhóm — dropdown inline */
+      const grpTd = document.createElement('td');
+      const grpItems = lookups.groups.filter(g => !emp.department_id || Number(g.department_id) === Number(emp.department_id));
+      grpTd.append(makeInlineSel(
+        grpItems, emp.group_id, '—',
+        async val => {
+          await patchEmployee(emp, { department_id: emp.department_id, group_id: val });
+          emp.group_id = Number(val);
+        }
+      ));
+      tr.append(grpTd);
+
+      /* Toggle hoạt động */
+      const togTd = document.createElement('td');
+      togTd.className = 'emp-toggle-cell';
+      togTd.append(makeToggle(Number(emp.is_active), async checked => {
+        try {
+          await apiFetch(`${endpoint}/${emp.user_id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildPayload(emp, { is_active: checked }))
+          });
+          emp.is_active = checked ? 1 : 0;
+          tr.classList.toggle('emp-row-inactive', !checked);
+          av.classList.toggle('emp-avatar-inactive', !checked);
+        } catch (err) {
+          notify('Không cập nhật được trạng thái', 'error');
+          return false;
+        }
+      }));
+      tr.append(togTd);
+
+      /* Thao tác */
+      const actTd = document.createElement('td');
+      actTd.className = 'emp-actions-cell';
+
+      // Nút Sửa
+      const editBtn = iconBtn('blue', 'Sửa hồ sơ',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>');
+      editBtn.addEventListener('click', () => openEditor(emp));
+      actTd.append(editBtn);
+
+      // Nút Đình chỉ / Khôi phục
+      if (Number(emp.is_active)) {
+        const suspBtn = iconBtn('orange', 'Đình chỉ',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9h1.5v6H9zm4.5 0H15v6h-1.5z"/></svg>');
+        suspBtn.addEventListener('click', () => confirmSuspend(emp));
+        actTd.append(suspBtn);
+      } else {
+        const restBtn = iconBtn('green', 'Khôi phục',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12"/><path d="M4 17v-5h5"/><path d="M18.4 15a7 7 0 0 1-11.8 2L4 12"/></svg>');
+        restBtn.addEventListener('click', () => confirmRestore(emp));
+        actTd.append(restBtn);
       }
-      row.append(actions);
-      rows.append(row);
-    });
-  }
 
-  async function loadEmployees() {
-    const params = new URLSearchParams();
-    new FormData(filterForm).forEach((value, key) => {
-      if (String(value).trim()) params.set(key, value);
+      tr.append(actTd);
+      rows.append(tr);
     });
-    try {
-      const result = await request(`${endpoint}?${params.toString()}`);
-      employees = result.employees || [];
-      lookups = {
-        departments: result.departments || [],
-        groups: result.groups || [],
-        devices: result.devices || []
-      };
-      addOptions(document.querySelector('#employee-filter-department'), lookups.departments, 'Tất cả phòng ban', document.querySelector('#employee-filter-department').value);
-      addOptions(document.querySelector('#employee-edit-department'), lookups.departments, '-- Chọn phòng ban --', fields.department.value);
-      filterGroups(document.querySelector('#employee-filter-group'), document.querySelector('#employee-filter-department').value, document.querySelector('#employee-filter-group').value);
-      filterGroups(fields.group, fields.department.value, fields.group.value);
-      fields.devices.replaceChildren(...lookups.devices.map(device => new Option(`${device.device_name} (${device.device_ip}:${device.device_port})`, String(device.id))));
-      renderRows();
-    } catch (error) {
-      rows.replaceChildren();
-      count.textContent = 'Không tải được danh sách';
-      if (window.Swal) window.Swal.fire({ showCloseButton: true, icon: 'error', title: 'Không tải được nhân viên', text: error.message, confirmButtonText: 'Đóng' });
+
+    /* Phân trang */
+    const show = totalPages > 1;
+    pagination.style.display = show ? 'flex' : 'none';
+    if (show) {
+      const from = (currentPage - 1) * LIMIT + 1;
+      const to   = Math.min(currentPage * LIMIT, totalCount);
+      pageInfo.textContent = `${from}–${to} / ${totalCount}  (Trang ${currentPage}/${totalPages})`;
+      firstBtn.disabled = currentPage <= 1;
+      prevBtn.disabled  = currentPage <= 1;
+      nextBtn.disabled  = currentPage >= totalPages;
+      lastBtn.disabled  = currentPage >= totalPages;
     }
   }
 
+  function td(text, cls = '') {
+    const el = document.createElement('td');
+    el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+
+  function iconBtn(color, title, svgHtml) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.title = title;
+    btn.className = `emp-icon-btn emp-icon-btn-${color}`;
+    btn.innerHTML = svgHtml;
+    return btn;
+  }
+
+  function makeInlineSel(items, selectedId, placeholder, onChange) {
+    const sel = document.createElement('select');
+    sel.className = 'emp-inline-select';
+    sel.add(new Option(placeholder, ''));
+    items.forEach(i => {
+      const o = new Option(i.title, String(i.id));
+      if (Number(i.id) === Number(selectedId)) o.selected = true;
+      sel.add(o);
+    });
+    sel.addEventListener('change', async () => {
+      const prev = sel.value;
+      try { await onChange(sel.value); }
+      catch { sel.value = prev; notify('Không cập nhật được', 'error'); }
+    });
+    return sel;
+  }
+
+  function makeToggle(active, onToggle) {
+    const label = document.createElement('label');
+    label.className = 'emp-toggle';
+    label.title = active ? 'Đang hoạt động' : 'Đã ngưng';
+    const inp = document.createElement('input');
+    inp.type = 'checkbox';
+    inp.checked = Boolean(active);
+    const track = document.createElement('span');
+    track.className = 'emp-toggle-track';
+    label.append(inp, track);
+    inp.addEventListener('change', async () => {
+      inp.disabled = true;
+      const result = await onToggle(inp.checked);
+      inp.disabled = false;
+      if (result === false) inp.checked = !inp.checked;
+      label.title = inp.checked ? 'Đang hoạt động' : 'Đã ngưng';
+    });
+    return label;
+  }
+
+  function buildPayload(emp, overrides = {}) {
+    return {
+      employee_code: emp.employee_code,
+      full_name:     emp.full_name,
+      email:         emp.email || '',
+      gender:        emp.gender,
+      birthday:      emp.birthday || '',
+      department_id: emp.department_id,
+      group_id:      emp.group_id,
+      position:      emp.position || '',
+      phone:         emp.phone || '',
+      mcc_id:        emp.mcc_id || '',
+      starting_date: emp.starting_date || '',
+      notes:         emp.notes || '',
+      add_to_mcc_devices: emp.add_to_mcc_devices,
+      sync_to_mcc:        emp.sync_to_mcc,
+      mcc_device_ids:     emp.mcc_device_ids || [],
+      is_active:     emp.is_active,
+      ...overrides
+    };
+  }
+
+  async function patchEmployee(emp, overrides) {
+    await apiFetch(`${endpoint}/${emp.user_id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildPayload(emp, overrides))
+    });
+  }
+
+  /* ── Confirm đình chỉ / khôi phục ───────────────────────────── */
+  async function confirmSuspend(emp) {
+    const confirmed = await window.Swal?.fire({
+      icon: 'warning',
+      title: 'Đình chỉ tài khoản?',
+      html: `<b>${emp.full_name}</b> sẽ không thể đăng nhập.`,
+      showCancelButton: true,
+      confirmButtonText: 'Đình chỉ',
+      cancelButtonText: 'Hủy',
+      buttonsStyling: false,
+      customClass: { confirmButton: 'swal-confirm-button swal-btn-orange', cancelButton: 'swal-cancel-button' }
+    });
+    if (!confirmed?.isConfirmed) return;
+    try {
+      await apiFetch(`${endpoint}/${emp.user_id}`, { method: 'DELETE' });
+      notify('Đã đình chỉ tài khoản nhân viên.');
+      await loadEmployees();
+    } catch (err) {
+      window.Swal?.fire({ icon: 'error', title: 'Không thực hiện được', text: err.message, confirmButtonText: 'Đóng' });
+    }
+  }
+
+  async function confirmRestore(emp) {
+    const confirmed = await window.Swal?.fire({
+      icon: 'question',
+      title: 'Khôi phục tài khoản?',
+      html: `<b>${emp.full_name}</b> sẽ được đăng nhập trở lại.`,
+      showCancelButton: true,
+      confirmButtonText: 'Khôi phục',
+      cancelButtonText: 'Hủy',
+      buttonsStyling: false,
+      customClass: { confirmButton: 'swal-confirm-button', cancelButton: 'swal-cancel-button' }
+    });
+    if (!confirmed?.isConfirmed) return;
+    try {
+      await patchEmployee(emp, { is_active: true });
+      notify('Đã khôi phục tài khoản nhân viên.');
+      await loadEmployees();
+    } catch (err) {
+      window.Swal?.fire({ icon: 'error', title: 'Không thực hiện được', text: err.message, confirmButtonText: 'Đóng' });
+    }
+  }
+
+  /* ── Tải dữ liệu ──────────────────────────────────────────────── */
+  async function loadEmployees(resetPage = false) {
+    if (resetPage) currentPage = 1;
+    const params = new URLSearchParams();
+    new FormData(filterForm).forEach((v, k) => { if (String(v).trim()) params.set(k, v); });
+    params.set('page', currentPage);
+    params.set('limit', LIMIT);
+    try {
+      const result = await apiFetch(`${endpoint}?${params}`);
+      employees   = result.employees || [];
+      totalCount  = result.total || 0;
+      totalPages  = result.totalPages || 1;
+      currentPage = result.page || 1;
+      lookups = {
+        departments: result.departments || [],
+        groups:      result.groups || [],
+        devices:     result.devices || []
+      };
+      /* Cập nhật lookups vào filter và form */
+      addOpts(document.querySelector('#employee-filter-department'), lookups.departments, 'Tất cả phòng ban',
+              document.querySelector('#employee-filter-department').value);
+      addOpts(document.querySelector('#employee-edit-department'), lookups.departments, '-- Chọn phòng ban --', fields.department.value);
+      filterGroups(document.querySelector('#employee-filter-group'),
+                   document.querySelector('#employee-filter-department').value,
+                   document.querySelector('#employee-filter-group').value);
+      filterGroups(fields.group, fields.department.value, fields.group.value);
+      fields.devices.replaceChildren(
+        ...lookups.devices.map(d => new Option(`${d.device_name} (${d.device_ip}:${d.device_port})`, String(d.id)))
+      );
+      renderRows();
+    } catch (err) {
+      rows.replaceChildren();
+      countEl.textContent = 'Không tải được danh sách';
+      pagination.style.display = 'none';
+      window.Swal?.fire({ icon: 'error', title: 'Lỗi tải dữ liệu', text: err.message, confirmButtonText: 'Đóng' });
+    }
+  }
+
+  /* ── Modal Sửa / Thêm ─────────────────────────────────────────── */
   function setModalOpen(open) {
-    if (open) returnFocusTarget = document.activeElement;
+    if (open) returnFocus = document.activeElement;
     modal.classList.toggle('hidden', !open);
     modal.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('modal-open', open);
-    if (open) {
-      fields.code.focus();
-    } else if (returnFocusTarget instanceof HTMLElement) {
-      returnFocusTarget.focus();
-      returnFocusTarget = null;
-    }
+    if (open) { fields.code.focus(); }
+    else if (returnFocus instanceof HTMLElement) { returnFocus.focus(); returnFocus = null; }
   }
 
-  function openEditor(employee = null) {
+  function openEditor(emp = null) {
     form.reset();
-    fields.id.value = employee?.user_id || '';
-    fields.code.value = employee?.employee_code || '';
-    fields.name.value = employee?.full_name || '';
-    fields.username.value = employee?.username || '';
-    fields.username.readOnly = Boolean(employee);
-    fields.email.value = employee?.email || '';
+    fields.id.value       = emp?.user_id || '';
+    fields.code.value     = emp?.employee_code || '';
+    fields.name.value     = emp?.full_name || '';
+    fields.username.value = emp?.username || '';
+    fields.username.readOnly = Boolean(emp);
+    fields.email.value    = emp?.email || '';
     fields.password.value = '';
-    fields.password.required = !employee;
-    document.querySelector('#employee-password-required').classList.toggle('hidden', Boolean(employee));
-    document.querySelector('#employee-password-note').textContent = employee ? 'Để trống nếu không đổi mật khẩu.' : 'Ít nhất 8 ký tự.';
-    document.querySelector('#employee-active-field').classList.toggle('hidden', !employee);
-    fields.active.checked = employee ? Boolean(Number(employee.is_active)) : true;
-    fields.birthday.value = employee?.birthday || '';
-    addOptions(fields.department, lookups.departments, '-- Chọn phòng ban --', employee?.department_id);
-    filterGroups(fields.group, employee?.department_id || '', employee?.group_id || '');
-    fields.position.value = employee?.position || '';
-    fields.phone.value = employee?.phone || '';
-    fields.mcc.value = employee?.mcc_id || '';
-    fields.startingDate.value = employee?.starting_date || '';
-    fields.notes.value = employee?.notes || '';
-    document.querySelector(`input[name="gender"][value="${employee?.gender || 'F'}"]`).checked = true;
-    fields.addToDevices.checked = Boolean(employee?.add_to_mcc_devices);
-    if (fields.syncToMcc) {
-      fields.syncToMcc.checked = Boolean(employee?.sync_to_mcc);
-    }
-    document.querySelector('#employee-mcc-info').classList.toggle('hidden', !employee || !employee.mcc_id);
-    document.querySelector('#employee-current-mcc-id').textContent = employee?.mcc_id || '—';
-    document.querySelector('#employee-current-mcc-name').textContent = employee?.full_name || '—';
-    document.querySelector('#employee-sync-mcc-field').classList.toggle('hidden', !employee);
-    [...fields.devices.options].forEach(option => { option.selected = (employee?.mcc_device_ids || []).map(Number).includes(Number(option.value)); });
-    fields.devicePicker.classList.toggle('hidden', !fields.addToDevices.checked);
-    document.querySelector('#employee-editor-title').textContent = employee ? 'Sửa thông tin nhân viên' : 'Thêm nhân viên mới';
+    fields.password.required = !emp;
+    document.querySelector('#employee-password-required').classList.toggle('hidden', Boolean(emp));
+    document.querySelector('#employee-password-note').textContent = emp ? 'Để trống nếu không đổi mật khẩu.' : 'Ít nhất 8 ký tự.';
+    document.querySelector('#employee-active-field').classList.toggle('hidden', !emp);
+    fields.active.checked = emp ? Boolean(Number(emp.is_active)) : true;
+    fields.birthday.value = emp?.birthday || '';
+    addOpts(fields.department, lookups.departments, '-- Chọn phòng ban --', emp?.department_id);
+    filterGroups(fields.group, emp?.department_id || '', emp?.group_id || '');
+    fields.position.value  = emp?.position || '';
+    fields.phone.value     = emp?.phone || '';
+    fields.mcc.value       = emp?.mcc_id || '';
+    fields.startDate.value = emp?.starting_date || '';
+    fields.notes.value     = emp?.notes || '';
+    const genderVal = emp?.gender || 'F';
+    const genderRadio = form.querySelector(`input[name="gender"][value="${genderVal}"]`);
+    if (genderRadio) genderRadio.checked = true;
+    fields.addDevices.checked = Boolean(emp?.add_to_mcc_devices);
+    if (fields.syncMcc) fields.syncMcc.checked = Boolean(emp?.sync_to_mcc);
+    document.querySelector('#employee-mcc-info').classList.toggle('hidden', !emp?.mcc_id);
+    document.querySelector('#employee-current-mcc-id').textContent   = emp?.mcc_id || '—';
+    document.querySelector('#employee-current-mcc-name').textContent = emp?.full_name || '—';
+    document.querySelector('#employee-sync-mcc-field').classList.toggle('hidden', !emp);
+    [...fields.devices.options].forEach(o => { o.selected = (emp?.mcc_device_ids || []).map(Number).includes(Number(o.value)); });
+    fields.devicePicker.classList.toggle('hidden', !fields.addDevices.checked);
+    document.querySelector('#employee-editor-title').textContent = emp ? 'Sửa thông tin nhân viên' : 'Thêm nhân viên mới';
     setModalOpen(true);
   }
 
-  async function saveEmployee(event) {
-    event.preventDefault();
+  async function saveEmployee(e) {
+    e.preventDefault();
     if (!form.reportValidity()) return;
     const payload = {
       employee_code: fields.code.value.trim(),
-      full_name: fields.name.value.trim(),
-      username: fields.username.value.trim(),
-      email: fields.email.value.trim(),
-      password: fields.password.value,
-      gender: form.querySelector('input[name="gender"]:checked')?.value || 'N',
-      birthday: fields.birthday.value,
+      full_name:     fields.name.value.trim(),
+      username:      fields.username.value.trim(),
+      email:         fields.email.value.trim(),
+      password:      fields.password.value,
+      gender:        form.querySelector('input[name="gender"]:checked')?.value || 'N',
+      birthday:      fields.birthday.value,
       department_id: fields.department.value,
-      group_id: fields.group.value,
-      position: fields.position.value.trim(),
-      phone: fields.phone.value.trim(),
-      mcc_id: fields.mcc.value,
-      starting_date: fields.startingDate.value,
-      notes: fields.notes.value.trim(),
-      add_to_mcc_devices: fields.addToDevices.checked,
-      sync_to_mcc: fields.syncToMcc.checked,
-      mcc_device_ids: [...fields.devices.selectedOptions].map(option => Number(option.value)),
+      group_id:      fields.group.value,
+      position:      fields.position.value.trim(),
+      phone:         fields.phone.value.trim(),
+      mcc_id:        fields.mcc.value,
+      starting_date: fields.startDate.value,
+      notes:         fields.notes.value.trim(),
+      add_to_mcc_devices: fields.addDevices.checked,
+      sync_to_mcc:        fields.syncMcc.checked,
+      mcc_device_ids: [...fields.devices.selectedOptions].map(o => Number(o.value)),
       is_active: fields.active.checked
     };
     const id = fields.id.value;
     try {
-      await request(id ? `${endpoint}/${id}` : endpoint, {
+      await apiFetch(id ? `${endpoint}/${id}` : endpoint, {
         method: id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       setModalOpen(false);
-      notify(id ? 'Đã cập nhật hồ sơ nhân viên.' : 'Đã thêm nhân viên.');
+      notify(id ? 'Đã cập nhật hồ sơ nhân viên.' : 'Đã thêm nhân viên mới.');
       await loadEmployees();
-    } catch (error) {
-      window.Swal?.fire({ showCloseButton: true, icon: 'error', title: 'Không lưu được nhân viên', text: error.message, confirmButtonText: 'Đóng' });
+    } catch (err) {
+      window.Swal?.fire({ icon: 'error', title: 'Không lưu được', text: err.message, confirmButtonText: 'Đóng' });
     }
   }
 
-  async function deactivateEmployee(employee) {
-    const confirm = await window.Swal?.fire({
-      showCloseButton: true,
-      icon: 'warning',
-      title: 'Ngưng tài khoản nhân viên?',
-      text: `${employee.full_name} sẽ không thể đăng nhập sau thao tác này.`,
-      showCancelButton: true,
-      confirmButtonText: 'Ngưng tài khoản',
-      cancelButtonText: 'Hủy',
-      buttonsStyling: false,
-      customClass: { confirmButton: 'swal-confirm-button', cancelButton: 'swal-cancel-button' }
-    });
-    if (!confirm?.isConfirmed) return;
-    try {
-      await request(`${endpoint}/${employee.user_id}`, { method: 'DELETE' });
-      notify('Đã ngưng tài khoản nhân viên.');
-      await loadEmployees();
-    } catch (error) {
-      window.Swal?.fire({ showCloseButton: true, icon: 'error', title: 'Không ngưng được tài khoản', text: error.message, confirmButtonText: 'Đóng' });
-    }
-  }
-
-  filterForm.addEventListener('submit', event => { event.preventDefault(); loadEmployees(); });
-  document.querySelector('#employee-filter-reset').addEventListener('click', () => { filterForm.reset(); loadEmployees(); });
-  document.querySelector('#employee-filter-department').addEventListener('change', event => {
-    filterGroups(document.querySelector('#employee-filter-group'), event.target.value);
-    loadEmployees();
+  /* ── Event listeners ──────────────────────────────────────────── */
+  filterForm.addEventListener('submit', e => { e.preventDefault(); loadEmployees(true); });
+  document.querySelector('#employee-filter-reset').addEventListener('click', () => { filterForm.reset(); loadEmployees(true); });
+  document.querySelector('#employee-filter-department').addEventListener('change', e => {
+    filterGroups(document.querySelector('#employee-filter-group'), e.target.value);
+    loadEmployees(true);
   });
   fields.department.addEventListener('change', () => filterGroups(fields.group, fields.department.value));
-  fields.addToDevices.addEventListener('change', () => fields.devicePicker.classList.toggle('hidden', !fields.addToDevices.checked));
+  fields.addDevices.addEventListener('change', () => fields.devicePicker.classList.toggle('hidden', !fields.addDevices.checked));
   document.querySelector('#employee-add-button').addEventListener('click', () => openEditor());
-  document.querySelectorAll('[data-close-employee-modal]').forEach(button => button.addEventListener('click', () => setModalOpen(false)));
-  modal.addEventListener('click', event => { if (event.target === modal) setModalOpen(false); });
-  document.addEventListener('keydown', event => {
+  document.querySelectorAll('[data-close-employee-modal]').forEach(b => b.addEventListener('click', () => setModalOpen(false)));
+  modal.addEventListener('click', e => { if (e.target === modal) setModalOpen(false); });
+
+  /* Phân trang */
+  firstBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage = 1; loadEmployees(); } });
+  prevBtn.addEventListener('click',  () => { if (currentPage > 1) { currentPage--; loadEmployees(); } });
+  nextBtn.addEventListener('click',  () => { if (currentPage < totalPages) { currentPage++; loadEmployees(); } });
+  lastBtn.addEventListener('click',  () => { if (currentPage < totalPages) { currentPage = totalPages; loadEmployees(); } });
+
+  /* Trap focus trong modal */
+  document.addEventListener('keydown', e => {
     if (modal.classList.contains('hidden')) return;
-    if (event.key === 'Escape') {
-      setModalOpen(false);
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button:not(:disabled), input:not(:disabled):not([type=\"hidden\"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex=\"-1\"])')]
-      .filter(element => !element.closest('.hidden') && element.getClientRects().length);
+    if (e.key === 'Escape') { setModalOpen(false); return; }
+    if (e.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll(
+      'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled)'
+    )].filter(el => !el.closest('.hidden') && el.getClientRects().length);
     if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+
   form.addEventListener('submit', saveEmployee);
-  rows.addEventListener('click', event => {
-    const button = event.target.closest('button[data-action]');
-    if (!button) return;
-    const employee = employees.find(item => Number(item.user_id) === Number(button.dataset.id));
-    if (!employee) return;
-    if (button.dataset.action === 'edit') openEditor(employee);
-    if (button.dataset.action === 'deactivate') deactivateEmployee(employee);
-  });
+
   document.querySelector('#employee-generate-mcc').addEventListener('click', async () => {
     try {
-      const result = await request(`${endpoint}/next-mcc-id`);
-      fields.mcc.value = result.next_id;
-    } catch (error) {
-      window.Swal?.fire({ showCloseButton: true, icon: 'error', title: 'Không lấy được ID MCC', text: error.message, confirmButtonText: 'Đóng' });
+      const r = await apiFetch(`${endpoint}/next-mcc-id`);
+      fields.mcc.value = r.next_id;
+    } catch (err) {
+      window.Swal?.fire({ icon: 'error', title: 'Không lấy được ID MCC', text: err.message, confirmButtonText: 'Đóng' });
     }
   });
 

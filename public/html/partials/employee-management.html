@@ -1,13 +1,13 @@
 <!--layout:dashboard-->
 <!--title:Quản lý nhân viên — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=41-->
-<!--style:/css/employee-management.css?v=4-->
+<!--style:/css/employee-management.css?v=5-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=2-->
 <!--script:/js/menu.js?v=2-->
 <!--script:/js/app.js?v=54-->
-<!--script:/js/employee-management.js?v=4-->
+<!--script:/js/employee-management.js?v=5-->
 <main class="dashboard-content route-content" id="route-page">
       <div class="welcome-row employee-management-heading">
        <div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Quản lý nhân viên</h1><p class="muted">Quản lý hồ sơ, tài khoản, phòng ban và thông tin chấm công.</p></div>
@@ -33,14 +33,33 @@
          </div>
         </details>
        </form>
-       <div class="employee-list-toolbar"><strong id="employee-list-count">Đang tải nhân viên…</strong><span>Chọn Sửa để cập nhật hồ sơ; Xóa sẽ ngưng tài khoản.</span></div>
+       <div class="employee-list-toolbar">
+        <strong id="employee-list-count">Đang tải nhân viên…</strong>
+       </div>
        <div class="employee-table-wrap">
         <table class="employee-table">
-         <thead><tr><th>NHÂN VIÊN</th><th>MÃ NHÂN VIÊN</th><th>GIỚI TÍNH</th><th>CHỨC VỤ</th><th>ĐIỆN THOẠI</th><th>ID MCC</th><th>NGÀY SINH</th><th>NGÀY VÀO LÀM</th><th>GHI CHÚ</th><th>PHÒNG BAN / TỔ</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead>
-         <tbody id="employee-manager-rows"><tr><td class="employee-loading" colspan="12">Đang tải dữ liệu nhân viên…</td></tr></tbody>
+         <thead><tr>
+          <th>Ảnh</th>
+          <th>Mã</th>
+          <th>Họ tên</th>
+          <th>Chức vụ</th>
+          <th>ID MCC</th>
+          <th>Phòng ban</th>
+          <th>Tổ/Nhóm</th>
+          <th>Hoạt động</th>
+          <th>Thao tác</th>
+         </tr></thead>
+         <tbody id="employee-manager-rows"><tr><td class="employee-loading" colspan="9">Đang tải dữ liệu nhân viên…</td></tr></tbody>
         </table>
        </div>
        <div class="employee-empty hidden" id="employee-empty"><span class="settings-info-icon">N</span><strong>Chưa có nhân viên phù hợp</strong><p>Thử đổi bộ lọc hoặc thêm hồ sơ nhân viên mới.</p></div>
+       <div class="employee-pagination" id="employee-pagination" style="display:none">
+        <button class="emp-page-btn" id="emp-page-first" type="button" aria-label="Trang đầu" title="Trang đầu">«</button>
+        <button class="emp-page-btn" id="emp-page-prev" type="button" aria-label="Trang trước">&#8592;</button>
+        <span class="emp-page-info" id="emp-page-info"></span>
+        <button class="emp-page-btn" id="emp-page-next" type="button" aria-label="Trang sau">&#8594;</button>
+        <button class="emp-page-btn" id="emp-page-last" type="button" aria-label="Trang cuối" title="Trang cuối">»</button>
+       </div>
       </section>
      </main>
      <div aria-hidden="true" aria-labelledby="employee-editor-title" aria-modal="true" class="employee-modal hidden" id="employee-editor-dialog" role="dialog">

@@ -1,0 +1,822 @@
+<!--layout:dashboard-->
+<!--title:Quản lý chấm công — HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=43-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/checkin-admin.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=2-->
+<!--script:/js/app.js?v=54-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row">
+  <div>
+   <div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div>
+   <h1>Quản lý chấm công</h1>
+   <p class="muted">Theo dõi, checkin/checkout và thống kê chấm công nhân viên theo ngày.</p>
+  </div>
+ </div>
+
+ <!-- ── Bộ lọc ──────────────────────────────────────────────────── -->
+ <div class="ca-filter-card">
+  <div class="ca-filter-row">
+   <div class="ca-filter-group">
+    <label>Ngày</label>
+    <input type="date" id="ca-filter-day" value="">
+   </div>
+   <div class="ca-filter-group">
+    <label>Phòng ban</label>
+    <select id="ca-filter-dept">
+     <option value="0">— Tất cả —</option>
+    </select>
+   </div>
+   <div class="ca-filter-group">
+    <label>Tổ / Nhóm</label>
+    <select id="ca-filter-group">
+     <option value="0">— Tất cả —</option>
+    </select>
+   </div>
+   <div class="ca-filter-group" style="max-width:220px">
+    <label>Tìm nhân viên</label>
+    <div style="display:flex;gap:6px">
+     <input type="text" id="ca-search-input" placeholder="Tên hoặc tài khoản…" style="flex:1">
+     <button class="ca-btn ca-btn-secondary" id="ca-search-btn" type="button" aria-label="Tìm kiếm">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+     </button>
+    </div>
+   </div>
+   <div class="ca-filter-actions">
+    <button class="ca-btn ca-btn-primary" id="ca-apply-filter" type="button">Lọc dữ liệu</button>
+    <button class="ca-btn ca-btn-secondary" id="ca-reset-filter" type="button">Xóa bộ lọc</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- ── Kết quả tìm kiếm nhân viên ─────────────────────────────── -->
+ <div class="ca-search-panel" id="ca-search-panel">
+  <div class="ca-search-panel-header">
+   <h3>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Kết quả tìm kiếm
+   </h3>
+   <button class="ca-btn ca-btn-secondary ca-btn-sm" id="ca-search-close">Đóng</button>
+  </div>
+  <div class="ca-table-scroll">
+   <table class="ca-table">
+    <thead>
+     <tr>
+      <th>Nhân viên</th>
+      <th class="text-center">Tài khoản</th>
+      <th class="text-center">Phòng ban</th>
+      <th class="text-center">Tổ/Nhóm</th>
+      <th class="text-center">Trạng thái hôm nay</th>
+      <th class="text-center">Thao tác</th>
+     </tr>
+    </thead>
+    <tbody id="ca-search-body">
+     <tr class="ca-loading"><td colspan="6">Đang tìm kiếm…</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- ── Thống kê tổng quan ──────────────────────────────────────── -->
+ <div class="ca-stats-row" id="ca-stats-row">
+  <div class="ca-stat-card ca-stat-blue">
+   <small>Tổng nhân viên</small>
+   <strong id="ca-stat-total">—</strong>
+  </div>
+  <div class="ca-stat-card ca-stat-green">
+   <small>Đang làm việc</small>
+   <strong id="ca-stat-checkin">—</strong>
+  </div>
+  <div class="ca-stat-card ca-stat-info">
+   <small>Đã về</small>
+   <strong id="ca-stat-checkout">—</strong>
+  </div>
+  <div class="ca-stat-card ca-stat-orange">
+   <small>Chưa đi làm</small>
+   <strong id="ca-stat-not-checkin">—</strong>
+  </div>
+  <div class="ca-stat-card ca-stat-grey">
+   <small>Làm qua đêm</small>
+   <strong id="ca-stat-overnight">—</strong>
+  </div>
+  <div class="ca-stat-card ca-stat-red">
+   <small>Tổng ca hôm nay</small>
+   <strong id="ca-stat-sessions">—</strong>
+  </div>
+ </div>
+
+ <!-- ── Tabs ───────────────────────────────────────────────────── -->
+ <div class="ca-table-wrap">
+  <div class="ca-tabs" id="ca-tabs">
+   <button class="ca-tab-btn active" data-tab="checkin">Đang làm việc <span id="ca-tab-count-checkin"></span></button>
+   <button class="ca-tab-btn" data-tab="checkout">Đã về <span id="ca-tab-count-checkout"></span></button>
+   <button class="ca-tab-btn" data-tab="not-checkin">Chưa đi làm <span id="ca-tab-count-not-checkin"></span></button>
+   <button class="ca-tab-btn" data-tab="overnight">Làm qua đêm <span id="ca-tab-count-overnight"></span></button>
+  </div>
+
+  <!-- Tab: Đang làm việc -->
+  <div class="ca-tab-panel active" id="ca-panel-checkin">
+   <div class="ca-table-toolbar">
+    <h3>Nhân viên đang làm việc</h3>
+   </div>
+   <div class="ca-table-scroll">
+    <table class="ca-table">
+     <thead>
+      <tr>
+       <th>Nhân viên</th>
+       <th class="text-center">Phòng ban</th>
+       <th class="text-center">Tổ/Nhóm</th>
+       <th class="text-center">Giờ checkin</th>
+       <th class="text-center">Thời gian LV</th>
+       <th class="text-center">Nguồn</th>
+       <th class="text-center">Ghi chú</th>
+       <th class="text-center">Thao tác</th>
+      </tr>
+     </thead>
+     <tbody id="ca-body-checkin">
+      <tr class="ca-loading"><td colspan="8">Đang tải…</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+
+  <!-- Tab: Đã về -->
+  <div class="ca-tab-panel" id="ca-panel-checkout">
+   <div class="ca-table-toolbar">
+    <h3>Nhân viên đã checkout</h3>
+   </div>
+   <div class="ca-table-scroll">
+    <table class="ca-table">
+     <thead>
+      <tr>
+       <th>Nhân viên</th>
+       <th class="text-center">Phòng ban</th>
+       <th class="text-center">Tổ/Nhóm</th>
+       <th class="text-center">Checkin đầu tiên</th>
+       <th class="text-center">Checkout cuối</th>
+       <th class="text-center">Tổng thời gian</th>
+       <th class="text-center">Số ca</th>
+       <th class="text-center">Thao tác</th>
+      </tr>
+     </thead>
+     <tbody id="ca-body-checkout">
+      <tr class="ca-loading"><td colspan="8">Đang tải…</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+
+  <!-- Tab: Chưa đi làm -->
+  <div class="ca-tab-panel" id="ca-panel-not-checkin">
+   <div class="ca-table-toolbar">
+    <h3>Nhân viên chưa checkin hôm nay</h3>
+    <button class="ca-btn ca-btn-success ca-btn-sm" id="ca-checkin-all-btn" type="button" style="display:none">
+     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+     Checkin tất cả
+    </button>
+   </div>
+   <div class="ca-table-scroll">
+    <table class="ca-table">
+     <thead>
+      <tr>
+       <th>Nhân viên</th>
+       <th class="text-center">Tài khoản</th>
+       <th class="text-center">Phòng ban</th>
+       <th class="text-center">Tổ/Nhóm</th>
+       <th class="text-center">Trạng thái</th>
+       <th class="text-center">Thao tác</th>
+      </tr>
+     </thead>
+     <tbody id="ca-body-not-checkin">
+      <tr class="ca-loading"><td colspan="6">Đang tải…</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+
+  <!-- Tab: Làm qua đêm -->
+  <div class="ca-tab-panel" id="ca-panel-overnight">
+   <div class="ca-table-toolbar">
+    <h3>Nhân viên làm qua đêm (chưa checkout)</h3>
+   </div>
+   <div class="ca-alert ca-alert-warning" style="margin:12px 20px 0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Danh sách nhân viên đã checkin từ ngày trước nhưng chưa checkout.
+   </div>
+   <div class="ca-table-scroll">
+    <table class="ca-table">
+     <thead>
+      <tr>
+       <th>Nhân viên</th>
+       <th class="text-center">Phòng ban</th>
+       <th class="text-center">Tổ/Nhóm</th>
+       <th class="text-center">Giờ checkin</th>
+       <th class="text-center">Thời gian đã LV</th>
+       <th class="text-center">Nguồn</th>
+       <th class="text-center">Thao tác</th>
+      </tr>
+     </thead>
+     <tbody id="ca-body-overnight">
+      <tr class="ca-loading"><td colspan="7">Đang tải…</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+</main>
+
+<!-- ══ MODAL: Checkin cho nhân viên ══════════════════════════════ -->
+<div class="ca-modal-overlay" id="ca-modal-checkin">
+ <div class="ca-modal">
+  <div class="ca-modal-header">
+   <span class="ca-modal-title">Checkin cho nhân viên</span>
+   <button class="ca-modal-close" data-close="ca-modal-checkin" aria-label="Đóng">✕</button>
+  </div>
+  <div class="ca-modal-body">
+   <input type="hidden" id="ca-ci-userid">
+   <div class="ca-form-row">
+    <div class="ca-form-group">
+     <label>Họ tên nhân viên</label>
+     <input type="text" id="ca-ci-fullname" readonly>
+    </div>
+   </div>
+   <div class="ca-form-row">
+    <div class="ca-form-group">
+     <label>Phòng ban</label>
+     <input type="text" id="ca-ci-dept" readonly>
+    </div>
+    <div class="ca-form-group">
+     <label>Tổ/Nhóm</label>
+     <input type="text" id="ca-ci-group" readonly>
+    </div>
+   </div>
+   <div class="ca-form-group">
+    <label>Ghi chú checkin</label>
+    <textarea id="ca-ci-note" placeholder="Nhập ghi chú (nếu có)"></textarea>
+   </div>
+  </div>
+  <div class="ca-modal-footer">
+   <button class="ca-btn ca-btn-secondary" data-close="ca-modal-checkin">Hủy</button>
+   <button class="ca-btn ca-btn-success" id="ca-ci-save">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    Checkin
+   </button>
+  </div>
+ </div>
+</div>
+
+<!-- ══ MODAL: Checkout cho nhân viên ════════════════════════════ -->
+<div class="ca-modal-overlay" id="ca-modal-checkout">
+ <div class="ca-modal">
+  <div class="ca-modal-header">
+   <span class="ca-modal-title">Checkout cho nhân viên</span>
+   <button class="ca-modal-close" data-close="ca-modal-checkout" aria-label="Đóng">✕</button>
+  </div>
+  <div class="ca-modal-body">
+   <input type="hidden" id="ca-co-recordid">
+   <div class="ca-form-row">
+    <div class="ca-form-group">
+     <label>Họ tên nhân viên</label>
+     <input type="text" id="ca-co-fullname" readonly>
+    </div>
+   </div>
+   <div class="ca-form-row">
+    <div class="ca-form-group">
+     <label>Giờ checkin</label>
+     <input type="text" id="ca-co-starttime" readonly>
+    </div>
+    <div class="ca-form-group">
+     <label>Thời gian làm việc</label>
+     <input type="text" id="ca-co-duration" readonly>
+    </div>
+   </div>
+   <div class="ca-form-group">
+    <label>Ghi chú checkout</label>
+    <textarea id="ca-co-note" placeholder="Nhập ghi chú (nếu có)"></textarea>
+   </div>
+   <p style="font-size:12px;color:#b05f10;margin:0;padding:4px 0 0">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Thao tác này sẽ kết thúc ca làm việc hiện tại của nhân viên.
+   </p>
+  </div>
+  <div class="ca-modal-footer">
+   <button class="ca-btn ca-btn-secondary" data-close="ca-modal-checkout">Hủy</button>
+   <button class="ca-btn ca-btn-danger" id="ca-co-save">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    Checkout
+   </button>
+  </div>
+ </div>
+</div>
+
+<!-- ══ MODAL: Sửa ghi chú ════════════════════════════════════════ -->
+<div class="ca-modal-overlay" id="ca-modal-note">
+ <div class="ca-modal">
+  <div class="ca-modal-header">
+   <span class="ca-modal-title">Cập nhật ghi chú</span>
+   <button class="ca-modal-close" data-close="ca-modal-note" aria-label="Đóng">✕</button>
+  </div>
+  <div class="ca-modal-body">
+   <input type="hidden" id="ca-note-recordid">
+   <div class="ca-form-group">
+    <label>Nhân viên</label>
+    <input type="text" id="ca-note-fullname" readonly>
+   </div>
+   <div class="ca-form-group">
+    <label>Ghi chú</label>
+    <textarea id="ca-note-text" rows="4" placeholder="Nhập ghi chú…"></textarea>
+   </div>
+  </div>
+  <div class="ca-modal-footer">
+   <button class="ca-btn ca-btn-secondary" data-close="ca-modal-note">Hủy</button>
+   <button class="ca-btn ca-btn-primary" id="ca-note-save">Lưu ghi chú</button>
+  </div>
+ </div>
+</div>
+
+<!-- ══ MODAL: Lịch sử checkin nhân viên ═════════════════════════ -->
+<div class="ca-modal-overlay" id="ca-modal-history">
+ <div class="ca-modal ca-modal-wide">
+  <div class="ca-modal-header">
+   <span class="ca-modal-title">Lịch sử chấm công trong ngày — <span id="ca-hist-name"></span></span>
+   <button class="ca-modal-close" data-close="ca-modal-history" aria-label="Đóng">✕</button>
+  </div>
+  <div class="ca-modal-body" style="padding:0;overflow-x:auto">
+   <div style="min-width:600px">
+   <div class="ca-table-scroll">
+    <table class="ca-table">
+     <thead>
+      <tr>
+       <th class="text-center">STT</th>
+       <th class="text-center">Giờ checkin</th>
+       <th class="text-center">Giờ checkout</th>
+       <th class="text-center">Thời gian LV</th>
+       <th class="text-center">Địa chỉ CI</th>
+       <th class="text-center">Địa chỉ CO</th>
+       <th class="text-center">Nguồn</th>
+       <th class="text-center">Ghi chú</th>
+      </tr>
+     </thead>
+     <tbody id="ca-hist-body">
+      <tr class="ca-loading"><td colspan="8">Đang tải…</td></tr>
+     </tbody>
+    </table>
+   </div>
+   </div><!-- /min-width wrapper -->
+  </div>
+  <div class="ca-modal-footer">
+   <button class="ca-btn ca-btn-secondary" data-close="ca-modal-history">Đóng</button>
+  </div>
+ </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Helpers ─────────────────────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function todayStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  }
+
+  /* ── Trạng thái ──────────────────────────────────────────────── */
+  let activeTab = 'checkin';
+  let currentDay = todayStr();
+  let currentDept = 0;
+  let currentGroup = 0;
+  let allDepts = [];
+  let allGroups = [];
+  let statsData = { total: 0, checkin: 0, checkout: 0, overnight: 0, notCheckin: 0 };
+
+  /* ── Khởi tạo ngày filter ────────────────────────────────────── */
+  $('ca-filter-day').value = currentDay;
+
+  /* ── Load departments + groups ───────────────────────────────── */
+  async function loadLookup() {
+    try {
+      const r = await fetch('/api/admin/checkin/lookup');
+      const data = await r.json();
+      if (!data.ok) return;
+      allDepts = data.departments || [];
+      allGroups = data.groups || [];
+      const deptSel = $('ca-filter-dept');
+      allDepts.forEach(d => {
+        const o = document.createElement('option');
+        o.value = d.id; o.textContent = d.title;
+        deptSel.appendChild(o);
+      });
+      renderGroupOptions(0);
+    } catch {}
+  }
+
+  function renderGroupOptions(deptId) {
+    const sel = $('ca-filter-group');
+    sel.innerHTML = '<option value="0">— Tất cả —</option>';
+    allGroups
+      .filter(g => deptId === 0 || g.department_id === deptId)
+      .forEach(g => {
+        const o = document.createElement('option');
+        o.value = g.id; o.textContent = g.title;
+        sel.appendChild(o);
+      });
+  }
+
+  $('ca-filter-dept').addEventListener('change', function () {
+    renderGroupOptions(Number(this.value));
+  });
+
+  /* ── Stats ───────────────────────────────────────────────────── */
+  async function loadStats() {
+    try {
+      const qs = new URLSearchParams({ day: currentDay, department: currentDept, group: currentGroup });
+      const r = await fetch('/api/admin/checkin/stats?' + qs);
+      const data = await r.json();
+      if (!data.ok) return;
+      const s = data.stats;
+      statsData = s;
+      $('ca-stat-total').textContent       = s.total;
+      $('ca-stat-checkin').textContent     = s.checkin;
+      $('ca-stat-checkout').textContent    = s.checkout;
+      $('ca-stat-not-checkin').textContent = s.notCheckin;
+      $('ca-stat-overnight').textContent   = s.overnight;
+      $('ca-stat-sessions').textContent    = s.checkin + s.checkout;
+      updateTabCounts(s);
+    } catch {}
+  }
+
+  function updateTabCounts(s) {
+    $('ca-tab-count-checkin').textContent    = s.checkin    ? `(${s.checkin})`    : '';
+    $('ca-tab-count-checkout').textContent   = s.checkout   ? `(${s.checkout})`   : '';
+    $('ca-tab-count-not-checkin').textContent= s.notCheckin ? `(${s.notCheckin})` : '';
+    $('ca-tab-count-overnight').textContent  = s.overnight  ? `(${s.overnight})`  : '';
+  }
+
+  /* ── Load tab data ───────────────────────────────────────────── */
+  async function loadTab(tab) {
+    const tbody = $(`ca-body-${tab}`);
+    if (!tbody) return;
+    tbody.innerHTML = `<tr class="ca-loading"><td colspan="10">Đang tải…</td></tr>`;
+    try {
+      const qs = new URLSearchParams({ tab, day: currentDay, department: currentDept, group: currentGroup });
+      const r = await fetch('/api/admin/checkin/list?' + qs);
+      const data = await r.json();
+      if (!data.ok) { tbody.innerHTML = `<tr class="ca-empty"><td colspan="10">Không tải được dữ liệu.</td></tr>`; return; }
+      renderTabRows(tab, data.rows, tbody);
+    } catch (e) {
+      tbody.innerHTML = `<tr class="ca-empty"><td colspan="10">Lỗi kết nối.</td></tr>`;
+    }
+  }
+
+  function avatarHtml(name) {
+    const initials = (name||'').trim().split(/\s+/).slice(-2).map(p=>p[0]||'').join('').toUpperCase();
+    return `<div class="ca-avatar">${esc(initials)}</div>`;
+  }
+
+  function sourceBadge(mcc) {
+    return mcc ? '<span class="ca-badge ca-badge-mcc">MCC</span>' : '<span class="ca-badge ca-badge-sys">Hệ thống</span>';
+  }
+
+  function renderTabRows(tab, rows, tbody) {
+    if (!rows.length) {
+      tbody.innerHTML = `<tr class="ca-empty"><td colspan="10">Không có dữ liệu.</td></tr>`;
+      return;
+    }
+    let html = '';
+    if (tab === 'checkin') {
+      rows.forEach(r => {
+        html += `<tr>
+          <td style="display:flex;align-items:center;gap:10px;min-width:160px">
+            ${avatarHtml(r.full_name)}
+            <span>${esc(r.full_name)}</span>
+          </td>
+          <td class="text-center">${esc(r.department_name||'—')}</td>
+          <td class="text-center">${esc(r.group_name||'—')}</td>
+          <td class="text-center">${esc(r.start_time_fmt||'')}</td>
+          <td class="text-center">${esc(r.duration||'')}</td>
+          <td class="text-center">${sourceBadge(r.auto_checkin_mcc)}</td>
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.note||'')}">${esc(r.note||'—')}</td>
+          <td class="text-center" style="white-space:nowrap">
+            <button class="ca-btn ca-btn-danger ca-btn-sm ca-do-checkout"
+              data-id="${r.id}" data-fullname="${esc(r.full_name)}"
+              data-starttime="${esc(r.start_time_fmt)}" data-duration="${esc(r.duration)}">Checkout</button>
+            <button class="ca-btn ca-btn-warning ca-btn-sm ca-edit-note" style="margin-left:4px"
+              data-id="${r.id}" data-fullname="${esc(r.full_name)}" data-note="${esc(r.note||'')}">Ghi chú</button>
+            <button class="ca-btn ca-btn-secondary ca-btn-sm ca-view-history" style="margin-left:4px"
+              data-userid="${r.userid}" data-fullname="${esc(r.full_name)}">Lịch sử</button>
+          </td>
+        </tr>`;
+      });
+    } else if (tab === 'checkout') {
+      rows.forEach(r => {
+        html += `<tr>
+          <td style="display:flex;align-items:center;gap:10px;min-width:160px">
+            ${avatarHtml(r.full_name)}
+            <span>${esc(r.full_name)}</span>
+          </td>
+          <td class="text-center">${esc(r.department_name||'—')}</td>
+          <td class="text-center">${esc(r.group_name||'—')}</td>
+          <td class="text-center">${esc(r.first_checkin_fmt||'')}</td>
+          <td class="text-center">${esc(r.last_checkout_fmt||'')}</td>
+          <td class="text-center">${esc(r.total_duration||'')}</td>
+          <td class="text-center"><span class="ca-badge ca-badge-success">${r.total_sessions} ca</span></td>
+          <td class="text-center">
+            <button class="ca-btn ca-btn-success ca-btn-sm ca-do-checkin"
+              data-userid="${r.userid}" data-fullname="${esc(r.full_name)}"
+              data-dept="${esc(r.department_name||'')}" data-group="${esc(r.group_name||'')}">Checkin tiếp</button>
+            <button class="ca-btn ca-btn-secondary ca-btn-sm ca-view-history" style="margin-left:4px"
+              data-userid="${r.userid}" data-fullname="${esc(r.full_name)}">Lịch sử</button>
+          </td>
+        </tr>`;
+      });
+    } else if (tab === 'not-checkin') {
+      rows.forEach(r => {
+        html += `<tr>
+          <td style="display:flex;align-items:center;gap:10px;min-width:160px">
+            ${avatarHtml(r.full_name)}
+            <span>${esc(r.full_name)}</span>
+          </td>
+          <td class="text-center">${esc(r.username||'')}</td>
+          <td class="text-center">${esc(r.department_name||'—')}</td>
+          <td class="text-center">${esc(r.group_name||'—')}</td>
+          <td class="text-center"><span class="ca-badge ca-badge-secondary">Chưa checkin hôm nay</span></td>
+          <td class="text-center">
+            <button class="ca-btn ca-btn-success ca-btn-sm ca-do-checkin"
+              data-userid="${r.userid}" data-fullname="${esc(r.full_name)}"
+              data-dept="${esc(r.department_name||'')}" data-group="${esc(r.group_name||'')}">Checkin</button>
+          </td>
+        </tr>`;
+      });
+    } else if (tab === 'overnight') {
+      rows.forEach(r => {
+        html += `<tr>
+          <td style="display:flex;align-items:center;gap:10px;min-width:160px">
+            ${avatarHtml(r.full_name)}
+            <span>${esc(r.full_name)}</span>
+          </td>
+          <td class="text-center">${esc(r.department_name||'—')}</td>
+          <td class="text-center">${esc(r.group_name||'—')}</td>
+          <td class="text-center">${esc(r.start_time_fmt||'')}</td>
+          <td class="text-center">${esc(r.duration||'')}</td>
+          <td class="text-center">${sourceBadge(r.auto_checkin_mcc)}</td>
+          <td class="text-center">
+            <button class="ca-btn ca-btn-danger ca-btn-sm ca-do-checkout"
+              data-id="${r.id}" data-fullname="${esc(r.full_name)}"
+              data-starttime="${esc(r.start_time_fmt)}" data-duration="${esc(r.duration)}">Checkout</button>
+          </td>
+        </tr>`;
+      });
+    }
+    tbody.innerHTML = html;
+    bindRowActions(tbody);
+  }
+
+  /* ── Delegate events trong tbody ─────────────────────────────── */
+  function bindRowActions(tbody) {
+    tbody.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.classList.contains('ca-do-checkout')) openCheckout(btn);
+      else if (btn.classList.contains('ca-do-checkin')) openCheckin(btn);
+      else if (btn.classList.contains('ca-edit-note')) openNote(btn);
+      else if (btn.classList.contains('ca-view-history')) openHistory(btn);
+    });
+  }
+
+  /* ── Tabs ────────────────────────────────────────────────────── */
+  document.getElementById('ca-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.ca-tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.ca-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.ca-tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById(`ca-panel-${activeTab}`).classList.add('active');
+    loadTab(activeTab);
+  });
+
+  /* ── Lọc dữ liệu ────────────────────────────────────────────── */
+  function applyFilter() {
+    currentDay   = $('ca-filter-day').value || todayStr();
+    currentDept  = Number($('ca-filter-dept').value || 0);
+    currentGroup = Number($('ca-filter-group').value || 0);
+    loadStats();
+    loadTab(activeTab);
+  }
+  $('ca-apply-filter').addEventListener('click', applyFilter);
+  $('ca-reset-filter').addEventListener('click', () => {
+    $('ca-filter-day').value = todayStr();
+    $('ca-filter-dept').value = '0';
+    $('ca-filter-group').value = '0';
+    $('ca-search-input').value = '';
+    $('ca-search-panel').classList.remove('open');
+    applyFilter();
+  });
+
+  /* ── Tìm kiếm nhân viên ──────────────────────────────────────── */
+  async function doSearch() {
+    const keyword = $('ca-search-input').value.trim();
+    if (!keyword) return;
+    const panel = $('ca-search-panel');
+    const tbody = $('ca-search-body');
+    panel.classList.add('open');
+    tbody.innerHTML = '<tr class="ca-loading"><td colspan="6">Đang tìm kiếm…</td></tr>';
+    try {
+      const qs = new URLSearchParams({ keyword, day: currentDay });
+      const r = await fetch('/api/admin/checkin/search?' + qs);
+      const data = await r.json();
+      if (!data.ok || !data.rows.length) {
+        tbody.innerHTML = '<tr class="ca-empty"><td colspan="6">Không tìm thấy nhân viên.</td></tr>';
+        return;
+      }
+      let html = '';
+      data.rows.forEach(r => {
+        const statusHtml = r.is_working
+          ? '<span class="ca-badge ca-badge-success">Đang làm việc</span>'
+          : r.sessions_today > 0
+            ? '<span class="ca-badge ca-badge-info">Đã về</span>'
+            : '<span class="ca-badge ca-badge-secondary">Chưa checkin</span>';
+        html += `<tr>
+          <td style="display:flex;align-items:center;gap:10px">${avatarHtml(r.full_name)}<span>${esc(r.full_name)}</span></td>
+          <td class="text-center">${esc(r.username||'')}</td>
+          <td class="text-center">${esc(r.department_name||'—')}</td>
+          <td class="text-center">${esc(r.group_name||'—')}</td>
+          <td class="text-center">${statusHtml}</td>
+          <td class="text-center">
+            <button class="ca-btn ca-btn-success ca-btn-sm ca-do-checkin"
+              data-userid="${r.userid}" data-fullname="${esc(r.full_name)}"
+              data-dept="${esc(r.department_name||'')}" data-group="${esc(r.group_name||'')}">Checkin</button>
+            <button class="ca-btn ca-btn-secondary ca-btn-sm ca-view-history" style="margin-left:4px"
+              data-userid="${r.userid}" data-fullname="${esc(r.full_name)}">Lịch sử</button>
+          </td>
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+      bindRowActions(tbody);
+    } catch {
+      tbody.innerHTML = '<tr class="ca-empty"><td colspan="6">Lỗi kết nối.</td></tr>';
+    }
+  }
+  $('ca-search-btn').addEventListener('click', doSearch);
+  $('ca-search-input').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+  $('ca-search-close').addEventListener('click', () => {
+    $('ca-search-panel').classList.remove('open');
+    $('ca-search-input').value = '';
+  });
+
+  /* ── Modal helpers ───────────────────────────────────────────── */
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('.ca-modal-close, [data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close || btn.closest('.ca-modal-overlay')?.id));
+  });
+  document.querySelectorAll('.ca-modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(overlay.id); });
+  });
+
+  /* ── Modal Checkin ───────────────────────────────────────────── */
+  function openCheckin(btn) {
+    $('ca-ci-userid').value     = btn.dataset.userid;
+    $('ca-ci-fullname').value   = btn.dataset.fullname;
+    $('ca-ci-dept').value       = btn.dataset.dept || '';
+    $('ca-ci-group').value      = btn.dataset.group || '';
+    $('ca-ci-note').value       = '';
+    openModal('ca-modal-checkin');
+  }
+
+  $('ca-ci-save').addEventListener('click', async () => {
+    const btn = $('ca-ci-save');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/admin/checkin/do-checkin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userid: Number($('ca-ci-userid').value), note: $('ca-ci-note').value })
+      });
+      const data = await r.json();
+      closeModal('ca-modal-checkin');
+      if (data.ok) {
+        if (window.Swal) Swal.fire({ icon: 'success', title: 'Checkin thành công!', timer: 1500, showConfirmButton: false });
+        applyFilter();
+      } else {
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi', text: data.message });
+      }
+    } catch {
+      if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi kết nối' });
+    } finally { btn.disabled = false; }
+  });
+
+  /* ── Modal Checkout ──────────────────────────────────────────── */
+  function openCheckout(btn) {
+    $('ca-co-recordid').value  = btn.dataset.id;
+    $('ca-co-fullname').value  = btn.dataset.fullname;
+    $('ca-co-starttime').value = btn.dataset.starttime;
+    $('ca-co-duration').value  = btn.dataset.duration;
+    $('ca-co-note').value      = '';
+    openModal('ca-modal-checkout');
+  }
+
+  $('ca-co-save').addEventListener('click', async () => {
+    const btn = $('ca-co-save');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/admin/checkin/do-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: Number($('ca-co-recordid').value), note: $('ca-co-note').value })
+      });
+      const data = await r.json();
+      closeModal('ca-modal-checkout');
+      if (data.ok) {
+        if (window.Swal) Swal.fire({ icon: 'success', title: 'Checkout thành công!', timer: 1500, showConfirmButton: false });
+        applyFilter();
+      } else {
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi', text: data.message });
+      }
+    } catch {
+      if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi kết nối' });
+    } finally { btn.disabled = false; }
+  });
+
+  /* ── Modal Ghi chú ───────────────────────────────────────────── */
+  function openNote(btn) {
+    $('ca-note-recordid').value = btn.dataset.id;
+    $('ca-note-fullname').value = btn.dataset.fullname;
+    $('ca-note-text').value     = btn.dataset.note || '';
+    openModal('ca-modal-note');
+  }
+
+  $('ca-note-save').addEventListener('click', async () => {
+    const btn = $('ca-note-save');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/admin/checkin/update-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: Number($('ca-note-recordid').value), note: $('ca-note-text').value })
+      });
+      const data = await r.json();
+      closeModal('ca-modal-note');
+      if (data.ok) {
+        if (window.Swal) Swal.fire({ icon: 'success', title: 'Đã lưu ghi chú!', timer: 1200, showConfirmButton: false });
+        loadTab(activeTab);
+      } else {
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi', text: data.message });
+      }
+    } catch {
+      if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi kết nối' });
+    } finally { btn.disabled = false; }
+  });
+
+  /* ── Modal Lịch sử ───────────────────────────────────────────── */
+  async function openHistory(btn) {
+    $('ca-hist-name').textContent = btn.dataset.fullname;
+    $('ca-hist-body').innerHTML = '<tr class="ca-loading"><td colspan="8">Đang tải…</td></tr>';
+    openModal('ca-modal-history');
+    try {
+      const qs = new URLSearchParams({ userid: btn.dataset.userid, day: currentDay });
+      const r = await fetch('/api/admin/checkin/history?' + qs);
+      const data = await r.json();
+      if (!data.ok || !data.records.length) {
+        $('ca-hist-body').innerHTML = '<tr class="ca-empty"><td colspan="8">Chưa có dữ liệu hôm nay.</td></tr>';
+        return;
+      }
+      let html = '';
+      data.records.forEach((rec, i) => {
+        const src = rec.auto_checkin_mcc ? '<span class="ca-badge ca-badge-mcc">MCC</span>' : '<span class="ca-badge ca-badge-sys">Hệ thống</span>';
+        const status = rec.end_time
+          ? '<span class="ca-badge ca-badge-success">Hoàn thành</span>'
+          : '<span class="ca-badge ca-badge-warning">Đang LV</span>';
+        html += `<tr>
+          <td class="text-center">${i+1}</td>
+          <td class="text-center">${esc(rec.start_time_fmt||'')}</td>
+          <td class="text-center">${esc(rec.end_time_fmt||'—')}</td>
+          <td class="text-center">${esc(rec.duration||'')}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(rec.address||'')}">${esc(rec.address||'—')}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(rec.checkout_address||'')}">${esc(rec.checkout_address||'—')}</td>
+          <td class="text-center">${src}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(rec.note||'')}">${esc(rec.note||'—')}</td>
+        </tr>`;
+      });
+      $('ca-hist-body').innerHTML = html;
+    } catch {
+      $('ca-hist-body').innerHTML = '<tr class="ca-empty"><td colspan="8">Lỗi kết nối.</td></tr>';
+    }
+  }
+
+  /* ── Khởi chạy ───────────────────────────────────────────────── */
+  async function init() {
+    await loadLookup();
+    await loadStats();
+    await loadTab(activeTab);
+  }
+  init();
+})();
+</script>

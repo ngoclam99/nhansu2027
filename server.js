@@ -11,6 +11,8 @@ const createMenuModel = require('./models/menus');
 const createEmployeeModel = require('./models/employees');
 const createCheckinModel = require('./models/checkin');
 const createWorkScheduleModel = require('./models/work-schedule');
+const createCheckinAdminModel = require('./models/checkin-admin');
+const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -32,7 +34,8 @@ const routeFragments = {
   'account-editor': 'account-editor',
   'menu-management': 'menu',
   'profile-settings': 'profile-settings',
-  'work-schedule': 'work-schedule'
+  'work-schedule': 'work-schedule',
+  'checkin-admin': 'checkin-admin'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -60,6 +63,7 @@ const menuModel = createMenuModel(dbPool);
 const employeeModel = createEmployeeModel(dbPool);
 const checkinModel = createCheckinModel(dbPool);
 const workScheduleModel = createWorkScheduleModel(dbPool);
+const checkinAdminModel = createCheckinAdminModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 
@@ -367,7 +371,8 @@ const server = http.createServer(async (req, res) => {
             employeeModel.list(filters),
             employeeModel.lookups()
           ]);
-          return sendJson(res, 200, { ok: true, employees, ...lookups });
+          const { employees: list, total, page, limit, totalPages } = employees;
+          return sendJson(res, 200, { ok: true, employees: list, total, page, limit, totalPages, ...lookups });
         }
         if (req.method === 'GET' && pathname === '/api/admin/employees/next-mcc-id') {
           return sendJson(res, 200, { ok: true, next_id: await employeeModel.nextMccId() });
@@ -570,6 +575,12 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 404, { ok: false, message: 'Khong tim thay API.' });
       }
       // ── End Work Schedule APIs ───────────────────────────────────────
+
+      // ── Checkin Admin APIs ───────────────────────────────────────────
+      if (pathname.startsWith('/api/admin/checkin')) {
+        return handleCheckinAdmin({ model: checkinAdminModel, readSession, sendJson, readBody, url, req, res });
+      }
+      // ── End Checkin Admin APIs ───────────────────────────────────────
 
       if (req.method === 'GET' && pathname === '/api/me') {        const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });

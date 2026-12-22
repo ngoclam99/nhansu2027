@@ -70,3 +70,203 @@
 .employee-modal-card{overscroll-behavior:contain}
 @media(max-width:600px){.employee-table th{font-size:12px}.employee-table td{font-size:12px}.employee-actions button{min-height:38px;padding:0 10px}.employee-modal-header{gap:10px}.employee-modal-card{width:100%;max-height:calc(100dvh - 16px);padding:14px}}
 .employee-management-heading>.button-base{min-height:44px;padding:0 18px;font-size:14px;font-weight:500}.employee-management-heading>.button-base svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── New table layout (ảnh + dropdown inline + toggle + phân trang) ── */
+.employee-table { min-width: 1400px; }
+.employee-table th { white-space: nowrap; }
+.employee-table td { vertical-align: middle; }
+
+/* Avatar */
+.emp-avatar-cell { width: 52px; text-align: center; }
+.emp-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4e94d6, #42b59d);
+  color: #fff;
+  font-size: 12px; font-weight: 700;
+  display: grid; place-items: center;
+  margin: 0 auto;
+  letter-spacing: .4px;
+  flex: none;
+}
+
+/* Mã */
+.emp-code-cell { font-size: 12px; color: #596a80; white-space: nowrap; }
+
+/* Họ tên link */
+.emp-name-link {
+  color: #2060c8;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 13px;
+}
+.emp-name-link:hover { text-decoration: underline; color: #1248a0; }
+
+/* Ghi chú cell */
+.emp-note-cell {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #7a8ca5;
+}
+
+/* Inline select (phòng ban / nhóm) */
+.emp-inline-select {
+  min-height: 32px !important;
+  height: 32px;
+  padding: 0 6px !important;
+  font-size: 12px !important;
+  border: 1px solid #dde4ef;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #1e3550;
+  cursor: pointer;
+  min-width: 80px;
+  max-width: 130px;
+}
+.emp-inline-select:focus { border-color: #4e94d6; background: #fff; outline: none; }
+
+/* Toggle switch */
+.emp-toggle-cell { text-align: center; }
+.emp-toggle {
+  position: relative;
+  display: inline-block;
+  width: 42px; height: 24px;
+  cursor: pointer;
+}
+.emp-toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.emp-toggle-track {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 24px;
+  transition: background .2s;
+}
+.emp-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  transition: transform .2s;
+}
+.emp-toggle input:checked + .emp-toggle-track { background: #2563eb; }
+.emp-toggle input:checked + .emp-toggle-track::after { transform: translateX(18px); }
+.emp-toggle input:disabled + .emp-toggle-track { opacity: .6; cursor: not-allowed; }
+
+/* Icon action button */
+.emp-actions-cell { text-align: center; white-space: nowrap; }
+.emp-icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  border: none;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .15s;
+}
+.emp-icon-btn svg { width: 16px; height: 16px; }
+.emp-icon-btn-blue { background: #2563eb; color: #fff; }
+.emp-icon-btn-blue:hover { background: #1d4ed8; }
+.emp-icon-btn:focus-visible { outline: 3px solid #3678e566; outline-offset: 2px; }
+
+/* Per-page select */
+.employee-per-page-wrap { font-size: 13px; color: #596a80; }
+.employee-per-page-wrap select {
+  min-height: 32px !important; height: 32px;
+  padding: 0 8px !important;
+  font-size: 13px !important;
+  border: 1px solid #dde4ef;
+  border-radius: 7px;
+  margin: 0 4px;
+}
+
+/* Pagination */
+.employee-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 0 4px;
+}
+.emp-page-btn {
+  min-width: 36px; height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dde4ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #2d6bcf;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+}
+.emp-page-btn:hover:not(:disabled) { background: #edf4ff; }
+.emp-page-btn:disabled { opacity: .4; cursor: not-allowed; }
+.emp-page-btn:focus-visible { outline: 3px solid #3678e566; outline-offset: 2px; }
+.emp-page-info { font-size: 13px; color: #5a7399; min-width: 100px; text-align: center; }
+
+/* ── v5: gọn 9 cột, 10 dòng/trang ──────────────────────────────── */
+.employee-table { min-width: 820px; }
+.employee-table th, .employee-table td { padding: 9px 12px; }
+.employee-table td { vertical-align: middle; height: auto; }
+
+/* Hàng đã ngưng */
+.emp-row-inactive td { opacity: .55; }
+.emp-row-inactive .emp-toggle-cell,
+.emp-row-inactive .emp-actions-cell { opacity: 1; }
+
+/* Avatar inactive */
+.emp-avatar-inactive { background: #94a3b8 !important; }
+
+/* Username dưới tên */
+.emp-name-sub { font-size: 11px; color: #8898ae; }
+
+/* Nút icon — orange và green */
+.emp-icon-btn-orange { background: #ea7c1a; color: #fff; }
+.emp-icon-btn-orange:hover { background: #c96a10; }
+.emp-icon-btn-green  { background: #16a34a; color: #fff; }
+.emp-icon-btn-green:hover  { background: #15803d; }
+
+/* SweetAlert2 custom button */
+.swal-btn-orange.swal-confirm-button { background: #ea7c1a !important; color: #fff !important; }
+
+/* Phân trang compact */
+.employee-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 0 2px;
+  flex-wrap: wrap;
+}
+.emp-page-btn {
+  min-width: 34px; height: 34px;
+  padding: 0 10px;
+  border: 1px solid #dde4ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #2d6bcf;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .12s;
+  line-height: 1;
+}
+.emp-page-btn:hover:not(:disabled) { background: #edf4ff; }
+.emp-page-btn:disabled { opacity: .35; cursor: not-allowed; }
+.emp-page-btn:focus-visible { outline: 3px solid #3678e566; outline-offset: 2px; }
+.emp-page-info {
+  font-size: 12px;
+  color: #5a7399;
+  min-width: 160px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Toolbar không cần per-page nữa */
+.employee-per-page-wrap { display: none; }

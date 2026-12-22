@@ -90,6 +90,12 @@
         description: 'Quan ly ca lam viec va ngay nghi cua nhan vien.',
         role: 'admin'
     },
+    '/checkin-admin': {
+        key: 'checkin-admin',
+        title: 'Quản lý chấm công',
+        description: 'Theo dõi, checkin/checkout và thống kê chấm công nhân viên theo ngày.',
+        role: 'admin'
+    },
     '/profile/settings': {
         key: 'profile-settings',
         title: 'Cài đặt cá nhân',

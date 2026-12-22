@@ -53,6 +53,25 @@ module.exports = function createEmployeeModel(dbPool) {
         }
       }
 
+      const whereClause = conditions.join(' AND ');
+      const baseQuery = `FROM hrm_users AS u
+         INNER JOIN hrm_roles AS r ON r.id = u.role_id
+         LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
+         LEFT JOIN hrm_department AS d ON d.id = p.department_id
+         LEFT JOIN hrm_group AS g ON g.id = p.group_id
+         WHERE ${whereClause}`;
+
+      // Tổng số bản ghi
+      const [[{ total }]] = await dbPool.execute(
+        `SELECT COUNT(*) AS total ${baseQuery}`,
+        parameters
+      );
+
+      // Phân trang
+      const limit = Math.min(Math.max(Number(filters.limit) || 50, 1), 200);
+      const page  = Math.max(Number(filters.page) || 1, 1);
+      const offset = (page - 1) * limit;
+
       const [rows] = await dbPool.execute(
         `SELECT u.id AS user_id, u.username, u.full_name, u.is_active,
                 p.employee_code, p.email, p.gender, p.birthday,
@@ -60,22 +79,24 @@ module.exports = function createEmployeeModel(dbPool) {
                 p.group_id, g.title AS group_name, p.position, p.phone,
                 p.mcc_id, p.starting_date, p.notes,
                 p.add_to_mcc_devices, p.sync_to_mcc, p.mcc_device_ids
-         FROM hrm_users AS u
-         INNER JOIN hrm_roles AS r ON r.id = u.role_id
-         LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
-         LEFT JOIN hrm_department AS d ON d.id = p.department_id
-         LEFT JOIN hrm_group AS g ON g.id = p.group_id
-         WHERE ${conditions.join(' AND ')}
-         ORDER BY u.id DESC`,
-        parameters
+         ${baseQuery}
+         ORDER BY u.id DESC
+         LIMIT ? OFFSET ?`,
+        [...parameters, limit, offset]
       );
 
-      return rows.map(row => ({
-        ...row,
-        birthday: asDate(row.birthday),
-        starting_date: asDate(row.starting_date),
-        mcc_device_ids: parseDeviceIds(row.mcc_device_ids)
-      }));
+      return {
+        employees: rows.map(row => ({
+          ...row,
+          birthday: asDate(row.birthday),
+          starting_date: asDate(row.starting_date),
+          mcc_device_ids: parseDeviceIds(row.mcc_device_ids)
+        })),
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      };
     },
 
     async find(userId) {

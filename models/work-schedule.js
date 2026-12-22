@@ -56,8 +56,7 @@
       return rows;
     },
     async addDayOff({ day, month, year, title }) {
-      const ts = Math.floor(Date.now() / 1000);
-      const [result] = await dbPool.execute('INSERT INTO hrm_day_off (day, month, year, title, created_at) VALUES (?, ?, ?, ?, ?)', [day, month, year, title || '', ts]);
+      const [result] = await dbPool.execute('INSERT INTO hrm_day_off (day, month, year, title) VALUES (?, ?, ?, ?)', [day, month, year, title || '']);
       return result.insertId;
     },
     async updateDayOff({ id, day, month, year, title }) {
@@ -68,9 +67,42 @@
     },
     async getMonthStats(year, month) {
       const daysInMonth = new Date(year, month, 0).getDate();
-      const [offRows] = await dbPool.execute('SELECT COUNT(*) AS total FROM hrm_day_off WHERE year=? AND month=?', [year, month]);
-      const offDays = Number(offRows[0].total);
-      return { totalDays: daysInMonth, workDays: daysInMonth - offDays, offDays };
+
+      // Lấy cấu hình lịch làm việc để biết những ngày nào trong tuần là ngày làm việc
+      const config = await this.getConfig();
+      const applyDays = config ? config.apply_days : 'mon-fri';
+      let customWorkDays = [];
+      if (applyDays === 'custom' && config && config.custom_days) {
+        try { customWorkDays = JSON.parse(config.custom_days); } catch { customWorkDays = []; }
+      }
+
+      // Xác định ngày làm việc trong tuần: 0=CN, 1=T2, ..., 6=T7
+      const isWorkDayOfWeek = (dow) => {
+        if (applyDays === 'mon-fri') return dow >= 1 && dow <= 5;
+        if (applyDays === 'mon-sat') return dow >= 1 && dow <= 6;
+        if (applyDays === 'custom')  return customWorkDays.includes(dow);
+        return dow >= 1 && dow <= 5;
+      };
+
+      // Lấy danh sách ngày nghỉ lễ trong tháng
+      const [offRows] = await dbPool.execute(
+        'SELECT day FROM hrm_day_off WHERE year=? AND month=?',
+        [year, month]
+      );
+      const offDaySet = new Set(offRows.map(r => Number(r.day)));
+
+      // Đếm ngày làm việc thực tế: ngày trong tuần hợp lệ VÀ không phải ngày nghỉ lễ
+      let workDays = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(year, month - 1, d).getDay(); // 0=CN
+        if (isWorkDayOfWeek(dow) && !offDaySet.has(d)) {
+          workDays++;
+        }
+      }
+
+      // Ngày nghỉ = tổng ngày - ngày làm việc
+      const offDays = daysInMonth - workDays;
+      return { totalDays: daysInMonth, workDays, offDays };
     }
   };
 };
