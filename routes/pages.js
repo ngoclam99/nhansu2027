@@ -21,7 +21,7 @@
         description: 'Quản lý tổ nhóm theo phòng ban.',
         role: 'admin'
     },
-    '/departments/manage': {
+    '/departments': {
         key: 'department-management',
         title: 'Quản lý phòng ban',
         description: 'Quản lý phòng ban và thứ tự hiển thị.',

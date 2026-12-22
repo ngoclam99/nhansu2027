@@ -652,6 +652,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end('Method not allowed');
+    if (pathname === '/departments/manage') {
+      res.writeHead(301, { Location: '/departments', 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     const accountEditMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
     const page = routePages[pathname] || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null);
     const isAppRoute = pathname === '/' || pathname === '/login' || Boolean(page);

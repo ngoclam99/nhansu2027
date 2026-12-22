@@ -29,6 +29,7 @@ async function handleDepartmentManagement({ model, readSession, sendJson, readBo
     const departmentIdMatch = pathname.match(/^\/api\/admin\/departments\/(\d+)$/);
     const departmentAdminsMatch = pathname.match(/^\/api\/admin\/departments\/(\d+)\/admins$/);
     const departmentGroupsMatch = pathname.match(/^\/api\/admin\/departments\/(\d+)\/groups$/);
+    const departmentClassificationsMatch = pathname.match(/^\/api\/admin\/departments\/(\d+)\/classifications$/);
 
     if (req.method === 'GET' && pathname === '/api/admin/departments') {
         return sendJson(res, 200, { ok: true, departments: await model.list() });
@@ -66,6 +67,21 @@ async function handleDepartmentManagement({ model, readSession, sendJson, readBo
             ok: true,
             department,
             groups: await model.listDepartmentGroups(departmentId)
+        });
+    }
+
+    if (req.method === 'GET' && departmentClassificationsMatch) {
+        const departmentId = Number(departmentClassificationsMatch[1]);
+        const department = await model.find(departmentId);
+
+        if (!department) {
+            return sendJson(res, 404, { ok: false, message: 'Không tìm thấy phòng ban.' });
+        }
+
+        return sendJson(res, 200, {
+            ok: true,
+            department,
+            classifications: await model.listDepartmentClassifications(departmentId)
         });
     }
 

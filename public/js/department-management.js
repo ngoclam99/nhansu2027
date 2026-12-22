@@ -13,8 +13,10 @@
     const adminSearch = document.querySelector('#department-admin-search');
     const groupsDialog = document.querySelector('#department-groups-dialog');
     const groupRows = document.querySelector('#department-groups-rows');
+    const classificationsDialog = document.querySelector('#department-classifications-dialog');
+    const classificationRows = document.querySelector('#department-classifications-rows');
 
-    if (!rows || !dialog || !editorForm || !adminDialog || !adminForm || !groupsDialog || !groupRows) return;
+    if (!rows || !dialog || !editorForm || !adminDialog || !adminForm || !groupsDialog || !groupRows || !classificationsDialog || !classificationRows) return;
 
     async function request(url, options = {}) {
         const response = await fetch(url, {
@@ -58,6 +60,8 @@
             const alias = document.createElement('td');
             const groups = document.createElement('td');
             const groupCount = document.createElement('button');
+            const classifications = document.createElement('td');
+            const classificationCount = document.createElement('button');
             const actions = document.createElement('td');
             const actionWrap = document.createElement('span');
             const edit = document.createElement('button');
@@ -99,6 +103,14 @@
             groupCount.title = 'Xem danh sách tổ nhóm';
             groupCount.textContent = department.group_count;
             groups.append(groupCount);
+            classificationCount.className = 'department-classification-count';
+            classificationCount.type = 'button';
+            classificationCount.dataset.action = 'classifications';
+            classificationCount.dataset.id = department.id;
+            classificationCount.setAttribute('aria-label', `Xem ${department.classification_count} phân loại thuộc ${department.title}`);
+            classificationCount.title = 'Xem danh sách phân loại';
+            classificationCount.textContent = department.classification_count;
+            classifications.append(classificationCount);
             actionWrap.className = 'department-actions';
             edit.type = 'button';
             edit.className = 'department-edit';
@@ -119,13 +131,13 @@
             remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span>Xóa</span>';
             actionWrap.append(manageAdmin, edit, remove);
             actions.append(actionWrap);
-            row.append(order, id, title, alias, adminCell, groups, actions);
+            row.append(order, id, title, alias, adminCell, groups, classifications, actions);
             rows.append(row);
         });
     }
 
     async function loadDepartments() {
-        rows.innerHTML = '<tr><td colspan="7">Đang tải dữ liệu...</td></tr>';
+        rows.innerHTML = '<tr><td colspan="8">Đang tải dữ liệu...</td></tr>';
         const payload = await request('/api/admin/departments');
         state.departments = payload.departments || [];
         renderDepartments();
@@ -251,6 +263,46 @@
         });
     }
 
+    function closeClassificationsDialog() {
+        classificationsDialog.classList.add('hidden');
+        classificationsDialog.setAttribute('aria-hidden', 'true');
+    }
+
+    async function openClassificationsDialog(department) {
+        document.querySelector('#department-classifications-name').textContent = department.title;
+        classificationRows.innerHTML = '<tr><td colspan="4">Đang tải dữ liệu...</td></tr>';
+        classificationsDialog.classList.remove('hidden');
+        classificationsDialog.setAttribute('aria-hidden', 'false');
+
+        const payload = await request(`/api/admin/departments/${department.id}/classifications`);
+        classificationRows.replaceChildren();
+
+        if (!payload.classifications?.length) {
+            classificationRows.innerHTML = '<tr class="department-classifications-empty"><td colspan="4">Phòng ban chưa có phân loại.</td></tr>';
+            return;
+        }
+
+        payload.classifications.forEach(classification => {
+            const row = document.createElement('tr');
+            const id = document.createElement('td');
+            const type = document.createElement('td');
+            const typeBadge = document.createElement('span');
+            const note = document.createElement('td');
+            const symbol = document.createElement('td');
+            const symbolBadge = document.createElement('span');
+            id.textContent = classification.id;
+            typeBadge.className = `department-classification-type department-classification-type-${classification.title.toLowerCase()}`;
+            typeBadge.textContent = classification.title;
+            type.append(typeBadge);
+            note.textContent = classification.note || '';
+            symbolBadge.className = 'department-classification-symbol';
+            symbolBadge.textContent = classification.symbol;
+            symbol.append(symbolBadge);
+            row.append(id, type, note, symbol);
+            classificationRows.append(row);
+        });
+    }
+
     async function reorderDepartment(department, offset) {
         const currentIndex = state.departments.findIndex(item => Number(item.id) === Number(department.id));
         const targetIndex = currentIndex + offset;
@@ -298,6 +350,9 @@
     document.querySelectorAll('[data-close-department-groups-modal]').forEach(button => {
         button.addEventListener('click', closeGroupsDialog);
     });
+    document.querySelectorAll('[data-close-department-classifications-modal]').forEach(button => {
+        button.addEventListener('click', closeClassificationsDialog);
+    });
     dialog.addEventListener('click', event => {
         if (event.target === dialog) closeEditor();
     });
@@ -307,10 +362,14 @@
     groupsDialog.addEventListener('click', event => {
         if (event.target === groupsDialog) closeGroupsDialog();
     });
+    classificationsDialog.addEventListener('click', event => {
+        if (event.target === classificationsDialog) closeClassificationsDialog();
+    });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && !dialog.classList.contains('hidden')) closeEditor();
         if (event.key === 'Escape' && !adminDialog.classList.contains('hidden')) closeAdminEditor();
         if (event.key === 'Escape' && !groupsDialog.classList.contains('hidden')) closeGroupsDialog();
+        if (event.key === 'Escape' && !classificationsDialog.classList.contains('hidden')) closeClassificationsDialog();
     });
     adminSearch.addEventListener('input', () => renderDepartmentAccounts(adminSearch.value));
     rows.addEventListener('click', async event => {
@@ -323,6 +382,7 @@
             if (button.dataset.action === 'edit') openEditor(department);
             else if (button.dataset.action === 'admins') await openAdminEditor(department);
             else if (button.dataset.action === 'groups') await openGroupsDialog(department);
+            else if (button.dataset.action === 'classifications') await openClassificationsDialog(department);
             else if (button.dataset.action === 'delete') await deleteDepartment(department);
             else await reorderDepartment(department, button.dataset.action === 'up' ? -1 : 1);
         } catch (error) {

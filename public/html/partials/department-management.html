@@ -2,13 +2,13 @@
 <!--title:Quản lý phòng ban - HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=44-->
 <!--style:/css/responsive.css?v=1-->
-<!--style:/css/department-management.css?v=5-->
+<!--style:/css/department-management.css?v=6-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=2-->
 <!--script:/js/menu.js?v=4-->
 <!--script:/js/app.js?v=58-->
-<!--script:/js/department-management.js?v=5-->
+<!--script:/js/department-management.js?v=6-->
 <main class="dashboard-content route-content" id="route-page">
  <div class="welcome-row department-management-heading">
   <div>
@@ -27,8 +27,8 @@
   </div>
   <div class="department-table-wrap">
    <table class="department-table">
-    <thead><tr><th>Thứ tự</th><th>ID</th><th>Tên phòng ban</th><th>Alias</th><th>Admin phụ trách</th><th>Số tổ nhóm</th><th>Thao tác</th></tr></thead>
-    <tbody id="department-table-rows"><tr><td colspan="7">Đang tải dữ liệu...</td></tr></tbody>
+    <thead><tr><th>Thứ tự</th><th>ID</th><th>Tên phòng ban</th><th>Alias</th><th>Admin phụ trách</th><th>Số tổ nhóm</th><th>Tổng số phân loại</th><th>Thao tác</th></tr></thead>
+    <tbody id="department-table-rows"><tr><td colspan="8">Đang tải dữ liệu...</td></tr></tbody>
    </table>
   </div>
   <div class="department-empty hidden" id="department-empty">
@@ -53,6 +53,23 @@
     <button class="button-base button-blue" type="submit">Lưu phòng ban</button>
    </div>
   </form>
+ </div>
+</div>
+<div aria-hidden="true" aria-labelledby="department-classifications-title" aria-modal="true" class="department-modal hidden" id="department-classifications-dialog" role="dialog">
+ <div class="department-modal-card department-classifications-card">
+  <div class="department-modal-header">
+   <div><span class="eyebrow eyebrow-blue">PHÂN LOẠI</span><h2 id="department-classifications-title">Danh sách phân loại</h2><p class="muted" id="department-classifications-name"></p></div>
+   <button aria-label="Đóng" class="icon-button" data-close-department-classifications-modal type="button">×</button>
+  </div>
+  <div class="department-classifications-table-wrap">
+   <table class="department-classifications-table">
+    <thead><tr><th>ID</th><th>Loại</th><th>Ghi chú</th><th>Ký hiệu</th></tr></thead>
+    <tbody id="department-classifications-rows"><tr><td colspan="4">Đang tải dữ liệu...</td></tr></tbody>
+   </table>
+  </div>
+  <div class="department-modal-actions">
+   <button class="button-base button-neutral" data-close-department-classifications-modal type="button">Đóng</button>
+  </div>
  </div>
 </div>
 <div aria-hidden="true" aria-labelledby="department-groups-title" aria-modal="true" class="department-modal hidden" id="department-groups-dialog" role="dialog">

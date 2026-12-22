@@ -14,3 +14,4 @@
 2026-12-22 20:49:04 +07:00 - classification-management: installed local jQuery and DataTables packages, exposed only the required vendor assets, and added Vietnamese search, sorting, pagination, and page-length controls to the classification table.
 2026-12-22 20:50:47 +07:00 - classification-management: fixed DataTables pagination selector precedence and increased active/hover button contrast for readable white text.
 2026-12-22 20:53:16 +07:00 - classification-management: displayed Checkin as a green status label and Checkout as a red status label in the DataTable.
+2026-12-22 20:57:37 +07:00 - department-management: shortened the page route to /departments with a legacy redirect and added per-department classification counts plus a detail modal.

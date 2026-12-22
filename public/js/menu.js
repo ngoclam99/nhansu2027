@@ -6,7 +6,7 @@
         employees: '/employees',
         'employee-management': '/employees/manage',
         'group-management': '/groups/manage',
-        'department-management': '/departments/manage',
+        'department-management': '/departments',
         attendance: '/attendance',
         leave: '/leave',
         payroll: '/payroll',

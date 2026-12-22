@@ -16,17 +16,27 @@ module.exports = function createDepartmentManagementModel(dbPool) {
         async list() {
             const [rows] = await dbPool.execute(
                 `SELECT d.id, d.title, d.alias, d.addtime, d.weight, d.list_admin,
-                        COUNT(g.id) AS group_count
+                        COALESCE(g.group_count, 0) AS group_count,
+                        COALESCE(c.classification_count, 0) AS classification_count
                  FROM hrm_department AS d
-                 LEFT JOIN hrm_group AS g ON g.id_department = d.id
-                 GROUP BY d.id, d.title, d.alias, d.addtime, d.weight, d.list_admin
+                 LEFT JOIN (
+                     SELECT id_department, COUNT(*) AS group_count
+                     FROM hrm_group
+                     GROUP BY id_department
+                 ) AS g ON g.id_department = d.id
+                 LEFT JOIN (
+                     SELECT id_department, COUNT(*) AS classification_count
+                     FROM hrm_classification
+                     GROUP BY id_department
+                 ) AS c ON c.id_department = d.id
                  ORDER BY d.weight, d.id`
             );
 
             const departments = rows.map(row => ({
                 ...row,
                 admin_ids: parseAdminIds(row.list_admin),
-                group_count: Number(row.group_count || 0)
+                group_count: Number(row.group_count || 0),
+                classification_count: Number(row.classification_count || 0)
             }));
             const assignedIds = [...new Set(departments.flatMap(row => row.admin_ids))];
             const assignedUsers = new Map();
@@ -49,6 +59,7 @@ module.exports = function createDepartmentManagementModel(dbPool) {
                 addtime: row.addtime,
                 weight: row.weight,
                 group_count: row.group_count,
+                classification_count: row.classification_count,
                 admin_ids: row.admin_ids,
                 assigned_admins: row.admin_ids
                     .map(id => assignedUsers.get(id))
@@ -164,6 +175,23 @@ module.exports = function createDepartmentManagementModel(dbPool) {
                 id: Number(row.id),
                 title: row.title,
                 employee_count: Number(row.employee_count || 0)
+            }));
+        },
+
+        async listDepartmentClassifications(departmentId) {
+            const [rows] = await dbPool.execute(
+                `SELECT id, title, note_c, id_symbol
+                 FROM hrm_classification
+                 WHERE id_department = ?
+                 ORDER BY id DESC`,
+                [departmentId]
+            );
+
+            return rows.map(row => ({
+                id: Number(row.id),
+                title: row.title,
+                note: row.note_c,
+                symbol: row.id_symbol
             }));
         },
 

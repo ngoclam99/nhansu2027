@@ -17,7 +17,7 @@ const routeByKey = {
     employees: '/employees',
     'employee-management': '/employees/manage',
     'group-management': '/groups/manage',
-    'department-management': '/departments/manage',
+    'department-management': '/departments',
     'classification-management': '/classifications/manage',
     attendance: '/attendance',
     leave: '/leave',
