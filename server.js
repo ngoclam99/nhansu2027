@@ -463,6 +463,44 @@ const server = http.createServer(async (req, res) => {
       }
       // ── End Checkin APIs ────────────────────────────────────────────
 
+      // ── Geocode proxy (BigDataCloud, free, no key) ───────────────────
+      if (req.method === 'GET' && pathname === '/api/geocode') {
+        const user = readSession(req);
+        if (!user) return sendJson(res, 401, { ok: false });
+        const lat = url.searchParams.get('lat');
+        const lon = url.searchParams.get('lon');
+        if (!lat || !lon || isNaN(Number(lat)) || isNaN(Number(lon))) {
+          return sendJson(res, 400, { ok: false, message: 'Thiếu lat/lon.' });
+        }
+        try {
+          const geoUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=vi`;
+          const https = require('node:https');
+          function httpsGet(targetUrl) {
+            return new Promise((resolve, reject) => {
+              const r = https.get(targetUrl, { headers: { 'User-Agent': 'nhansu2027-hrm/1.0' } }, response => {
+                if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+                  return resolve(httpsGet(response.headers.location));
+                }
+                let data = '';
+                response.on('data', chunk => { data += chunk; });
+                response.on('end', () => { try { resolve(JSON.parse(data)); } catch { reject(new Error('Parse error')); } });
+              });
+              r.on('error', reject);
+              r.setTimeout(7000, () => { r.destroy(); reject(new Error('Timeout')); });
+            });
+          }
+          const result = await httpsGet(geoUrl);
+          const locality = result.locality || result.city || '';
+          const subdivision = result.principalSubdivision || '';
+          const parts = [locality, subdivision].filter(Boolean);
+          const address = parts.length ? parts.join(', ') : (lat + ', ' + lon);
+          return sendJson(res, 200, { ok: true, address });
+        } catch {
+          return sendJson(res, 200, { ok: true, address: lat + ', ' + lon });
+        }
+      }
+      // ── End Geocode proxy ────────────────────────────────────────────
+
       if (req.method === 'GET' && pathname === '/api/me') {        const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
         let account;

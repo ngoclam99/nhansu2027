@@ -1,4 +1,4 @@
-/* checkin.js — Xử lý trang chấm công nhân viên */
+﻿/* checkin.js — Xử lý trang chấm công nhân viên */
 (function initCheckin() {
   'use strict';
 
@@ -30,6 +30,7 @@
   let checkinTimestamp = 0;
   let durationInterval = null;
   let geoPosition = null;
+  let geoAddress = '';
   let geoError = null;
   let clockInterval = null;
 
@@ -65,27 +66,34 @@
 
   // ── Địa lý ───────────────────────────────────────────────────
   function requestGeo() {
-    if (!navigator.geolocation) { geoError = 'Trình duyệt không hỗ trợ định vị.'; return; }
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        geoPosition = pos;
-        const lat = pos.coords.latitude.toFixed(5);
-        const lon = pos.coords.longitude.toFixed(5);
-        locationRow.style.display = 'flex';
-        locationText.textContent = `${lat}, ${lon}`;
-        // Reverse geocode nhẹ
-        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16`)
-          .then(r => r.json())
-          .then(d => { if (d.display_name) locationText.textContent = d.display_name.split(',').slice(0, 3).join(', '); })
-          .catch(() => {});
-      },
-      err => {
-        geoError = err.message;
-        locationRow.style.display = 'flex';
-        locationText.textContent = 'Không lấy được vị trí – ' + err.message;
-      },
-      { timeout: 8000, maximumAge: 60000 }
-    );
+    geoAddress = '';
+    return new Promise(resolve => {
+      if (!navigator.geolocation) { geoError = 'Trình duyệt không hỗ trợ định vị.'; resolve(); return; }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          geoPosition = pos;
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          locationRow.style.display = 'flex';
+          locationText.textContent = lat + ', ' + lon;
+          fetch('/api/geocode?lat=' + lat + '&lon=' + lon)
+            .then(r => r.json())
+            .then(d => {
+              geoAddress = (d.ok && d.address) ? d.address : (lat + ', ' + lon);
+              locationText.textContent = geoAddress;
+            })
+            .catch(() => { geoAddress = lat + ', ' + lon; })
+            .finally(() => resolve());
+        },
+        err => {
+          geoError = err.message;
+          locationRow.style.display = 'flex';
+          locationText.textContent = 'Không lấy được vị trí – ' + err.message;
+          resolve();
+        },
+        { timeout: 8000, maximumAge: 60000 }
+      );
+    });
   }
   requestGeo();
 
@@ -179,12 +187,24 @@
         <td>${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
         <td>${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '--'}</td>
         <td style="font-variant-numeric:tabular-nums">${duration}</td>
-        <td><span class="ci-addr" title="${escapeHtml(row.address || '')}">${escapeHtml(row.address || 'Không xác định')}</span></td>
+        <td>${renderAddress(row.address, row.location)}</td>
         <td>${statusHtml}</td>`;
       historyBody.append(tr);
     });
   }
   function escapeHtml(v) { return String(v||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+  function renderAddress(address, location) {
+    const loc = String(location || '').trim();
+    const locParts = loc.split(',');
+    const mLat = locParts[0] ? locParts[0].trim() : '';
+    const mLon = locParts[1] ? locParts[1].trim() : '';
+    const mapUrl = (mLat && mLon) ? 'https://www.google.com/maps?q=' + mLat + ',' + mLon : '';
+    const isCoord = /^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(String(address || '').trim());
+    const label = (!address || isCoord) ? (mLat && mLon ? mLat + ', ' + mLon : 'Không xác định') : escapeHtml(address);
+    const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+    if (!mapUrl) return '<span class="ci-addr">' + label + '</span>';
+    return '<a class="ci-addr ci-addr-link" href="' + mapUrl + '" target="_blank" rel="noopener" title="Xem trên Google Maps">' + icon + label + '</a>';
+  }
 
   // ── Load dữ liệu ban đầu ──────────────────────────────────────
   async function loadInitial() {
@@ -215,11 +235,12 @@
     const wasCheckedIn = checkedIn;
     const endpoint = wasCheckedIn ? '/api/checkin/out' : '/api/checkin/in';
 
+    if (!geoAddress && !geoError) await requestGeo();
     const payload = {};
     if (geoPosition) {
       payload.latitude  = geoPosition.coords.latitude;
       payload.longitude = geoPosition.coords.longitude;
-      payload.address   = locationText.textContent || '';
+      payload.address   = geoAddress || (geoPosition.coords.latitude.toFixed(5) + ', ' + geoPosition.coords.longitude.toFixed(5));
     }
 
     try {
@@ -231,11 +252,16 @@
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.message || 'Thao tác thất bại.');
 
+      const _now = new Date();
+      const _timeStr = _now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const _addr = geoAddress || '';
+      const _addrLine = _addr ? `<div style="font-size:12px;color:#6b8fa9;margin-top:6px;line-height:1.4">\uD83D\uDCCD ${_addr}</div>` : '';
       window.Swal?.fire({
         toast: true, position: 'top-end',
         icon: 'success',
         title: wasCheckedIn ? 'Checkout thành công!' : 'Checkin thành công!',
-        showConfirmButton: false, timer: 2500, timerProgressBar: true
+        html: `<span style="font-size:13px;color:#3d5a73">${wasCheckedIn ? 'Kết thúc ca' : 'Bắt đầu ca'} lúc <strong>${_timeStr}</strong></span>${_addrLine}`,
+        showConfirmButton: false, timer: 4000, timerProgressBar: true
       });
 
       // Reload trạng thái + lịch sử
