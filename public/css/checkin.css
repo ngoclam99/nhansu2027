@@ -160,7 +160,7 @@
 .ci-location-row svg { width: 14px; height: 14px; flex: none; margin-top: 1px; color: #4e7ec9; }
 
 /* ── Main content ──────────────────────────────────────────────── */
-.ci-main { display: flex; flex-direction: column; gap: 20px; }
+.ci-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
 /* Stats row */
 .ci-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -226,8 +226,8 @@
 }
 .ci-history-header h2 { font-size: 15px; color: #1e3550; margin: 0; font-weight: 700; }
 .ci-history-badge { font-size: 11px; background: #f0f4fa; color: #5a7399; border-radius: 20px; padding: 4px 10px; font-weight: 600; }
-.ci-history-wrap { overflow-x: auto; }
-.ci-history-table { width: 100%; border-collapse: collapse; }
+.ci-history-wrap { width: 100%; max-width: 100%; overflow-x: auto; }
+.ci-history-table { width: 100%; min-width: 900px; border-collapse: collapse; }
 .ci-history-table thead th {
   background: #f7f9fc;
   color: #7a8ca5;
@@ -284,14 +284,56 @@
   .ci-time { font-size: 38px; }
 }
 @media (max-width: 760px) {
-  .ci-layout { grid-template-columns: 1fr; }
+  .employee-dashboard { overflow-x: clip; }
+  .ci-layout { grid-template-columns: minmax(0,1fr); width: calc(100% - 32px); margin: 22px auto 36px; gap: 16px; }
   .ci-sidebar { position: static; }
   .ci-stats-row { grid-template-columns: 1fr 1fr; }
+  .ci-main,.ci-history-card,.ci-history-wrap { min-width: 0; }
+  .ci-action-btn { min-height: 54px; height: auto; padding: 13px 16px; line-height: 1.35; }
+  .ci-action-btn span { min-width: 0; overflow-wrap: anywhere; }
+  .ci-shift-row { align-items: flex-start; gap: 14px; }
+  .ci-shift-row strong { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+  .ci-camera-card { max-height: calc(100dvh - 20px); }
+  .ci-camera-stage { max-height: 55dvh; }
 }
-@media (max-width: 480px) {
-  .ci-layout { width: calc(100% - 28px); margin-top: 20px; }
+@media (max-width: 600px) {
+  .employee-topbar { padding-inline: 14px; gap: 10px; }
+  .employee-brand { min-width: 0; }
+  .employee-brand .brand-name small { display: none; }
+  .employee-top-actions { gap: 8px; }
+  .employee-logout { margin-left: 0; }
+  .ci-layout { width: calc(100% - 24px); margin-top: 14px; }
+  .ci-profile-card { padding: 14px 15px; border-radius: 13px; }
+  .ci-clock-card { padding: 22px 18px 20px; border-radius: 16px; }
+  .ci-time { font-size: clamp(34px,12vw,43px); }
+  .ci-shift-card { padding: 14px 15px; border-radius: 13px; }
   .ci-stats-row { grid-template-columns: 1fr; }
-  .ci-time { font-size: 34px; }
+  .ci-stat-card { padding: 14px 16px; border-radius: 13px; }
+  .ci-history-card { border-radius: 13px; overflow: hidden; }
+  .ci-history-header { padding: 15px; gap: 10px; }
+  .ci-history-badge { flex: none; font-size: 10px; }
+  .ci-history-wrap { overflow: visible; padding: 0 12px 12px; }
+  .ci-history-table { min-width: 0; display: block; }
+  .ci-history-table thead { display: none; }
+  .ci-history-table tbody { display: grid; gap: 11px; }
+  .ci-history-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; border: 1px solid #e7edf4; border-radius: 11px; background: #fff; }
+  .ci-history-table tbody td { display: flex; min-width: 0; min-height: 48px; padding: 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .ci-history-table tbody td::before { content: attr(data-label); color: #8795a8; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .35px; }
+  .ci-history-table tbody td:first-child,.ci-history-table tbody td:nth-last-child(2),.ci-history-table tbody td:last-child { grid-column: 1/-1; }
+  .ci-history-table tbody td:first-child { min-height: 36px; padding-bottom: 7px; border-bottom: 1px solid #edf1f5; flex-direction: row; align-items: center; justify-content: space-between; }
+  .ci-history-table tbody td:first-child::before { content: 'Ngày'; }
+  .ci-history-table tbody td:nth-last-child(2) { border-top: 1px solid #f0f3f7; }
+  .ci-addr { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; }
+  .ci-photo-button { width: 64px; height: 48px; }
+  .ci-history-loading { grid-template-columns: 1fr!important; }
+  .ci-history-loading td { grid-column: 1/-1!important; }
+  .ci-history-loading td::before { content: none!important; }
+  .ci-no-data { display: block!important; padding: 30px 12px!important; }
+  .ci-no-data::before { content: none!important; }
+  .ci-camera-modal { padding: 8px; }
+  .ci-camera-card { max-height: calc(100dvh - 16px); padding: 14px; }
+  .ci-camera-stage { max-height: 52dvh; }
+  .swal2-popup.ci-photo-popup { width: calc(100vw - 20px)!important; max-width: calc(100vw - 20px); padding: 14px; }
 }
 
 /* Camera xác minh check-in/check-out */

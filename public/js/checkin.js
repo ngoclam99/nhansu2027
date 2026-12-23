@@ -305,14 +305,14 @@
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><strong>${dayLabel}</strong></td>
-        <td>${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
-        <td>${checkinImage}</td>
-        <td>${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '--'}</td>
-        <td>${checkoutImage}</td>
-        <td style="font-variant-numeric:tabular-nums">${duration}</td>
-        <td>${renderAddress(row.address, row.location)}</td>
-        <td>${statusHtml}</td>`;
+        <td data-label="Ngày"><strong>${dayLabel}</strong></td>
+        <td data-label="Giờ vào">${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
+        <td data-label="Ảnh vào">${checkinImage}</td>
+        <td data-label="Giờ ra">${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '--'}</td>
+        <td data-label="Ảnh ra">${checkoutImage}</td>
+        <td data-label="Thời gian" style="font-variant-numeric:tabular-nums">${duration}</td>
+        <td data-label="Địa điểm">${renderAddress(row.address, row.location)}</td>
+        <td data-label="Trạng thái">${statusHtml}</td>`;
       historyBody.append(tr);
     });
   }

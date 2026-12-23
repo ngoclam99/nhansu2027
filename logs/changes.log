@@ -25,3 +25,4 @@
 2026-12-23 22:35:00 +07:00 - checkin: required camera photos for employee check-in and check-out, added capture/preview UI, validated and stored compressed JPEG files by user/date, persisted img_start/img_end, and excluded runtime photos from Git.
 2026-12-23 22:45:00 +07:00 - checkin history: displayed check-in and check-out photo thumbnails, added safe legacy path normalization and an enlarged image viewer, and updated responsive table column counts.
 2026-12-23 22:50:00 +07:00 - checkin history: matched the attendance photo viewer width to its image and constrained both popup and image to the viewport to prevent modal overflow.
+2026-12-23 23:00:00 +07:00 - checkin mobile: removed page-level horizontal overflow, constrained grid and flex children, stacked summary cards, made shift/action controls fluid, converted attendance history into responsive cards, and fitted camera/photo modals to the dynamic viewport.
