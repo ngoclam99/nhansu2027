@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
+const { OAuth2Client } = require('google-auth-library');
 const createUserModel = require('./models/users');
 const createSettingsModel = require('./models/settings');
 const createAccountModel = require('./models/accounts');
@@ -15,12 +16,16 @@ const createCheckinAdminModel = require('./models/checkin-admin');
 const createGroupManagementModel = require('./models/group-management');
 const createDepartmentManagementModel = require('./models/department-management');
 const createClassificationManagementModel = require('./models/classification-management');
+const createLeaveManagementModel = require('./models/leave-management');
+const createTimesheetModel = require('./models/timesheet');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { handleGroupManagement } = require('./routes/group-management');
 const { handleDepartmentManagement } = require('./routes/department-management');
 const { handleClassificationManagement } = require('./routes/classification-management');
+const { handleLeaveManagement } = require('./routes/leave-management');
+const { handleTimesheet } = require('./routes/timesheet');
 const { routePages } = require('./routes/pages');
-const { renderMenuNavigation } = require('./routes/menuNavigation');
+const { renderMenuNavigation, renderEmployeeNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
 const publicRoot = path.join(root, 'public');
 const htmlRoot = path.join(publicRoot, 'html');
@@ -36,7 +41,8 @@ const routeFragments = {
   employees: 'employees',
   'employee-management': 'employee-management',
   attendance: 'attendance',
-  leave: 'leave',
+  timesheet: 'timesheet',
+  leave: 'leave-management',
   payroll: 'payroll',
   reports: 'reports',
   'settings-general': 'setting',
@@ -82,8 +88,13 @@ const checkinAdminModel = createCheckinAdminModel(dbPool);
 const groupManagementModel = createGroupManagementModel(dbPool);
 const departmentManagementModel = createDepartmentManagementModel(dbPool);
 const classificationManagementModel = createClassificationManagementModel(dbPool);
+const leaveManagementModel = createLeaveManagementModel(dbPool);
+const timesheetModel = createTimesheetModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
+const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+const googleAllowedDomain = String(process.env.GOOGLE_ALLOWED_DOMAIN || '').trim().toLowerCase();
+const googleClient = googleClientId ? new OAuth2Client(googleClientId) : null;
 
 const mimeTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf' };
 const cookieName = 'hrm_session';
@@ -117,13 +128,37 @@ function readSession(req) {
 function sessionCookie(value, maxAge = sessionMaxAge) {
   return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
 }
-async function readBody(req) {
+async function readBody(req, maxBytes = 16_384) {
   let body = '';
   for await (const chunk of req) {
     body += chunk;
-    if (body.length > 16_384) throw new Error('Body too large');
+    if (body.length > maxBytes) throw new Error('Body too large');
   }
   return body ? JSON.parse(body) : {};
+}
+async function saveCheckinImage(imageData, userId, type) {
+  const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(imageData || ''));
+  if (!match) throw Object.assign(new Error('Ảnh chấm công không hợp lệ.'), { statusCode: 400 });
+  const buffer = Buffer.from(match[1], 'base64');
+  if (buffer.length < 4 || buffer.length > 1_200_000
+      || buffer[0] !== 0xff || buffer[1] !== 0xd8 || buffer[2] !== 0xff) {
+    throw Object.assign(new Error('Ảnh chấm công không hợp lệ hoặc vượt quá 1,2 MB.'), { statusCode: 400 });
+  }
+  const now = new Date();
+  const dateFolder = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const directory = path.join(publicRoot, 'uploads', 'checkin', String(Number(userId)), dateFolder);
+  const filename = `${type}_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.jpg`;
+  const absolutePath = path.join(directory, filename);
+  await fs.promises.mkdir(directory, { recursive: true });
+  await fs.promises.writeFile(absolutePath, buffer, { flag: 'wx' });
+  return {
+    absolutePath,
+    publicPath: `/uploads/checkin/${Number(userId)}/${dateFolder}/${filename}`
+  };
+}
+async function removeSavedImage(savedImage) {
+  if (!savedImage?.absolutePath) return;
+  try { await fs.promises.unlink(savedImage.absolutePath); } catch { /* File đã mất hoặc không thể xóa. */ }
 }
 async function queryUser(username) {
   return userModel.findActiveByUsername(username);
@@ -218,7 +253,10 @@ async function personalizeHtml(html, routeUser, page, pathname) {
   html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
   try {
     const menus = await menuModel.listVisibleForRole(routeUser.role);
-    if (menus.length) html = html.replace(/(<nav class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
+    if (menus.length) {
+      html = html.replace(/(<nav class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
+      html = html.replace(/(<nav[^>]*class="employee-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderEmployeeNavigation(menus, pathname)}${end}`);
+    }
   } catch { /* Keep the static navigation if the menu query is unavailable. */ }
   html = html.replace('id="login-view" class="login-view"', 'id="login-view" class="login-view hidden"');
   if (routeUser.role === 'admin') {
@@ -261,6 +299,49 @@ const server = http.createServer(async (req, res) => {
         if (!account || !bcrypt.compareSync(body.password, hash)) return sendJson(res, 401, { ok: false, message: 'Tên đăng nhập hoặc mật khẩu không chính xác.' });
         const user = publicUser(account);
         return sendJson(res, 200, { ok: true, user }, { 'Set-Cookie': sessionCookie(createSession(user)) });
+      }
+      if (req.method === 'GET' && pathname === '/api/auth/google/config') {
+        return sendJson(res, 200, { ok: true, enabled: Boolean(googleClient), clientId: googleClientId });
+      }
+      if (req.method === 'POST' && pathname === '/api/auth/google') {
+        if (!googleClient) return sendJson(res, 503, { ok: false, message: 'Đăng nhập Google chưa được cấu hình.' });
+        const body = await readBody(req);
+        if (typeof body.credential !== 'string' || !body.credential) {
+          return sendJson(res, 400, { ok: false, message: 'Thông tin xác thực Google không hợp lệ.' });
+        }
+
+        let payload;
+        try {
+          const ticket = await googleClient.verifyIdToken({ idToken: body.credential, audience: googleClientId });
+          payload = ticket.getPayload();
+        } catch {
+          return sendJson(res, 401, { ok: false, message: 'Không thể xác minh tài khoản Google.' });
+        }
+        const email = String(payload?.email || '').trim().toLowerCase();
+        if (!payload?.sub || !payload?.email_verified || !email) {
+          return sendJson(res, 403, { ok: false, message: 'Email Google chưa được xác minh.' });
+        }
+        if (!email.endsWith('@gmail.com') && !payload.hd) {
+          return sendJson(res, 403, { ok: false, message: 'Tài khoản Google cần sử dụng Gmail hoặc Google Workspace.' });
+        }
+        if (googleAllowedDomain && String(payload.hd || '').toLowerCase() !== googleAllowedDomain) {
+          return sendJson(res, 403, { ok: false, message: `Chỉ chấp nhận tài khoản Google thuộc ${googleAllowedDomain}.` });
+        }
+
+        try {
+          const account = await userModel.signInWithGoogle({
+            googleSub: String(payload.sub),
+            email,
+            fullName: String(payload.name || email.split('@')[0]).trim().slice(0, 255)
+          }, () => bcrypt.hashSync(crypto.randomBytes(32).toString('base64url'), 12));
+          if (!account) throw new Error('Không thể tạo phiên đăng nhập Google.');
+          const user = publicUser(account);
+          return sendJson(res, 200, { ok: true, user }, { 'Set-Cookie': sessionCookie(createSession(user)) });
+        } catch (error) {
+          const status = error.code === 'GOOGLE_ACCOUNT_DISABLED' ? 403 : 500;
+          const message = status === 403 ? error.message : 'Không thể hoàn tất đăng nhập Google.';
+          return sendJson(res, status, { ok: false, message });
+        }
       }
       if (req.method === 'GET' && pathname === '/api/settings/menu-layout') {
         const user = readSession(req);
@@ -468,18 +549,42 @@ const server = http.createServer(async (req, res) => {
           res
         });
       }
+
+      if (pathname.startsWith('/api/admin/leave-requests')) {
+        return await handleLeaveManagement({
+          model: leaveManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/timesheet')) {
+        return await handleTimesheet({
+          model: timesheetModel,
+          readSession,
+          sendJson,
+          url,
+          req,
+          res
+        });
+      }
       // ── Checkin APIs ───────────────────────────────────────────────
       if (pathname.startsWith('/api/checkin')) {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
 
         if (req.method === 'GET' && pathname === '/api/checkin/status') {
-          const [status, schedule, stats] = await Promise.all([
+          const [status, schedule, stats, attendanceContext] = await Promise.all([
             checkinModel.getStatus(user.id),
             checkinModel.getWorkSchedule(),
-            checkinModel.getMonthStats(user.id)
+            checkinModel.getMonthStats(user.id),
+            checkinModel.getAttendanceContext(user.id)
           ]);
-          return sendJson(res, 200, { ok: true, status, schedule, stats });
+          return sendJson(res, 200, { ok: true, status, schedule, stats, attendanceContext });
         }
 
         if (req.method === 'GET' && pathname === '/api/checkin/history') {
@@ -490,31 +595,77 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'POST' && pathname === '/api/checkin/in') {
           const existing = await checkinModel.getStatus(user.id);
           if (existing.checkedIn) return sendJson(res, 409, { ok: false, message: 'Bạn đang trong ca làm việc, chưa checkout.' });
-          const body = await readBody(req);
+          const body = await readBody(req, 2_000_000);
+          const attendanceContext = await checkinModel.getAttendanceContext(user.id);
+          if (attendanceContext.requireConfirm && body.confirm_outside_hours !== true) {
+            return sendJson(res, 409, {
+              ok: false,
+              code: 'CONFIRM_OUTSIDE_HOURS',
+              message: attendanceContext.message
+            });
+          }
+          const classificationId = Number(body.classification_id) || 0;
+          if (attendanceContext.classifications.length > 0
+              && !(classificationId > 0 && await checkinModel.classificationIsValid(user.id, classificationId))) {
+            return sendJson(res, 400, { ok: false, message: 'Vui lòng chọn phân loại checkin hợp lệ.' });
+          }
           const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '';
-          const result = await checkinModel.checkin({
-            userId: user.id,
-            latitude: body.latitude || '',
-            longitude: body.longitude || '',
-            address: String(body.address || '').slice(0, 255),
-            ip,
-            note: String(body.note || '').slice(0, 255)
-          });
+          let savedImage;
+          let result;
+          try {
+            savedImage = await saveCheckinImage(body.image_data, user.id, 'checkin');
+            result = await checkinModel.checkin({
+              userId: user.id,
+              latitude: body.latitude || '',
+              longitude: body.longitude || '',
+              address: String(body.address || '').slice(0, 255),
+              ip,
+              note: String(body.note || '').slice(0, 255),
+              classificationId,
+              imagePath: savedImage.publicPath
+            });
+          } catch (error) {
+            await removeSavedImage(savedImage);
+            if (error.code === 'ALREADY_CHECKED_IN') {
+              return sendJson(res, 409, { ok: false, message: error.message });
+            }
+            if (error.statusCode === 400) return sendJson(res, 400, { ok: false, message: error.message });
+            throw error;
+          }
           return sendJson(res, 200, { ok: true, record: result });
         }
 
         if (req.method === 'POST' && pathname === '/api/checkin/out') {
           const existing = await checkinModel.getStatus(user.id);
           if (!existing.checkedIn) return sendJson(res, 409, { ok: false, message: 'Bạn chưa checkin hoặc đã checkout rồi.' });
-          const body = await readBody(req);
+          const body = await readBody(req, 2_000_000);
+          const attendanceContext = await checkinModel.getAttendanceContext(user.id);
+          const classificationId = Number(body.classification_id) || 0;
+          if (attendanceContext.classifications.length > 0
+              && !(classificationId > 0 && await checkinModel.classificationIsValid(user.id, classificationId))) {
+            return sendJson(res, 400, { ok: false, message: 'Vui lòng chọn phân loại checkout hợp lệ.' });
+          }
           const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '';
-          const result = await checkinModel.checkout({
-            userId: user.id,
-            latitude: body.latitude || '',
-            longitude: body.longitude || '',
-            address: String(body.address || '').slice(0, 255),
-            ip
-          });
+          let savedImage;
+          let result;
+          try {
+            savedImage = await saveCheckinImage(body.image_data, user.id, 'checkout');
+            result = await checkinModel.checkout({
+              userId: user.id,
+              latitude: body.latitude || '',
+              longitude: body.longitude || '',
+              address: String(body.address || '').slice(0, 255),
+              ip,
+              classificationId,
+              imagePath: savedImage.publicPath
+            });
+          } catch (error) {
+            await removeSavedImage(savedImage);
+            if (error.statusCode === 400) return sendJson(res, 400, { ok: false, message: error.message });
+            throw error;
+          }
+          if (!result) await removeSavedImage(savedImage);
+          if (!result) return sendJson(res, 409, { ok: false, message: 'Phiên làm việc đã được checkout trước đó.' });
           return sendJson(res, 200, { ok: true, record: result });
         }
 

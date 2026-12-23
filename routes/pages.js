@@ -38,10 +38,16 @@
         title: 'Chấm công',
         description: 'Theo dõi thời gian làm việc và tình trạng chấm công.'
     },
+    '/timesheet': {
+        key: 'timesheet',
+        title: 'Bảng chấm công',
+        description: 'Xem bảng công, số giờ làm và phân loại chấm công theo tháng.'
+    },
     '/leave': {
         key: 'leave',
         title: 'Nghỉ phép',
-        description: 'Quản lý đơn nghỉ phép và ngày nghỉ của nhân viên.'
+        description: 'Quản lý đơn nghỉ phép và ngày nghỉ của nhân viên.',
+        role: 'admin'
     },
     '/payroll': {
         key: 'payroll',

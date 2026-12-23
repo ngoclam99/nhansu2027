@@ -11,6 +11,7 @@
     "bcryptjs": "^3.0.3",
     "datatables.net": "^3.1.8",
     "datatables.net-dt": "^3.1.8",
+    "google-auth-library": "^10.9.1",
     "jquery": "^4.1.0",
     "mysql2": "^3.27.0"
   }

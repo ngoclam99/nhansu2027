@@ -1,10 +1,33 @@
 module.exports = function createCheckinModel(dbPool) {
+  const getOpenRecord = async (executor, userId, lock = false) => {
+    const [rows] = await executor.execute(
+      `SELECT id, userid, start_time, end_time, location, address, status,
+              recognition_rate, img_start, id_classification_checkin,
+              id_classification_checkout
+       FROM hrm_face
+       WHERE userid = ? AND end_time = 0 AND status != 2
+       ORDER BY start_time DESC LIMIT 1${lock ? ' FOR UPDATE' : ''}`,
+      [userId]
+    );
+    return rows[0] || null;
+  };
+
   return {
     /** Lịch làm việc hiện tại (tháng này) */
     async getWorkSchedule() {
       const now = new Date();
       const startOfMonth = Math.floor(new Date(now.getFullYear(), now.getMonth(), 1).getTime() / 1000);
       const endOfMonth = Math.floor(new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).getTime() / 1000);
+      const defaultSchedule = {
+        id: 0,
+        title: 'Ca hành chính mặc định',
+        morning_addtime: '07:30:00',
+        morning_endtime: '11:30:00',
+        afternoon_addtime: '13:00:00',
+        afternoon_endtime: '17:00:00',
+        day_off: '',
+        workday: ''
+      };
       try {
         const [rows] = await dbPool.execute(
           `SELECT id, title, morning_addtime, morning_endtime,
@@ -14,12 +37,14 @@ module.exports = function createCheckinModel(dbPool) {
            ORDER BY addtime DESC LIMIT 1`,
           [endOfMonth, startOfMonth]
         );
-        return rows[0] || null;
-      } catch { return null; }
+        return rows[0] || defaultSchedule;
+      } catch { return defaultSchedule; }
     },
 
     /** Trạng thái checkin hiện tại của user */
     async getStatus(userId) {
+      const openRecord = await getOpenRecord(dbPool, userId);
+      if (openRecord) return { checkedIn: true, record: openRecord };
       const [rows] = await dbPool.execute(
         `SELECT id, userid, start_time, end_time, location, address, status,
                 recognition_rate, img_start
@@ -30,8 +55,87 @@ module.exports = function createCheckinModel(dbPool) {
       );
       const record = rows[0] || null;
       if (!record) return { checkedIn: false, record: null };
-      const checkedIn = record.end_time === 0 && record.status !== 2;
-      return { checkedIn, record };
+      return { checkedIn: false, record };
+    },
+
+    /** Quy tắc chấm công hiện tại của nhân viên. */
+    async getAttendanceContext(userId) {
+      const now = new Date();
+      const [schedule, dayOffResult, profileResult] = await Promise.all([
+        this.getWorkSchedule(),
+        dbPool.execute(
+          'SELECT id, title FROM hrm_day_off WHERE day = ? AND month = ? AND year = ? LIMIT 1',
+          [now.getDate(), now.getMonth() + 1, now.getFullYear()]
+        ),
+        dbPool.execute(
+          'SELECT department_id FROM hrm_employee_profiles WHERE user_id = ? LIMIT 1',
+          [userId]
+        )
+      ]);
+      const configuredDayOff = dayOffResult[0][0] || null;
+      let scheduleDaysOff = [];
+      if (schedule?.day_off) {
+        try {
+          const parsed = JSON.parse(schedule.day_off);
+          scheduleDaysOff = Array.isArray(parsed) ? parsed.map(Number) : [];
+        } catch {
+          scheduleDaysOff = String(schedule.day_off).split(',').map(Number);
+        }
+      }
+      const dayOff = configuredDayOff || (scheduleDaysOff.includes(now.getDate())
+        ? { title: 'Ngày nghỉ theo lịch làm việc' }
+        : null);
+      const departmentId = Number(profileResult[0][0]?.department_id || 0);
+      let classifications = [];
+      if (departmentId > 0) {
+        const [rows] = await dbPool.execute(
+          `SELECT id, title, note_c, id_symbol
+           FROM hrm_classification
+           WHERE id_department = ?
+           ORDER BY title, id`,
+          [departmentId]
+        );
+        classifications = rows;
+      }
+
+      const currentTime = [now.getHours(), now.getMinutes(), now.getSeconds()]
+        .map(value => String(value).padStart(2, '0')).join(':');
+      const inRange = (start, end) => Boolean(start && end && currentTime >= start && currentTime <= end);
+      const effectiveSchedule = schedule || {
+        morning_addtime: '07:30:00',
+        morning_endtime: '11:30:00',
+        afternoon_addtime: '13:00:00',
+        afternoon_endtime: '17:00:00'
+      };
+      const isWorkingTime = !dayOff && (
+        inRange(effectiveSchedule.morning_addtime, effectiveSchedule.morning_endtime)
+        || inRange(effectiveSchedule.afternoon_addtime, effectiveSchedule.afternoon_endtime)
+      );
+
+      return {
+        isDayOff: Boolean(dayOff),
+        dayOffTitle: dayOff?.title || '',
+        isWorkingTime,
+        requireConfirm: !isWorkingTime,
+        message: dayOff
+          ? `Hôm nay là ngày nghỉ${dayOff.title ? `: ${dayOff.title}` : ''}. Bạn vẫn muốn checkin?`
+          : (isWorkingTime
+              ? 'Đang trong thời gian làm việc.'
+              : 'Bạn đang checkin ngoài thời gian làm việc. Bạn vẫn muốn tiếp tục?'),
+        classifications
+      };
+    },
+
+    async classificationIsValid(userId, classificationId) {
+      const [rows] = await dbPool.execute(
+        `SELECT c.id
+         FROM hrm_classification AS c
+         INNER JOIN hrm_employee_profiles AS p ON p.department_id = c.id_department
+         WHERE p.user_id = ? AND c.id = ?
+         LIMIT 1`,
+        [userId, classificationId]
+      );
+      return rows.length > 0;
     },
 
     /** Lịch sử 30 ngày gần nhất */
@@ -66,41 +170,64 @@ module.exports = function createCheckinModel(dbPool) {
     },
 
     /** Checkin */
-    async checkin({ userId, latitude, longitude, address, ip, note }) {
+    async checkin({ userId, latitude, longitude, address, ip, note, classificationId, imagePath }) {
       const startTime = Math.floor(Date.now() / 1000);
       const location = (latitude && longitude) ? `${latitude},${longitude}` : '';
-      const [result] = await dbPool.execute(
-        `INSERT INTO hrm_face
-           (userid, userid_for, start_time, end_time, recognition_rate,
-            location, address, ip, note, status)
-         VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?, 0)`,
-        [userId, userId, startTime, location, address || '', ip || '', note || '']
-      );
-      return { id: result.insertId, start_time: startTime };
+      const connection = await dbPool.getConnection();
+      try {
+        await connection.beginTransaction();
+        await connection.execute('SELECT id FROM hrm_users WHERE id = ? FOR UPDATE', [userId]);
+        if (await getOpenRecord(connection, userId, true)) {
+          const error = new Error('Bạn đang trong ca làm việc, chưa checkout.');
+          error.code = 'ALREADY_CHECKED_IN';
+          throw error;
+        }
+        const [result] = await connection.execute(
+          `INSERT INTO hrm_face
+             (userid, userid_for, start_time, end_time, recognition_rate,
+               location, address, ip, note, status, id_classification_checkin, img_start)
+            VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?, 0, ?, ?)`,
+          [userId, userId, startTime, location, address || '', ip || '', note || '', classificationId || 0, imagePath]
+        );
+        await connection.commit();
+        return { id: result.insertId, start_time: startTime };
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
     },
 
     /** Checkout */
-    async checkout({ userId, latitude, longitude, address, ip }) {
+    async checkout({ userId, latitude, longitude, address, ip, classificationId, imagePath }) {
       const endTime = Math.floor(Date.now() / 1000);
       // Tìm bản ghi đang mở
-      const [rows] = await dbPool.execute(
-        `SELECT id, start_time FROM hrm_face
-         WHERE userid = ? AND end_time = 0 AND status != 2
-         ORDER BY start_time DESC LIMIT 1`,
-        [userId]
-      );
-      if (!rows[0]) return null;
-      const record = rows[0];
-      const checkoutLocation = (latitude && longitude) ? `${latitude},${longitude}` : '';
-      await dbPool.execute(
-        `UPDATE hrm_face SET
-           end_time = ?, status = 2,
-           checkout_latitude = ?, checkout_longitude = ?,
-           checkout_address = ?, checkout_ip = ?
-         WHERE id = ?`,
-        [endTime, latitude || '', longitude || '', address || '', ip || '', record.id]
-      );
-      return { id: record.id, start_time: record.start_time, end_time: endTime };
+      const connection = await dbPool.getConnection();
+      try {
+        await connection.beginTransaction();
+        await connection.execute('SELECT id FROM hrm_users WHERE id = ? FOR UPDATE', [userId]);
+        const record = await getOpenRecord(connection, userId, true);
+        if (!record) {
+          await connection.rollback();
+          return null;
+        }
+        await connection.execute(
+          `UPDATE hrm_face SET
+             end_time = ?, status = 2,
+             checkout_latitude = ?, checkout_longitude = ?,
+             checkout_address = ?, checkout_ip = ?, id_classification_checkout = ?, img_end = ?
+           WHERE id = ?`,
+          [endTime, latitude || '', longitude || '', address || '', ip || '', classificationId || 0, imagePath, record.id]
+        );
+        await connection.commit();
+        return { id: record.id, start_time: record.start_time, end_time: endTime };
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
     }
   };
 };

@@ -139,6 +139,10 @@ body{font-size:clamp(14px,calc(14px * var(--type-scale)),18px)}
 .google-login:hover{transform:translateY(-1px);border-color:#c4d1e0;background:#fcfdff;box-shadow:0 7px 18px rgba(28,51,79,.09)}
 .google-login:active{transform:translateY(0)}
 .google-login:focus-visible{outline:3px solid rgba(54,120,229,.24);outline-offset:2px}
+.google-login-container{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.google-login-container>div{width:100%!important}
+.google-login-container iframe{width:100%!important}
+.google-login-status{font-size:13px;color:#718096;text-align:center}
 @media(max-height:760px) and (min-width:761px){.login-divider{margin:14px 0 10px}.google-login{height:46px}}
 
 /* HR feature overview replacing the marketing copy */
@@ -229,6 +233,7 @@ body{font-size:clamp(14px,calc(14px * var(--type-scale)),18px)}
 /* Unified typography and accessible, consistent form focus across the application. */
 :root,body,button,input,select,textarea,.swal2-container,.swal2-popup{font-family:Roboto,Arial,Helvetica,sans-serif!important}
 input:not([type="checkbox"]):not([type="radio"]):focus,select:focus,textarea:focus{outline:none;border-color:#6b9ae8;box-shadow:0 0 0 3px rgba(54,120,229,.15)}
+.input-wrap input:not([type="checkbox"]):not([type="radio"]):focus{border:0;box-shadow:none}
 .menu-edit-form input,.menu-edit-form select,.settings-page input,.settings-page select{font-family:inherit}
 .menu-edit-form input:focus,.menu-edit-form select:focus,.settings-page input:focus,.settings-page select:focus{outline:none;border-color:#6b9ae8;box-shadow:0 0 0 3px rgba(54,120,229,.15)}
 .menu-edit-form select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7c93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}

@@ -61,15 +61,31 @@ CREATE TABLE IF NOT EXISTS `hrm_day_off` (
   PRIMARY KEY (`id`), KEY `idx_day_off_date` (`year`,`month`,`day`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `hrm_leave_request` (
+  `id` int NOT NULL AUTO_INCREMENT, `userid` int NOT NULL DEFAULT 0,
+  `start_date` date NOT NULL, `end_date` date NOT NULL,
+  `leave_type` tinyint NOT NULL DEFAULT 1, `session` tinyint NOT NULL DEFAULT 0,
+  `title` varchar(255) NOT NULL DEFAULT '', `status` tinyint NOT NULL DEFAULT 0,
+  `addtime` int NOT NULL DEFAULT 0, `updatetime` int NOT NULL DEFAULT 0,
+  `admin_userid` int NOT NULL DEFAULT 0, `admin_note` text DEFAULT NULL,
+  `history` longtext DEFAULT NULL, `id_classification` int NOT NULL DEFAULT 0,
+  `total_days` smallint unsigned NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`), KEY `idx_leave_user` (`userid`),
+  KEY `idx_leave_status_date` (`status`,`start_date`,`end_date`),
+  KEY `idx_leave_classification` (`id_classification`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `hrm_day_off_request` (
-  `id` int NOT NULL AUTO_INCREMENT, `userid` int NOT NULL DEFAULT 0, `day` int NOT NULL,
+  `id` int NOT NULL AUTO_INCREMENT, `leave_request_id` int NOT NULL DEFAULT 0,
+  `userid` int NOT NULL DEFAULT 0, `day` int NOT NULL,
   `month` int NOT NULL, `year` int NOT NULL, `leave_type` tinyint NOT NULL DEFAULT 1,
   `session` tinyint NOT NULL DEFAULT 0, `title` varchar(255) NOT NULL,
   `status` tinyint NOT NULL DEFAULT 0, `addtime` int NOT NULL DEFAULT 0,
   `updatetime` int NOT NULL DEFAULT 0, `admin_userid` int NOT NULL DEFAULT 0,
   `admin_note` text DEFAULT NULL, `history` text DEFAULT NULL,
   `id_classification` int NOT NULL DEFAULT 0, PRIMARY KEY (`id`),
-  KEY `userid` (`userid`), KEY `day_month_year` (`day`,`month`,`year`), KEY `status` (`status`)
+  KEY `leave_request_id` (`leave_request_id`), KEY `userid` (`userid`),
+  KEY `day_month_year` (`day`,`month`,`year`), KEY `status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `hrm_display_calendar` (
@@ -292,7 +308,7 @@ INSERT IGNORE INTO `hrm_menus` (`menu_key`,`label`,`route`,`icon_key`,`permissio
 ('employees','NhÃ¢n viÃªn','#employees','users','admin',20),
 ('employee-management','Quản lý nhân viên','/employees/manage','users','admin',25),
 ('attendance','Cháº¥m cÃ´ng','#attendance','clock','all',30),
-('leave','Nghá»‰ phÃ©p','#leave','calendar','all',40),
+('leave','Quản lý nghỉ phép','/leave','calendar','admin',40),
 ('payroll','LÆ°Æ¡ng & phÃºc lá»£i','#payroll','wallet','admin',50),
 ('reports','BÃ¡o cÃ¡o','#reports','chart','admin',60),
 ('settings','CÃ i Ä‘áº·t','#settings','settings','admin',70);

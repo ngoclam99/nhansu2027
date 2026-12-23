@@ -1,0 +1,63 @@
+<!--layout:dashboard-->
+<!--title:Bảng chấm công - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=43-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/timesheet.css?v=2-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=2-->
+<!--script:/js/timesheet.js?v=1-->
+<main class="dashboard-content route-content timesheet-page" id="timesheet-page">
+ <div class="welcome-row timesheet-heading">
+  <div>
+   <div class="eyebrow eyebrow-blue">CHẤM CÔNG CÁ NHÂN</div>
+   <h1>Bảng chấm công</h1>
+   <p class="muted">Theo dõi ngày công, thời gian làm việc và phân loại theo tháng.</p>
+  </div>
+  <form class="timesheet-filter" id="timesheet-filter">
+   <label>Tháng<select id="timesheet-month" name="month"></select></label>
+   <label>Năm<select id="timesheet-year" name="year"></select></label>
+   <button class="button-base button-blue" type="submit">Xem bảng công</button>
+  </form>
+ </div>
+
+ <section class="timesheet-profile panel" aria-label="Thông tin nhân viên">
+  <div class="timesheet-avatar" id="timesheet-avatar">NV</div>
+  <div><strong id="timesheet-name">Đang tải...</strong><span id="timesheet-meta">-</span></div>
+  <div class="timesheet-schedule"><small>Lịch làm việc</small><strong id="timesheet-schedule">--:-- - --:--</strong></div>
+ </section>
+
+ <section class="timesheet-stats" aria-label="Tổng hợp bảng công">
+  <article><small>Tổng số công</small><strong id="timesheet-working-days">0</strong><span>công</span></article>
+  <article><small>Tổng giờ làm</small><strong id="timesheet-working-hours">0</strong><span>giờ</span></article>
+  <article><small>Ngày có chấm công</small><strong id="timesheet-attendance-days">0</strong><span>ngày</span></article>
+  <article><small>Tổng đi muộn</small><strong id="timesheet-late-minutes">0</strong><span>phút</span></article>
+  <article><small>Ngày không chấm công</small><strong id="timesheet-absent-days">0</strong><span>ngày</span></article>
+ </section>
+
+ <section class="panel timesheet-calendar-panel">
+  <div class="panel-header timesheet-panel-header">
+   <div><h2 id="timesheet-calendar-title">Lịch chấm công</h2><p class="muted" id="timesheet-symbols">Chưa có ký hiệu checkout.</p></div>
+   <div class="timesheet-legend"><span><i class="present"></i>Có công</span><span><i class="leave"></i>Nghỉ</span><span><i class="weekend"></i>Cuối tuần</span></div>
+  </div>
+  <div class="timesheet-calendar-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+  <div class="timesheet-calendar" id="timesheet-calendar"></div>
+ </section>
+
+ <section class="panel timesheet-table-panel">
+  <div class="panel-header"><div><h2 id="timesheet-table-title">Bảng công chi tiết</h2><p class="muted">Bấm “Chi tiết” để xem toàn bộ phiên trong ngày.</p></div></div>
+  <div class="timesheet-table-wrap">
+   <table class="timesheet-table">
+    <thead><tr><th>Ngày</th><th>Thứ</th><th>Giờ vào</th><th>Giờ ra</th><th>Checkin</th><th>Checkout</th><th>Tổng giờ</th><th>Số công</th><th>Đi muộn</th><th>Trạng thái</th></tr></thead>
+    <tbody id="timesheet-rows"><tr><td colspan="10" class="timesheet-loading">Đang tải bảng công...</td></tr></tbody>
+   </table>
+  </div>
+ </section>
+</main>
+
+<div class="timesheet-modal hidden" id="timesheet-detail-modal" role="dialog" aria-modal="true" aria-labelledby="timesheet-detail-title">
+ <div class="timesheet-modal-card">
+  <header><div><span class="eyebrow eyebrow-blue">CHI TIẾT CHẤM CÔNG</span><h2 id="timesheet-detail-title">Chi tiết ngày</h2></div><button class="icon-button" id="timesheet-detail-close" type="button" aria-label="Đóng">×</button></header>
+  <div class="timesheet-detail-list" id="timesheet-detail-list"></div>
+ </div>
+</div>

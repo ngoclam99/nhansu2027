@@ -187,6 +187,29 @@
 .ci-stat-card small { font-size: 11px; color: #8898ae; display: block; margin-bottom: 5px; letter-spacing: .3px; }
 .ci-stat-card strong { font-size: 22px; font-weight: 700; color: #1e3550; display: block; }
 
+.ci-classification-field {
+  display: grid;
+  gap: 6px;
+  padding: 13px 14px;
+  border: 1px solid #e3eaf3;
+  border-radius: 10px;
+  background: #fff;
+}
+.ci-classification-field[hidden] { display: none; }
+.ci-classification-field label { color: #344a66; font-size: 12px; font-weight: 700; }
+.ci-classification-field select {
+  width: 100%;
+  min-height: 39px;
+  padding: 0 10px;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #263b56;
+  font: inherit;
+  font-size: 12px;
+}
+.ci-classification-field small { color: #8996a8; font-size: 10px; }
+
 /* History card */
 .ci-history-card {
   background: #fff;
@@ -247,6 +270,13 @@
 .ci-addr-link:hover { text-decoration: underline; color: #2560b8; }
 .ci-addr-link svg { width: 11px; height: 11px; flex: none; color: #3b7dd8; }
 .ci-no-data { text-align: center; color: #aab4c2; padding: 40px 16px !important; font-size: 13px; }
+.ci-photo-button { display: inline-grid; place-items: center; width: 48px; height: 38px; padding: 0; overflow: hidden; border: 1px solid #dbe4ef; border-radius: 7px; background: #f5f8fc; cursor: zoom-in; }
+.ci-photo-button img { width: 100%; height: 100%; object-fit: cover; }
+.ci-photo-button:hover { border-color: #6e9ce2; box-shadow: 0 3px 10px rgba(54,120,229,.14); }
+.ci-photo-button:focus-visible { outline: 3px solid rgba(54,120,229,.25); outline-offset: 2px; }
+.ci-photo-empty { display: inline-grid; place-items: center; width: 48px; color: #a2adba; }
+.swal2-popup.ci-photo-popup { max-width: calc(100vw - 32px); overflow: hidden; }
+.swal2-image.ci-photo-large { display: block; width: 100%; max-width: 760px; height: auto; max-height: 70vh; margin-inline: auto; object-fit: contain; border-radius: 10px; }
 
 /* Responsive */
 @media (max-width: 1000px) {
@@ -262,4 +292,27 @@
   .ci-layout { width: calc(100% - 28px); margin-top: 20px; }
   .ci-stats-row { grid-template-columns: 1fr; }
   .ci-time { font-size: 34px; }
+}
+
+/* Camera xác minh check-in/check-out */
+.ci-camera-modal { position: fixed; z-index: 180; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(15,30,49,.68); }
+.ci-camera-modal.hidden { display: none; }
+.ci-camera-card { width: min(560px,100%); max-height: calc(100vh - 40px); overflow: auto; padding: 20px; border-radius: 18px; background: #fff; box-shadow: 0 26px 80px rgba(9,26,47,.32); }
+.ci-camera-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.ci-camera-card h2 { margin: 5px 0 0; color: #213852; font-size: 20px; }
+.ci-camera-eyebrow { color: #3d78d2; font-size: 11px; font-weight: 700; letter-spacing: .9px; }
+.ci-camera-close { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 0; border-radius: 10px; background: #f1f4f8; color: #61748c; font-size: 25px; cursor: pointer; }
+.ci-camera-stage { position: relative; overflow: hidden; aspect-ratio: 4/3; border-radius: 14px; background: #122033; }
+.ci-camera-stage video,.ci-camera-stage img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.ci-camera-stage video { transform: scaleX(-1); }
+.ci-camera-stage .hidden { display: none; }
+.ci-camera-message { margin: 13px 0; color: #64758b; font-size: 13px; line-height: 1.5; }
+.ci-camera-message.is-error { color: #bd3f43; }
+.ci-camera-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.ci-camera-actions .hidden { display: none; }
+.ci-camera-card :focus-visible { outline: 3px solid rgba(54,120,229,.25); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .ci-camera-modal { padding: 10px; }
+  .ci-camera-card { padding: 15px; border-radius: 14px; }
+  .ci-camera-actions .button-base { flex: 1; }
 }

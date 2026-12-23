@@ -44,6 +44,8 @@ Mặc định server chạy cổng `3000`. Có thể đổi bằng biến `PORT`
 | `DB_CHARSET` | Bộ ký tự kết nối; mặc định `utf8mb4` |
 | `SESSION_SECRET` | Khóa ký cookie phiên, tối thiểu 32 ký tự |
 | `COOKIE_SECURE` | Đặt `true` khi phục vụ qua HTTPS |
+| `GOOGLE_CLIENT_ID` | Web Client ID của Google Identity Services; để trống để tắt đăng nhập Google |
+| `GOOGLE_ALLOWED_DOMAIN` | Domain Google Workspace được phép đăng nhập; để trống để chấp nhận Gmail và mọi Workspace |
 
 Không đưa `.env` thật lên Git.
 
@@ -77,6 +79,7 @@ Các file SQL nằm trong `database/`. Một số migration hiện có:
 - `migrate_top_level_account_menu.sql`
 - `migrate_account_management.sql`
 - `migrate_employee_management.sql`
+- `migrate_google_login.sql`
 - `checkin_schema.sql`
 
 Migration không tự chạy khi khởi động ứng dụng. Kiểm tra nội dung và trạng thái schema hiện tại trước khi chạy SQL trên cơ sở dữ liệu.

@@ -22,6 +22,21 @@
   const statDays     = $('stat-days');
   const statHours    = $('stat-hours');
   const statComplete = $('stat-complete');
+  const classificationField = $('ci-classification-field');
+  const classificationLabel = $('ci-classification-label');
+  const classificationSelect = $('ci-classification');
+  const cameraModal = $('ci-camera-modal');
+  const cameraCard = cameraModal?.querySelector('.ci-camera-card');
+  const cameraTitle = $('ci-camera-title');
+  const cameraVideo = $('ci-camera-video');
+  const cameraPreview = $('ci-camera-preview');
+  const cameraCanvas = $('ci-camera-canvas');
+  const cameraMessage = $('ci-camera-message');
+  const cameraCapture = $('ci-camera-capture');
+  const cameraRetake = $('ci-camera-retake');
+  const cameraConfirm = $('ci-camera-confirm');
+  const cameraCancel = $('ci-camera-cancel');
+  const cameraClose = $('ci-camera-close');
 
   if (!timeEl) return; // Không phải trang checkin
 
@@ -33,6 +48,94 @@
   let geoAddress = '';
   let geoError = null;
   let clockInterval = null;
+  let attendanceContext = null;
+  let cameraStream = null;
+  let capturedImage = '';
+  let cameraResolver = null;
+  let cameraTrigger = null;
+
+  function stopCamera() {
+    cameraStream?.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    if (cameraVideo) cameraVideo.srcObject = null;
+  }
+
+  function resetCameraPreview() {
+    capturedImage = '';
+    cameraVideo?.classList.remove('hidden');
+    cameraPreview?.classList.add('hidden');
+    cameraCapture?.classList.remove('hidden');
+    cameraRetake?.classList.add('hidden');
+    cameraConfirm?.classList.add('hidden');
+    cameraMessage?.classList.remove('is-error');
+    if (cameraMessage) cameraMessage.textContent = 'Đặt khuôn mặt trong khung hình và chụp ảnh rõ nét.';
+  }
+
+  function closeCamera(result = '') {
+    stopCamera();
+    cameraModal?.classList.add('hidden');
+    const resolve = cameraResolver;
+    cameraResolver = null;
+    resolve?.(result);
+    cameraTrigger?.focus();
+    cameraTrigger = null;
+  }
+
+  async function startCamera() {
+    resetCameraPreview();
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Trình duyệt không hỗ trợ chụp ảnh bằng camera.');
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
+      audio: false
+    });
+    cameraVideo.srcObject = cameraStream;
+    await cameraVideo.play();
+  }
+
+  function requestAttendancePhoto(isCheckout) {
+    cameraTrigger = document.activeElement;
+    cameraTitle.textContent = isCheckout ? 'Chụp ảnh check-out' : 'Chụp ảnh check-in';
+    cameraModal.classList.remove('hidden');
+    cameraCard.focus();
+    return new Promise(resolve => {
+      cameraResolver = resolve;
+      startCamera().catch(error => {
+        cameraMessage.textContent = error.message || 'Không thể mở camera.';
+        cameraMessage.classList.add('is-error');
+        cameraCapture.classList.add('hidden');
+      });
+    });
+  }
+
+  cameraCapture?.addEventListener('click', () => {
+    const sourceWidth = cameraVideo.videoWidth;
+    const sourceHeight = cameraVideo.videoHeight;
+    if (!sourceWidth || !sourceHeight) return;
+    const maxWidth = 960;
+    const scale = Math.min(1, maxWidth / sourceWidth);
+    cameraCanvas.width = Math.round(sourceWidth * scale);
+    cameraCanvas.height = Math.round(sourceHeight * scale);
+    const context = cameraCanvas.getContext('2d');
+    context.translate(cameraCanvas.width, 0);
+    context.scale(-1, 1);
+    context.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+    capturedImage = cameraCanvas.toDataURL('image/jpeg', 0.78);
+    cameraPreview.src = capturedImage;
+    cameraVideo.classList.add('hidden');
+    cameraPreview.classList.remove('hidden');
+    cameraCapture.classList.add('hidden');
+    cameraRetake.classList.remove('hidden');
+    cameraConfirm.classList.remove('hidden');
+    cameraMessage.textContent = 'Kiểm tra ảnh trước khi xác nhận chấm công.';
+  });
+  cameraRetake?.addEventListener('click', resetCameraPreview);
+  cameraConfirm?.addEventListener('click', () => capturedImage && closeCamera(capturedImage));
+  cameraCancel?.addEventListener('click', () => closeCamera(''));
+  cameraClose?.addEventListener('click', () => closeCamera(''));
+  cameraModal?.addEventListener('click', event => { if (event.target === cameraModal) closeCamera(''); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !cameraModal?.classList.contains('hidden')) closeCamera('');
+  });
 
   // ── Đồng hồ realtime ─────────────────────────────────────────
   const VI_DAYS = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
@@ -143,6 +246,23 @@
     actionBtn.disabled = false;
   }
 
+  function renderAttendanceContext(context) {
+    attendanceContext = context || null;
+    const classifications = context?.classifications || [];
+    classificationField.hidden = classifications.length === 0;
+    classificationLabel.textContent = checkedIn ? 'Phân loại checkout' : 'Phân loại checkin';
+    classificationSelect.replaceChildren(new Option('-- Chọn phân loại --', ''));
+    classifications.forEach(item => {
+      const detail = [item.id_symbol, item.note_c].filter(Boolean).join(' - ');
+      classificationSelect.add(new Option(detail ? `${item.title} (${detail})` : item.title, item.id));
+    });
+    if (context?.isDayOff) {
+      actionHint.textContent = context.message;
+    } else if (context && !context.isWorkingTime && !checkedIn) {
+      actionHint.textContent = 'Ngoài thời gian làm việc - hệ thống sẽ yêu cầu xác nhận.';
+    }
+  }
+
   // ── Render thống kê ──────────────────────────────────────────
   function renderStats(stats) {
     if (!stats) return;
@@ -159,7 +279,7 @@
     if (!history || !history.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 6;
+      td.colSpan = 8;
       td.className = 'ci-no-data';
       td.textContent = 'Chưa có dữ liệu chấm công.';
       tr.append(td);
@@ -180,12 +300,16 @@
 
       const dayNames = ['CN','T2','T3','T4','T5','T6','T7'];
       const dayLabel = `${dayNames[start.getDay()]} ${start.getDate()}/${start.getMonth()+1}`;
+      const checkinImage = renderAttendanceImage(row.img_start, `Ảnh check-in ${dayLabel}`);
+      const checkoutImage = renderAttendanceImage(row.img_end, `Ảnh check-out ${dayLabel}`);
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${dayLabel}</strong></td>
         <td>${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
+        <td>${checkinImage}</td>
         <td>${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '--'}</td>
+        <td>${checkoutImage}</td>
         <td style="font-variant-numeric:tabular-nums">${duration}</td>
         <td>${renderAddress(row.address, row.location)}</td>
         <td>${statusHtml}</td>`;
@@ -193,6 +317,20 @@
     });
   }
   function escapeHtml(v) { return String(v||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+  function normalizeAttendanceImage(source) {
+    const value = String(source || '').trim().replace(/\\/g, '/');
+    if (!value || value.split('/').includes('..')) return '';
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(value)) return value;
+    if (/^[a-zA-Z0-9][a-zA-Z0-9_./-]+$/.test(value)) return '/' + value;
+    return '';
+  }
+  function renderAttendanceImage(source, label) {
+    const safeSource = normalizeAttendanceImage(source);
+    if (!safeSource) return '<span class="ci-photo-empty" aria-label="Không có ảnh">—</span>';
+    return `<button class="ci-photo-button" type="button" data-attendance-image="${escapeHtml(safeSource)}" data-attendance-label="${escapeHtml(label)}" aria-label="Xem ${escapeHtml(label)}">`
+      + `<img src="${escapeHtml(safeSource)}" alt="" loading="lazy"/></button>`;
+  }
   function renderAddress(address, location) {
     const loc = String(location || '').trim();
     const locParts = loc.split(',');
@@ -205,6 +343,19 @@
     if (!mapUrl) return '<span class="ci-addr">' + label + '</span>';
     return '<a class="ci-addr ci-addr-link" href="' + mapUrl + '" target="_blank" rel="noopener" title="Xem trên Google Maps">' + icon + label + '</a>';
   }
+  historyBody.addEventListener('click', event => {
+    const button = event.target.closest('[data-attendance-image]');
+    if (!button) return;
+    window.Swal?.fire({
+      title: button.dataset.attendanceLabel || 'Ảnh chấm công',
+      imageUrl: button.dataset.attendanceImage,
+      imageAlt: button.dataset.attendanceLabel || 'Ảnh chấm công',
+      width: 'min(820px, calc(100vw - 32px))',
+      showCloseButton: true,
+      confirmButtonText: 'Đóng',
+      customClass: { popup: 'ci-photo-popup', image: 'ci-photo-large' }
+    });
+  });
 
   // ── Load dữ liệu ban đầu ──────────────────────────────────────
   async function loadInitial() {
@@ -214,8 +365,9 @@
         fetch('/api/checkin/history')
       ]);
       if (!statusRes.ok) throw new Error('Không tải được trạng thái.');
-      const { status, schedule, stats } = await statusRes.json();
+      const { status, schedule, stats, attendanceContext: context } = await statusRes.json();
       renderStatus(status.checkedIn, status.record, schedule);
+      renderAttendanceContext(context);
       renderStats(stats);
       if (historyRes.ok) {
         const { history } = await historyRes.json();
@@ -235,8 +387,45 @@
     const wasCheckedIn = checkedIn;
     const endpoint = wasCheckedIn ? '/api/checkin/out' : '/api/checkin/in';
 
+    if (!classificationField.hidden && !classificationSelect.value) {
+      window.Swal?.fire({
+        icon: 'warning',
+        title: 'Chưa chọn phân loại',
+        text: `Vui lòng chọn phân loại ${wasCheckedIn ? 'checkout' : 'checkin'}.`,
+        confirmButtonText: 'Đã hiểu'
+      });
+      actionBtn.disabled = false;
+      classificationSelect.focus();
+      return;
+    }
+
+    let confirmedOutsideHours = false;
+    if (!wasCheckedIn && attendanceContext?.requireConfirm) {
+      const confirmation = await window.Swal?.fire({
+        icon: 'warning',
+        title: attendanceContext.isDayOff ? 'Checkin vào ngày nghỉ?' : 'Checkin ngoài giờ?',
+        text: attendanceContext.message,
+        showCancelButton: true,
+        confirmButtonText: 'Vẫn checkin',
+        cancelButtonText: 'Hủy'
+      });
+      if (!confirmation?.isConfirmed) {
+        actionBtn.disabled = false;
+        return;
+      }
+      confirmedOutsideHours = true;
+    }
+
     if (!geoAddress && !geoError) await requestGeo();
+    const imageData = await requestAttendancePhoto(wasCheckedIn);
+    if (!imageData) {
+      actionBtn.disabled = false;
+      return;
+    }
     const payload = {};
+    payload.image_data = imageData;
+    payload.classification_id = Number(classificationSelect?.value) || 0;
+    payload.confirm_outside_hours = confirmedOutsideHours;
     if (geoPosition) {
       payload.latitude  = geoPosition.coords.latitude;
       payload.longitude = geoPosition.coords.longitude;
@@ -244,12 +433,31 @@
     }
 
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
+      const submit = async () => {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return { response, data: await response.json() };
+      };
+      let { response: res, data } = await submit();
+      if (!wasCheckedIn && data.code === 'CONFIRM_OUTSIDE_HOURS') {
+        const confirmation = await window.Swal?.fire({
+          icon: 'warning',
+          title: 'Xác nhận checkin ngoài giờ',
+          text: data.message,
+          showCancelButton: true,
+          confirmButtonText: 'Vẫn checkin',
+          cancelButtonText: 'Hủy'
+        });
+        if (!confirmation?.isConfirmed) {
+          actionBtn.disabled = false;
+          return;
+        }
+        payload.confirm_outside_hours = true;
+        ({ response: res, data } = await submit());
+      }
       if (!res.ok || !data.ok) throw new Error(data.message || 'Thao tác thất bại.');
 
       const _now = new Date();

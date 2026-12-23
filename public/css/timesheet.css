@@ -1,0 +1,50 @@
+.timesheet-page { display: grid; gap: 18px; }
+.timesheet-heading { margin-bottom: 0; }
+.timesheet-filter { display: flex; align-items: end; gap: 9px; }
+.timesheet-filter label { display: grid; gap: 5px; color: #68798f; font-size: 11px; font-weight: 700; }
+.timesheet-filter select { min-width: 105px; height: 39px; padding: 0 10px; border: 1px solid #dfe6ef; border-radius: 8px; background: #fff; color: #34465d; font: inherit; }
+.timesheet-filter button { min-height: 39px; }
+.timesheet-profile { display: flex; align-items: center; gap: 13px; padding: 16px 18px; }
+.timesheet-avatar { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border-radius: 13px; background: linear-gradient(145deg,#4e8be5,#756ac3); color: #fff; font-size: 13px; font-weight: 800; }
+.timesheet-profile > div:nth-child(2) { display: grid; flex: 1; gap: 5px; }
+.timesheet-profile strong { color: #293d57; font-size: 14px; }
+.timesheet-profile span,.timesheet-schedule small { color: #8794a6; font-size: 11px; }
+.timesheet-schedule { display: grid; gap: 5px; text-align: right; }
+.timesheet-stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+.timesheet-stats article { min-width: 0; padding: 16px; border: 1px solid #e7edf4; border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(24,48,78,.035); }
+.timesheet-stats small { display: block; margin-bottom: 8px; color: #8391a4; font-size: 11px; }
+.timesheet-stats strong { color: #263b56; font-size: 24px; }
+.timesheet-stats span { margin-left: 4px; color: #94a0af; font-size: 11px; }
+.timesheet-calendar-panel,.timesheet-table-panel { padding: 18px; }
+.timesheet-panel-header { align-items: flex-start; margin-bottom: 15px; }
+.timesheet-legend { display: flex; flex-wrap: wrap; gap: 11px; color: #718197; font-size: 11px; }
+.timesheet-legend span { display: flex; align-items: center; gap: 5px; }
+.timesheet-legend i { width: 8px; height: 8px; border-radius: 50%; background: #dfe5ec; }
+.timesheet-legend .present { background: #3bb07c; }.timesheet-legend .leave { background: #e6a53c; }.timesheet-legend .weekend { background: #9ba8b8; }
+.timesheet-calendar-weekdays,.timesheet-calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; }
+.timesheet-calendar-weekdays { margin-bottom: 7px; color: #8b98a9; font-size: 11px; font-weight: 800; text-align: center; }
+.timesheet-calendar-day,.timesheet-calendar-blank { min-height: 76px; padding: 9px; border: 1px solid #e8edf3; border-radius: 9px; background: #fff; text-align: left; }
+button.timesheet-calendar-day { cursor: pointer; font: inherit; }
+button.timesheet-calendar-day:hover { border-color: #76a4ed; box-shadow: 0 3px 12px rgba(54,120,229,.11); }
+.timesheet-calendar-day strong,.timesheet-calendar-day span,.timesheet-calendar-day small { display: block; }
+.timesheet-calendar-day strong { color: #344861; font-size: 13px; }.timesheet-calendar-day span { margin-top: 8px; color: #68798f; font-size: 13px; }.timesheet-calendar-day small { margin-top: 4px; color: #9aa6b4; font-size: 13px; }
+.timesheet-calendar-day.present { border-color: #cdebdc; background: #f4fbf7; }.timesheet-calendar-day.leave,.timesheet-calendar-day.holiday { border-color: #f1dfbf; background: #fffaf1; }.timesheet-calendar-day.weekend { background: #f7f9fb; }.timesheet-calendar-day.overtime { border-color: #dcd0f5; background: #faf7ff; }
+.timesheet-calendar-blank { border-color: transparent; background: transparent; }
+.timesheet-table-wrap { margin-top: 14px; overflow-x: auto; }
+.timesheet-table { width: 100%; min-width: 1080px; border-collapse: collapse; }
+.timesheet-table th { padding: 10px; background: #f7f9fc; color: #8592a3; font-size: 13px; text-align: left; }
+.timesheet-table td { padding: 10px; border-bottom: 1px solid #eef2f6; color: #526379; font-size: 13px; }
+.timesheet-table tr.is-weekend td { background: #fafbfc; }
+.timesheet-loading { padding: 34px !important; color: #8c99aa !important; text-align: center; }
+.timesheet-badge { display: inline-flex; padding: 4px 7px; border-radius: 20px; background: #eef2f6; color: #68788d; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.timesheet-badge.present,.timesheet-badge.checkin { background: #e9f8f1; color: #27865f; }.timesheet-badge.checkout { background: #edf4ff; color: #3475d3; }.timesheet-badge.leave,.timesheet-badge.holiday { background: #fff2d9; color: #a96e16; }.timesheet-badge.overtime { background: #f1ebff; color: #7456bd; }.timesheet-badge.absent { background: #fff0f0; color: #b95555; }
+.timesheet-detail-button { margin-left: 5px; padding: 4px 7px; border: 0; border-radius: 6px; background: #edf4ff; color: #3475d3; font: inherit; font-size: 13px; cursor: pointer; }
+.timesheet-modal { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(18,34,54,.52); }
+.timesheet-modal.hidden { display: none; }.timesheet-modal-card { width: min(850px,100%); max-height: 88vh; overflow: auto; padding: 22px; border-radius: 16px; background: #fff; box-shadow: 0 24px 80px rgba(16,34,55,.28); }
+.timesheet-modal-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 15px; border-bottom: 1px solid #edf1f5; }.timesheet-modal-card h2 { margin: 6px 0 0; color: #263b56; font-size: 20px; }
+.timesheet-detail-list { display: grid; gap: 13px; margin-top: 16px; }.timesheet-detail-list article { padding: 15px; border: 1px solid #e8edf3; border-radius: 11px; }.timesheet-detail-list h3 { margin: 0 0 12px; color: #344861; font-size: 13px; }
+.timesheet-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }.timesheet-detail-grid div { display: grid; gap: 4px; }.timesheet-detail-grid small { color: #929eac; font-size: 13px; }.timesheet-detail-grid strong { color: #455970; font-size: 13px; overflow-wrap: anywhere; }
+.timesheet-detail-images { display: flex; gap: 10px; margin-top: 13px; }.timesheet-detail-images figure { margin: 0; }.timesheet-detail-images img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; }.timesheet-detail-images figcaption { margin-top: 4px; color: #8996a7; font-size: 13px; text-align: center; }
+@media(max-width:1000px){.timesheet-stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.timesheet-heading,.timesheet-profile{align-items:flex-start;flex-direction:column}.timesheet-filter{width:100%;flex-wrap:wrap}.timesheet-filter label{flex:1}.timesheet-filter select{width:100%}.timesheet-schedule{text-align:left}.timesheet-stats{grid-template-columns:repeat(2,1fr)}.timesheet-calendar-day{min-height:65px;padding:6px}.timesheet-calendar-day span{font-size:13px}.timesheet-detail-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.timesheet-stats{grid-template-columns:1fr}.timesheet-calendar-weekdays,.timesheet-calendar{gap:3px}.timesheet-calendar-day{min-height:55px}.timesheet-calendar-day small{display:none}.timesheet-legend{display:none}}

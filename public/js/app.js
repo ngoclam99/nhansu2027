@@ -498,6 +498,57 @@ document.querySelector('#login-form')?.addEventListener('submit', async event =>
     else showToast(error.message || 'Không thể kết nối máy chủ.');
   } finally { button.disabled = false; }
 });
+async function handleGoogleCredential(response) {
+  const container = document.querySelector('#google-login');
+  try {
+    const request = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const result = await request.json();
+    if (!request.ok) throw new Error(result.message || 'Không thể đăng nhập bằng Google.');
+    await window.Swal?.fire({
+      toast: true, position: 'top-end', icon: 'success',
+      title: 'Đăng nhập Google thành công!',
+      showConfirmButton: false, timer: 1400, timerProgressBar: true
+    });
+    window.location.assign('/home');
+  } catch (error) {
+    if (container) container.removeAttribute('aria-busy');
+    if (window.Swal) await window.Swal.fire({
+      showCloseButton: true, icon: 'error', title: 'Đăng nhập Google thất bại',
+      text: error.message, confirmButtonText: 'Đóng', buttonsStyling: false,
+      customClass: { confirmButton: 'swal-confirm-button' }
+    });
+    else showToast(error.message);
+  }
+}
+async function initializeGoogleLogin() {
+  const container = document.querySelector('#google-login');
+  if (!container) return;
+  try {
+    const response = await fetch('/api/auth/google/config');
+    const config = await response.json();
+    if (!config.enabled || !config.clientId) {
+      container.innerHTML = '<span class="google-login-status">Đăng nhập Google chưa được cấu hình.</span>';
+      return;
+    }
+    if (!window.google?.accounts?.id) throw new Error('Không tải được dịch vụ đăng nhập Google.');
+    container.replaceChildren();
+    window.google.accounts.id.initialize({ client_id: config.clientId, callback: handleGoogleCredential });
+    window.google.accounts.id.renderButton(container, {
+      type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+      shape: 'rectangular', logo_alignment: 'left', locale: 'vi', width: container.clientWidth
+    });
+  } catch (error) {
+    const status = document.createElement('span');
+    status.className = 'google-login-status';
+    status.textContent = error.message;
+    container.replaceChildren(status);
+  }
+}
+initializeGoogleLogin();
 async function logout() {
   await fetch('/api/logout', { method: 'POST' }).catch(() => {});
   window.history.replaceState(null, '', '/login');

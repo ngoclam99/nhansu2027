@@ -15,3 +15,13 @@
 2026-12-22 20:50:47 +07:00 - classification-management: fixed DataTables pagination selector precedence and increased active/hover button contrast for readable white text.
 2026-12-22 20:53:16 +07:00 - classification-management: displayed Checkin as a green status label and Checkout as a red status label in the DataTable.
 2026-12-22 20:57:37 +07:00 - department-management: shortened the page route to /departments with a legacy redirect and added per-department classification counts plus a detail modal.
+2026-12-22 22:15:00 +07:00 - leave-management: replaced the leave placeholder with admin leave-request management, bulk employee/group/department creation, approval/rejection history, daily request details, DataTables filters, today-off modal, and an unapplied schema migration.
+2026-12-23 08:32:11 +07:00 - Thêm đăng nhập Google, tự động tạo hoặc liên kết tài khoản và hồ sơ nhân viên, kèm migration và cấu hình môi trường.
+2026-12-23 21:04:57 +07:00 - checkin: added work-time and day-off confirmation, department classification validation, open-session locking, and employee home controls.
+2026-12-23 21:19:01 +07:00 - timesheet: added the personal monthly timesheet page, daily aggregation and work calculations, detail API/modal, responsive calendar, and applied the menu migration.
+2026-12-23 22:00:00 +07:00 - timesheet: increased compact page typography to 11px and set timesheet table header and body text to 13px.
+2026-12-23 22:10:00 +07:00 - timesheet: standardized calendar cell labels, hours, status badges, detail controls, and detail modal text at 13px; bumped the page CSS version.
+2026-12-23 22:20:00 +07:00 - employee layout: server-rendered the role-filtered navigation into the employee header so child pages such as /timesheet retain their menu and active state.
+2026-12-23 22:35:00 +07:00 - checkin: required camera photos for employee check-in and check-out, added capture/preview UI, validated and stored compressed JPEG files by user/date, persisted img_start/img_end, and excluded runtime photos from Git.
+2026-12-23 22:45:00 +07:00 - checkin history: displayed check-in and check-out photo thumbnails, added safe legacy path normalization and an enlarged image viewer, and updated responsive table column counts.
+2026-12-23 22:50:00 +07:00 - checkin history: matched the attendance photo viewer width to its image and constrained both popup and image to the viewport to prevent modal overflow.

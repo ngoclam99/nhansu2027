@@ -1,0 +1,76 @@
+<!--layout:dashboard-->
+<!--title:Quản lý nghỉ phép - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/vendor/datatables/dataTables.dataTables.min.css-->
+<!--style:/css/leave-management.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/vendor/jquery/jquery.min.js-->
+<!--script:/vendor/datatables/dataTables.min.js-->
+<!--script:/vendor/datatables/dataTables.dataTables.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=2-->
+<!--script:/js/menu.js?v=4-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/leave-management.js?v=1-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row leave-heading">
+  <div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Quản lý nghỉ phép</h1><p class="muted">Tạo, duyệt và theo dõi đơn nghỉ phép của nhân viên.</p></div>
+  <button class="button-base button-blue" id="leave-add" type="button"><span aria-hidden="true">＋</span><span>Thêm đơn nghỉ</span></button>
+ </div>
+ <section class="leave-stats" aria-label="Thống kê nghỉ phép">
+  <button data-status="0" type="button"><span>Chờ duyệt</span><strong id="leave-stat-pending">0</strong></button>
+  <button data-status="1" type="button"><span>Đã duyệt</span><strong id="leave-stat-approved">0</strong></button>
+  <button data-status="3" type="button"><span>Từ chối</span><strong id="leave-stat-rejected">0</strong></button>
+  <button id="leave-today" type="button"><span>Nghỉ hôm nay</span><strong id="leave-stat-today">0</strong></button>
+ </section>
+ <section class="panel leave-panel">
+  <form class="leave-filters" id="leave-filters">
+   <label>Trạng thái<select id="leave-filter-status"><option value="">Tất cả</option><option value="0">Chờ duyệt</option><option value="1">Đã duyệt</option><option value="3">Từ chối</option></select></label>
+   <label>Phòng ban<select id="leave-filter-department"><option value="">Tất cả phòng ban</option></select></label>
+   <label>Từ ngày<input id="leave-filter-from" type="date"></label>
+   <label>Đến ngày<input id="leave-filter-to" type="date"></label>
+   <button class="button-base button-blue" type="submit">Lọc dữ liệu</button>
+   <button class="button-base button-neutral" id="leave-filter-reset" type="button">Xóa lọc</button>
+  </form>
+  <div class="leave-table-wrap">
+   <table class="leave-table"><thead><tr><th>ID</th><th>Nhân viên</th><th>Phòng ban</th><th>Thời gian nghỉ</th><th>Loại</th><th>Lý do</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="leave-rows"><tr><td colspan="8">Đang tải dữ liệu...</td></tr></tbody></table>
+  </div>
+ </section>
+</main>
+
+<div class="leave-modal hidden" id="leave-editor" role="dialog" aria-modal="true" aria-labelledby="leave-editor-title" aria-hidden="true">
+ <div class="leave-modal-card leave-modal-wide">
+  <header><div><span class="eyebrow eyebrow-blue">ĐƠN NGHỈ PHÉP</span><h2 id="leave-editor-title">Thêm đơn nghỉ</h2></div><button class="icon-button" data-close-leave type="button" aria-label="Đóng">×</button></header>
+  <form id="leave-form">
+   <input id="leave-id" type="hidden">
+   <div class="leave-grid">
+    <label>Phạm vi <span>*</span><select id="leave-scope" required><option value="employee">Nhân viên</option><option value="group">Tổ nhóm</option><option value="department">Phòng ban</option></select></label>
+    <label id="leave-department-wrap">Phòng ban <span>*</span><select id="leave-department"><option value="">-- Chọn phòng ban --</option></select></label>
+    <label id="leave-group-wrap" class="hidden">Tổ nhóm <span>*</span><select id="leave-group"><option value="">-- Chọn tổ nhóm --</option></select></label>
+    <label id="leave-employee-wrap">Nhân viên <span>*</span><select id="leave-employee"><option value="">-- Chọn nhân viên --</option></select></label>
+    <label>Từ ngày <span>*</span><input id="leave-start" required type="date"></label>
+    <label>Đến ngày <span>*</span><input id="leave-end" required type="date"></label>
+    <label>Loại nghỉ <span>*</span><select id="leave-type"><option value="1">Có phép</option><option value="0">Không phép</option></select></label>
+    <label>Buổi nghỉ <span>*</span><select id="leave-session"><option value="0">Cả ngày</option><option value="1">Buổi sáng</option><option value="2">Buổi chiều</option></select></label>
+    <label>Phân loại<select id="leave-classification"><option value="0">Không chọn</option></select></label>
+    <label class="leave-full">Lý do nghỉ <span>*</span><textarea id="leave-title" maxlength="255" required rows="3"></textarea></label>
+    <label class="leave-full">Ghi chú quản trị<textarea id="leave-note" maxlength="1000" rows="2"></textarea></label>
+   </div>
+   <p class="leave-hint" id="leave-bulk-hint"></p>
+   <footer><button class="button-base button-neutral" data-close-leave type="button">Hủy</button><button class="button-base button-blue" type="submit">Lưu đơn nghỉ</button></footer>
+  </form>
+ </div>
+</div>
+
+<div class="leave-modal hidden" id="leave-status-modal" role="dialog" aria-modal="true" aria-labelledby="leave-status-title" aria-hidden="true">
+ <div class="leave-modal-card"><header><div><span class="eyebrow eyebrow-blue">XỬ LÝ ĐƠN</span><h2 id="leave-status-title">Duyệt đơn nghỉ</h2></div><button class="icon-button" data-close-status type="button" aria-label="Đóng">×</button></header><form id="leave-status-form"><input id="leave-status-id" type="hidden"><input id="leave-status-value" type="hidden"><label>Ghi chú quản trị<textarea id="leave-status-note" maxlength="1000" rows="4"></textarea></label><footer><button class="button-base button-neutral" data-close-status type="button">Hủy</button><button class="button-base button-blue" type="submit">Xác nhận</button></footer></form></div>
+</div>
+
+<div class="leave-modal hidden" id="leave-detail-modal" role="dialog" aria-modal="true" aria-labelledby="leave-detail-title" aria-hidden="true">
+ <div class="leave-modal-card leave-modal-wide"><header><div><span class="eyebrow eyebrow-blue">CHI TIẾT</span><h2 id="leave-detail-title">Chi tiết đơn nghỉ</h2></div><button class="icon-button" data-close-detail type="button" aria-label="Đóng">×</button></header><div id="leave-detail-content"></div><footer><button class="button-base button-blue" data-close-detail type="button">Đóng</button></footer></div>
+</div>
+
+<div class="leave-modal hidden" id="leave-today-modal" role="dialog" aria-modal="true" aria-labelledby="leave-today-title" aria-hidden="true">
+ <div class="leave-modal-card leave-modal-wide"><header><div><span class="eyebrow eyebrow-blue">HÔM NAY</span><h2 id="leave-today-title">Nhân viên nghỉ hôm nay</h2></div><button class="icon-button" data-close-today type="button" aria-label="Đóng">×</button></header><div class="leave-today-list" id="leave-today-list"></div><footer><button class="button-base button-blue" data-close-today type="button">Đóng</button></footer></div>
+</div>

@@ -19,6 +19,7 @@ vendor/
 coverage/
 dist/
 build/
+public/uploads/checkin/
 
 # Local editor and operating-system files
 .idea/

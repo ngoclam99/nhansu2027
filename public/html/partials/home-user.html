@@ -1,13 +1,13 @@
 ﻿<!--layout:bare-->
 <!--title:Chấm công — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=43-->
-<!--style:/css/checkin.css?v=6-->
+<!--style:/css/checkin.css?v=10-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=1-->
 <!--script:/js/app.js?v=54-->
-<!--script:/js/checkin.js?v=9-->
+<!--script:/js/checkin.js?v=13-->
 <section aria-label="Trang chấm công nhân viên" class="employee-dashboard" id="employee-dashboard">
  <header class="employee-topbar">
   <a class="brand employee-brand" href="/home">
@@ -64,6 +64,14 @@
      <span class="ci-shift-label">Thời gian làm</span>
      <strong id="ci-duration">--:--:--</strong>
     </div>
+   </div>
+
+   <div class="ci-classification-field" id="ci-classification-field" hidden>
+    <label for="ci-classification" id="ci-classification-label">Phân loại checkin</label>
+    <select id="ci-classification">
+     <option value="">-- Chọn phân loại --</option>
+    </select>
+    <small>Bắt buộc theo cấu hình phòng ban.</small>
    </div>
 
    <button class="ci-action-btn" id="ci-action-btn" type="button" disabled>
@@ -123,7 +131,9 @@
        <tr>
         <th>Ngày</th>
         <th>Vào</th>
+         <th>Ảnh vào</th>
         <th>Ra</th>
+         <th>Ảnh ra</th>
         <th>Thời gian</th>
         <th>Địa điểm</th>
         <th>Trạng thái</th>
@@ -131,7 +141,7 @@
       </thead>
       <tbody id="ci-history-body">
        <tr class="ci-history-loading">
-        <td colspan="6">Đang tải lịch sử...</td>
+         <td colspan="8">Đang tải lịch sử...</td>
        </tr>
       </tbody>
      </table>
@@ -142,3 +152,24 @@
 
  </main>
 </section>
+
+<div class="ci-camera-modal hidden" id="ci-camera-modal" role="dialog" aria-modal="true" aria-labelledby="ci-camera-title">
+ <div class="ci-camera-card" tabindex="-1">
+  <header>
+   <div><span class="ci-camera-eyebrow">XÁC MINH CHẤM CÔNG</span><h2 id="ci-camera-title">Chụp ảnh check-in</h2></div>
+   <button class="ci-camera-close" id="ci-camera-close" type="button" aria-label="Đóng camera">×</button>
+  </header>
+  <div class="ci-camera-stage">
+   <video id="ci-camera-video" autoplay muted playsinline></video>
+   <img class="hidden" id="ci-camera-preview" alt="Ảnh chấm công vừa chụp"/>
+   <canvas class="hidden" id="ci-camera-canvas"></canvas>
+  </div>
+  <p class="ci-camera-message" id="ci-camera-message">Đặt khuôn mặt trong khung hình và chụp ảnh rõ nét.</p>
+  <div class="ci-camera-actions">
+   <button class="button-base button-gray" id="ci-camera-cancel" type="button">Hủy</button>
+   <button class="button-base button-blue" id="ci-camera-capture" type="button">Chụp ảnh</button>
+   <button class="button-base button-gray hidden" id="ci-camera-retake" type="button">Chụp lại</button>
+   <button class="button-base button-green hidden" id="ci-camera-confirm" type="button">Dùng ảnh này</button>
+  </div>
+ </div>
+</div>
