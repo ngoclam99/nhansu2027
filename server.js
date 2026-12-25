@@ -18,12 +18,14 @@ const createDepartmentManagementModel = require('./models/department-management'
 const createClassificationManagementModel = require('./models/classification-management');
 const createLeaveManagementModel = require('./models/leave-management');
 const createTimesheetModel = require('./models/timesheet');
+const createEmployeeLeaveModel = require('./models/employee-leave');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { handleGroupManagement } = require('./routes/group-management');
 const { handleDepartmentManagement } = require('./routes/department-management');
 const { handleClassificationManagement } = require('./routes/classification-management');
 const { handleLeaveManagement } = require('./routes/leave-management');
 const { handleTimesheet } = require('./routes/timesheet');
+const { handleEmployeeLeave } = require('./routes/employee-leave');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation, renderEmployeeNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -42,6 +44,7 @@ const routeFragments = {
   'employee-management': 'employee-management',
   attendance: 'attendance',
   timesheet: 'timesheet',
+  'employee-leave': 'employee-leave',
   leave: 'leave-management',
   payroll: 'payroll',
   reports: 'reports',
@@ -90,6 +93,7 @@ const departmentManagementModel = createDepartmentManagementModel(dbPool);
 const classificationManagementModel = createClassificationManagementModel(dbPool);
 const leaveManagementModel = createLeaveManagementModel(dbPool);
 const timesheetModel = createTimesheetModel(dbPool);
+const employeeLeaveModel = createEmployeeLeaveModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -254,7 +258,7 @@ async function personalizeHtml(html, routeUser, page, pathname) {
   try {
     const menus = await menuModel.listVisibleForRole(routeUser.role);
     if (menus.length) {
-      html = html.replace(/(<nav class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
+      html = html.replace(/(<nav[^>]*class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
       html = html.replace(/(<nav[^>]*class="employee-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderEmployeeNavigation(menus, pathname)}${end}`);
     }
   } catch { /* Keep the static navigation if the menu query is unavailable. */ }
@@ -553,6 +557,18 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/admin/leave-requests')) {
         return await handleLeaveManagement({
           model: leaveManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/employee/leave-requests')) {
+        return await handleEmployeeLeave({
+          model: employeeLeaveModel,
           readSession,
           sendJson,
           readBody,

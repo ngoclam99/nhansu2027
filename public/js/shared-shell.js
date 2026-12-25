@@ -5,6 +5,21 @@
   const accountToggle = document.querySelector('#user-menu-toggle');
   const accountDropdown = document.querySelector('#user-account-dropdown');
   const sidebar = document.querySelector('#sidebar');
+  const employeeDashboard = document.querySelector('#employee-dashboard');
+  const employeeNav = document.querySelector('#employee-nav');
+  const employeeMenuToggle = document.querySelector('#employee-menu-toggle');
+  const employeeMenuClose = document.querySelector('#employee-menu-close');
+  const employeeMenuOverlay = document.querySelector('#employee-menu-overlay');
+  const employeeMenuLogout = document.querySelector('#employee-menu-logout');
+  const setEmployeeMenuOpen = open => {
+    if (!employeeDashboard || !employeeMenuToggle) return;
+    employeeDashboard.classList.toggle('employee-menu-open', open);
+    document.body.classList.toggle('employee-menu-lock', open);
+    employeeMenuToggle.setAttribute('aria-expanded', String(open));
+    employeeMenuToggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    if (open) employeeMenuClose?.focus();
+    else if (document.activeElement === employeeMenuClose) employeeMenuToggle.focus();
+  };
   const setAccountOpen = open => {
     if (!account || !accountToggle || !accountDropdown) return;
     account.classList.toggle('open', open);
@@ -20,6 +35,18 @@
     window.dispatchEvent(new CustomEvent('hrm:logout'));
   });
   document.querySelector('#menu-toggle')?.addEventListener('click', () => sidebar?.classList.toggle('open'));
+  employeeMenuToggle?.addEventListener('click', () => {
+    setEmployeeMenuOpen(!employeeDashboard?.classList.contains('employee-menu-open'));
+  });
+  employeeMenuClose?.addEventListener('click', () => setEmployeeMenuOpen(false));
+  employeeMenuOverlay?.addEventListener('click', () => setEmployeeMenuOpen(false));
+  employeeMenuLogout?.addEventListener('click', () => {
+    setEmployeeMenuOpen(false);
+    window.dispatchEvent(new CustomEvent('hrm:logout'));
+  });
+  employeeNav?.addEventListener('click', event => {
+    if (event.target.closest('a')) setEmployeeMenuOpen(false);
+  });
 
   document.querySelector('.main-nav')?.addEventListener('click', event => {
     const trigger = event.target.closest('.nav-dropdown-trigger');
@@ -46,6 +73,7 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
+    setEmployeeMenuOpen(false);
     setAccountOpen(false);
     document.querySelectorAll('.main-nav .nav-dropdown.open').forEach(item => {
       item.classList.remove('open');

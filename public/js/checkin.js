@@ -22,6 +22,7 @@
   const statDays     = $('stat-days');
   const statHours    = $('stat-hours');
   const statComplete = $('stat-complete');
+  const historyMore = $('ci-history-more');
   const classificationField = $('ci-classification-field');
   const classificationLabel = $('ci-classification-label');
   const classificationSelect = $('ci-classification');
@@ -49,6 +50,8 @@
   let geoError = null;
   let clockInterval = null;
   let attendanceContext = null;
+  let historyRecords = [];
+  let visibleHistoryCount = 5;
   let cameraStream = null;
   let capturedImage = '';
   let cameraResolver = null;
@@ -274,9 +277,14 @@
   }
 
   // ── Render lịch sử ───────────────────────────────────────────
-  function renderHistory(history) {
+  function renderHistory(history, reset = true) {
+    if (reset) {
+      historyRecords = Array.isArray(history) ? history : [];
+      visibleHistoryCount = 5;
+    }
     historyBody.replaceChildren();
-    if (!history || !history.length) {
+    if (!historyRecords.length) {
+      historyMore?.classList.add('hidden');
       const tr = document.createElement('tr');
       const td = document.createElement('td');
       td.colSpan = 8;
@@ -286,7 +294,7 @@
       historyBody.append(tr);
       return;
     }
-    history.forEach(row => {
+    historyRecords.slice(0, visibleHistoryCount).forEach(row => {
       const start = new Date(Number(row.start_time) * 1000);
       const end = row.end_time > 0 ? new Date(Number(row.end_time) * 1000) : null;
       const duration = (row.end_time > 0)
@@ -302,19 +310,32 @@
       const dayLabel = `${dayNames[start.getDay()]} ${start.getDate()}/${start.getMonth()+1}`;
       const checkinImage = renderAttendanceImage(row.img_start, `Ảnh check-in ${dayLabel}`);
       const checkoutImage = renderAttendanceImage(row.img_end, `Ảnh check-out ${dayLabel}`);
+      const timeRange = `${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} - ${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}) : 'Đang ca'}`;
+      const openClass = !end ? ' is-open' : '';
 
       const tr = document.createElement('tr');
+      tr.className = `ci-history-record${openClass}`;
       tr.innerHTML = `
-        <td data-label="Ngày"><strong>${dayLabel}</strong></td>
-        <td data-label="Giờ vào">${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
-        <td data-label="Ảnh vào">${checkinImage}</td>
-        <td data-label="Giờ ra">${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '--'}</td>
-        <td data-label="Ảnh ra">${checkoutImage}</td>
-        <td data-label="Thời gian" style="font-variant-numeric:tabular-nums">${duration}</td>
-        <td data-label="Địa điểm">${renderAddress(row.address, row.location)}</td>
-        <td data-label="Trạng thái">${statusHtml}</td>`;
+        <td class="ci-mobile-summary" colspan="8">
+         <button class="ci-history-toggle" type="button" aria-expanded="${!end}">
+          <span class="ci-history-summary-date">${dayLabel}</span>
+          <span class="ci-history-summary-time">${timeRange}</span>
+          <span class="ci-history-summary-duration">${duration}</span>
+          <span class="ci-history-summary-status">${statusHtml}</span>
+          <span class="ci-history-chevron" aria-hidden="true">⌄</span>
+         </button>
+        </td>
+        <td class="ci-mobile-detail ci-detail-date" data-label="Ngày"><strong>${dayLabel}</strong></td>
+        <td class="ci-mobile-detail" data-label="Giờ vào">${start.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
+        <td class="ci-mobile-detail" data-label="Ảnh vào">${checkinImage}</td>
+        <td class="ci-mobile-detail" data-label="Giờ ra">${end ? end.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '--'}</td>
+        <td class="ci-mobile-detail" data-label="Ảnh ra">${checkoutImage}</td>
+        <td class="ci-mobile-detail" data-label="Thời gian" style="font-variant-numeric:tabular-nums">${duration}</td>
+        <td class="ci-mobile-detail" data-label="Địa điểm">${renderAddress(row.address, row.location)}</td>
+        <td class="ci-mobile-detail" data-label="Trạng thái">${statusHtml}</td>`;
       historyBody.append(tr);
     });
+    historyMore?.classList.toggle('hidden', visibleHistoryCount >= historyRecords.length);
   }
   function escapeHtml(v) { return String(v||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
   function normalizeAttendanceImage(source) {
@@ -344,6 +365,19 @@
     return '<a class="ci-addr ci-addr-link" href="' + mapUrl + '" target="_blank" rel="noopener" title="Xem trên Google Maps">' + icon + label + '</a>';
   }
   historyBody.addEventListener('click', event => {
+    const toggle = event.target.closest('.ci-history-toggle');
+    if (toggle) {
+      const record = toggle.closest('.ci-history-record');
+      const willOpen = !record.classList.contains('is-open');
+      historyBody.querySelectorAll('.ci-history-record.is-open').forEach(item => {
+        if (item === record) return;
+        item.classList.remove('is-open');
+        item.querySelector('.ci-history-toggle')?.setAttribute('aria-expanded', 'false');
+      });
+      record.classList.toggle('is-open', willOpen);
+      toggle.setAttribute('aria-expanded', String(willOpen));
+      return;
+    }
     const button = event.target.closest('[data-attendance-image]');
     if (!button) return;
     window.Swal?.fire({
@@ -355,6 +389,10 @@
       confirmButtonText: 'Đóng',
       customClass: { popup: 'ci-photo-popup', image: 'ci-photo-large' }
     });
+  });
+  historyMore?.addEventListener('click', () => {
+    visibleHistoryCount += 5;
+    renderHistory(historyRecords, false);
   });
 
   // ── Load dữ liệu ban đầu ──────────────────────────────────────

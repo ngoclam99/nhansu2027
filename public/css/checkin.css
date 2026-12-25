@@ -248,6 +248,8 @@
 }
 .ci-history-table tbody tr:last-child td { border-bottom: none; }
 .ci-history-table tbody tr:hover td { background: #fbfcfe; }
+.ci-mobile-summary { display: none; }
+.ci-history-more { display: none; }
 .ci-history-loading td { text-align: center; color: #8898ae; padding: 32px !important; }
 
 /* Status pills */
@@ -316,12 +318,25 @@
   .ci-history-table { min-width: 0; display: block; }
   .ci-history-table thead { display: none; }
   .ci-history-table tbody { display: grid; gap: 11px; }
-  .ci-history-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; border: 1px solid #e7edf4; border-radius: 11px; background: #fff; }
-  .ci-history-table tbody td { display: flex; min-width: 0; min-height: 48px; padding: 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .ci-history-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: 1px solid #e7edf4; border-radius: 11px; background: #fff; overflow: hidden; }
+  .ci-history-table tbody td { min-width: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .ci-history-table tbody td.ci-mobile-detail { display: none; min-height: 48px; padding: 8px 12px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+  .ci-history-table tbody tr.is-open td.ci-mobile-detail { display: flex; }
   .ci-history-table tbody td::before { content: attr(data-label); color: #8795a8; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .35px; }
-  .ci-history-table tbody td:first-child,.ci-history-table tbody td:nth-last-child(2),.ci-history-table tbody td:last-child { grid-column: 1/-1; }
-  .ci-history-table tbody td:first-child { min-height: 36px; padding-bottom: 7px; border-bottom: 1px solid #edf1f5; flex-direction: row; align-items: center; justify-content: space-between; }
-  .ci-history-table tbody td:first-child::before { content: 'Ngày'; }
+  .ci-history-table tbody td.ci-mobile-summary { display: block; grid-column: 1/-1; height: auto; padding: 0; }
+  .ci-mobile-summary::before { content: none!important; }
+  .ci-history-toggle { display: grid; grid-template-columns: auto minmax(0,1fr) auto; grid-template-areas: 'date time chevron' 'status duration chevron'; align-items: center; gap: 5px 10px; width: 100%; min-height: 68px; padding: 11px 12px; border: 0; background: #fff; color: #263b56; text-align: left; cursor: pointer; }
+  .ci-history-toggle:focus-visible { outline: 3px solid rgba(54,120,229,.25); outline-offset: -3px; }
+  .ci-history-summary-date { grid-area: date; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .ci-history-summary-time { grid-area: time; min-width: 0; color: #53677f; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ci-history-summary-duration { grid-area: duration; color: #78899e; font-size: 11px; text-align: right; }
+  .ci-history-summary-status { grid-area: status; }
+  .ci-history-summary-status .ci-pill { padding: 3px 7px; font-size: 10px; }
+  .ci-history-chevron { grid-area: chevron; color: #7d8da1; font-size: 20px; transition: transform .18s; }
+  .ci-history-record.is-open .ci-history-chevron { transform: rotate(180deg); }
+  .ci-history-record.is-open .ci-history-toggle { background: #f8fbff; border-bottom: 1px solid #e8eef5; }
+  .ci-detail-date { display: none!important; }
+  .ci-history-table tbody td:nth-last-child(2),.ci-history-table tbody td:last-child { grid-column: 1/-1; }
   .ci-history-table tbody td:nth-last-child(2) { border-top: 1px solid #f0f3f7; }
   .ci-addr { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; }
   .ci-photo-button { width: 64px; height: 48px; }
@@ -330,6 +345,8 @@
   .ci-history-loading td::before { content: none!important; }
   .ci-no-data { display: block!important; padding: 30px 12px!important; }
   .ci-no-data::before { content: none!important; }
+  .ci-history-more { display: block; width: calc(100% - 24px); min-height: 42px; margin: 0 12px 12px; border: 1px solid #dce6f2; border-radius: 9px; background: #f6f9fd; color: #3474d1; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .ci-history-more.hidden { display: none; }
   .ci-camera-modal { padding: 8px; }
   .ci-camera-card { max-height: calc(100dvh - 16px); padding: 14px; }
   .ci-camera-stage { max-height: 52dvh; }

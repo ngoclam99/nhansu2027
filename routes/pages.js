@@ -41,7 +41,13 @@
     '/timesheet': {
         key: 'timesheet',
         title: 'Bảng chấm công',
-        description: 'Xem bảng công, số giờ làm và phân loại chấm công theo tháng.'
+        description: 'Theo dõi bảng công, số giờ làm và phân loại chấm công theo tháng.'
+    },
+    '/my-leave': {
+        key: 'employee-leave',
+        title: 'Xin nghỉ phép',
+        description: 'Tạo và theo dõi đơn xin nghỉ phép cá nhân.',
+        role: 'employee'
     },
     '/leave': {
         key: 'leave',

@@ -1,0 +1,64 @@
+<!--layout:dashboard-->
+<!--title:Xin nghỉ phép - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=47-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/employee-leave.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=3-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=5-->
+<!--script:/js/employee-leave.js?v=1-->
+<main class="dashboard-content route-content employee-leave-page" id="employee-leave-page">
+ <div class="welcome-row employee-leave-heading">
+  <div>
+   <div class="eyebrow eyebrow-blue">NGHỈ PHÉP CÁ NHÂN</div>
+   <h1>Xin nghỉ phép</h1>
+   <p class="muted">Tạo và theo dõi các đơn xin nghỉ của bạn.</p>
+  </div>
+  <button class="button-base button-blue" id="employee-leave-add" type="button">+ Tạo đơn xin nghỉ</button>
+ </div>
+
+ <section class="employee-leave-stats" aria-label="Thống kê đơn xin nghỉ">
+  <article><span>Chờ duyệt</span><strong id="employee-leave-pending">0</strong></article>
+  <article><span>Đã duyệt</span><strong id="employee-leave-approved">0</strong></article>
+  <article><span>Từ chối</span><strong id="employee-leave-rejected">0</strong></article>
+ </section>
+
+ <section class="panel employee-leave-list" aria-labelledby="employee-leave-list-title">
+  <header>
+   <div><h2 id="employee-leave-list-title">Đơn xin nghỉ của tôi</h2><p class="muted">Các đơn mới nhất được hiển thị trước.</p></div>
+  </header>
+  <div class="employee-leave-table-wrap">
+   <table>
+    <thead><tr><th>Thời gian nghỉ</th><th>Loại nghỉ</th><th>Lý do</th><th>Số ngày</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody id="employee-leave-rows"><tr><td colspan="6">Đang tải dữ liệu...</td></tr></tbody>
+   </table>
+  </div>
+  <div class="employee-leave-cards" id="employee-leave-cards"></div>
+ </section>
+</main>
+
+<div class="employee-leave-modal hidden" id="employee-leave-editor" role="dialog" aria-modal="true" aria-labelledby="employee-leave-editor-title">
+ <div class="employee-leave-dialog">
+  <header><div><span class="eyebrow eyebrow-blue">ĐƠN XIN NGHỈ</span><h2 id="employee-leave-editor-title">Tạo đơn xin nghỉ</h2></div><button class="icon-button" data-close-employee-leave type="button" aria-label="Đóng">×</button></header>
+  <form id="employee-leave-form">
+   <input id="employee-leave-id" type="hidden">
+   <div class="employee-leave-form-grid">
+    <label>Ngày bắt đầu<input id="employee-leave-start" type="date" required></label>
+    <label>Ngày kết thúc<input id="employee-leave-end" type="date" required></label>
+    <label>Loại nghỉ<select id="employee-leave-type" required><option value="1">Nghỉ có phép</option><option value="0">Nghỉ không lương</option></select></label>
+    <label>Thời gian<select id="employee-leave-session" required><option value="0">Cả ngày</option><option value="1">Buổi sáng</option><option value="2">Buổi chiều</option></select></label>
+   </div>
+   <label class="employee-leave-reason">Lý do<textarea id="employee-leave-title" maxlength="255" rows="4" required placeholder="Nhập lý do xin nghỉ"></textarea></label>
+   <div class="employee-leave-actions"><button class="button-base button-neutral" data-close-employee-leave type="button">Hủy</button><button class="button-base button-blue" type="submit">Gửi đơn</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="employee-leave-modal hidden" id="employee-leave-detail" role="dialog" aria-modal="true" aria-labelledby="employee-leave-detail-title">
+ <div class="employee-leave-dialog employee-leave-detail-dialog">
+  <header><h2 id="employee-leave-detail-title">Chi tiết đơn xin nghỉ</h2><button class="icon-button" data-close-employee-leave type="button" aria-label="Đóng">×</button></header>
+  <dl id="employee-leave-detail-content"></dl>
+  <div class="employee-leave-actions"><button class="button-base button-neutral" data-close-employee-leave type="button">Đóng</button></div>
+ </div>
+</div>

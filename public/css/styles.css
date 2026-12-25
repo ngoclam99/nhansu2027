@@ -348,8 +348,34 @@ body.modal-open{overflow:hidden}
 .employee-nav-link.active{background:#edf4ff;color:#2358b0}
 .employee-nav-icon{width:16px;height:16px;flex:none}
 .employee-nav-icon svg{width:16px;height:16px;display:block}
+.employee-menu-toggle,.employee-menu-brand,.employee-menu-close,.employee-menu-overlay,.employee-menu-logout{display:none}
 @media(max-width:860px){.employee-nav-label{display:none}.employee-nav-link{padding:0 10px;gap:0}}
-@media(max-width:600px){.employee-nav{display:none}}
+@media(max-width:600px){
+  body.employee-menu-lock{overflow:hidden}
+  .employee-topbar .employee-brand{order:1}
+  .employee-topbar .employee-top-actions{order:2;margin-left:auto}
+  .employee-topbar .employee-menu-toggle{order:3}
+  .employee-menu-toggle{display:grid;place-content:center;gap:4px;width:42px;height:42px;flex:none;padding:0;border:0;border-radius:10px;background:#edf4ff;cursor:pointer}
+  .employee-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:#326fc9}
+  .employee-nav{position:fixed;z-index:82;inset:0 auto 0 0;display:flex;width:min(82vw,320px);height:100dvh;padding:72px 14px 20px;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;background:#fff;box-shadow:18px 0 45px rgba(19,42,70,.2);transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
+  .employee-menu-open .employee-nav{transform:translateX(0);visibility:visible}
+  .employee-nav-link{width:100%;height:46px;padding:0 13px;gap:11px;font-size:14px}
+  .employee-nav-label{display:inline;overflow:hidden;text-overflow:ellipsis}
+  .employee-nav-icon,.employee-nav-icon svg{width:18px;height:18px}
+  .employee-menu-brand{position:fixed;z-index:84;top:12px;left:16px;align-items:center;gap:9px;color:#26364c;text-decoration:none}
+  .employee-menu-brand .brand-mark{width:40px;height:40px;border-radius:12px}
+  .employee-menu-brand .brand-name{display:grid;gap:3px;color:#26364c;line-height:1.05}
+  .employee-menu-brand .brand-name strong{font-size:16px}
+  .employee-menu-brand .brand-name small{color:#8795a8;font-size:9px;font-weight:400}
+  .employee-menu-open .employee-menu-brand{display:flex}
+  .employee-menu-close{position:fixed;z-index:84;top:14px;left:min(calc(82vw - 52px),268px);place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:#f0f4f8;color:#52667f;font-size:26px;line-height:1;cursor:pointer}
+  .employee-menu-open .employee-menu-close{display:grid}
+  .employee-topbar .employee-logout{display:none}
+  .employee-menu-logout{position:fixed;z-index:84;left:14px;bottom:16px;align-items:center;gap:9px;width:min(calc(82vw - 28px),292px);min-height:46px;padding:0 14px;border:0;border-radius:10px;background:#fff2f2;color:#bd3f43;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+  .employee-menu-open .employee-menu-logout{display:flex}
+  .employee-menu-overlay{position:fixed;z-index:81;inset:0;width:100%;height:100%;border:0;background:rgba(15,30,49,.48);cursor:pointer}
+  .employee-menu-open .employee-menu-overlay{display:block}
+}
 
 /* ── Employee sub-pages (attendance, leave…) ──────────────────── */
 .employee-dashboard .dashboard-content{width:min(1220px,calc(100% - 48px));margin:0 auto;padding:32px 0 24px;box-sizing:border-box}

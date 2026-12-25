@@ -1,15 +1,18 @@
 ﻿<!--layout:bare-->
 <!--title:Chấm công — HRM Quản lý nhân sự-->
-<!--style:/css/styles.css?v=43-->
-<!--style:/css/checkin.css?v=11-->
+<!--style:/css/styles.css?v=47-->
+<!--style:/css/checkin.css?v=12-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
-<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/shared-shell.js?v=3-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=1-->
 <!--script:/js/app.js?v=54-->
-<!--script:/js/checkin.js?v=14-->
+<!--script:/js/checkin.js?v=15-->
 <section aria-label="Trang chấm công nhân viên" class="employee-dashboard" id="employee-dashboard">
  <header class="employee-topbar">
+   <button class="employee-menu-toggle" id="employee-menu-toggle" type="button" aria-controls="employee-nav" aria-expanded="false" aria-label="Mở menu">
+    <span></span><span></span><span></span>
+   </button>
   <a class="brand employee-brand" href="/home">
    <span class="brand-mark">H</span>
    <span class="brand-name">
@@ -18,6 +21,12 @@
    </span>
   </a>
   <nav aria-label="Điều hướng nhân viên" class="employee-nav" id="employee-nav"></nav>
+   <a class="employee-menu-brand" href="/home" aria-label="HRM - Quản lý nhân sự">
+    <span class="brand-mark">H</span>
+    <span class="brand-name"><strong>HRM</strong><small>Quản lý nhân sự</small></span>
+   </a>
+   <button class="employee-menu-close" id="employee-menu-close" type="button" aria-label="Đóng menu">×</button>
+   <button class="employee-menu-logout" id="employee-menu-logout" type="button">↪ Đăng xuất</button>
   <div class="employee-top-actions">
    <span class="employee-role">NHÂN VIÊN</span>
    <span class="avatar employee-avatar">NA</span>
@@ -25,6 +34,7 @@
    <button class="employee-logout" id="employee-logout">Đăng xuất</button>
   </div>
  </header>
+ <button class="employee-menu-overlay" id="employee-menu-overlay" type="button" aria-label="Đóng menu"></button>
  <main class="ci-layout">
 
   <!-- ── Cột trái: Clock + nút checkin ── -->
@@ -146,6 +156,7 @@
       </tbody>
      </table>
     </div>
+    <button class="ci-history-more hidden" id="ci-history-more" type="button">Xem thêm 5 phiên</button>
    </div>
 
   </section>

@@ -1,63 +1,59 @@
 <!--layout:dashboard-->
 <!--title:Bảng chấm công - HRM Quản lý nhân sự-->
-<!--style:/css/styles.css?v=43-->
+<!--style:/css/styles.css?v=47-->
 <!--style:/css/responsive.css?v=1-->
-<!--style:/css/timesheet.css?v=2-->
-<!--script:/js/shared-shell.js?v=1-->
+<!--style:/css/timesheet.css?v=9-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=3-->
 <!--script:/js/permissions.js?v=1-->
-<!--script:/js/menu.js?v=2-->
-<!--script:/js/timesheet.js?v=1-->
+<!--script:/js/menu.js?v=5-->
+<!--script:/js/timesheet.js?v=9-->
 <main class="dashboard-content route-content timesheet-page" id="timesheet-page">
- <div class="welcome-row timesheet-heading">
-  <div>
-   <div class="eyebrow eyebrow-blue">CHẤM CÔNG CÁ NHÂN</div>
-   <h1>Bảng chấm công</h1>
-   <p class="muted">Theo dõi ngày công, thời gian làm việc và phân loại theo tháng.</p>
-  </div>
+ <section class="panel timesheet-filter-panel">
   <form class="timesheet-filter" id="timesheet-filter">
-   <label>Tháng<select id="timesheet-month" name="month"></select></label>
-   <label>Năm<select id="timesheet-year" name="year"></select></label>
-   <button class="button-base button-blue" type="submit">Xem bảng công</button>
+   <label class="timesheet-admin-filter">Phòng ban<select id="timesheet-department"><option value="0">Tất cả phòng ban</option></select></label>
+   <label class="timesheet-admin-filter">Tổ/Nhóm<select id="timesheet-group"><option value="0">Tất cả tổ/nhóm</option></select></label>
+   <label>Tháng<select id="timesheet-month"></select></label>
+   <label>Năm<select id="timesheet-year"></select></label>
+   <label class="timesheet-admin-filter">Trạng thái<select id="timesheet-status"><option value="1">Hoạt động</option><option value="0">Không hoạt động</option></select></label>
+   <div class="timesheet-filter-actions"><button class="button-base button-blue" type="submit">Tìm kiếm</button><button class="button-base button-green" id="timesheet-export" type="button">Xuất Excel</button></div>
   </form>
- </div>
-
- <section class="timesheet-profile panel" aria-label="Thông tin nhân viên">
-  <div class="timesheet-avatar" id="timesheet-avatar">NV</div>
-  <div><strong id="timesheet-name">Đang tải...</strong><span id="timesheet-meta">-</span></div>
-  <div class="timesheet-schedule"><small>Lịch làm việc</small><strong id="timesheet-schedule">--:-- - --:--</strong></div>
  </section>
 
- <section class="timesheet-stats" aria-label="Tổng hợp bảng công">
-  <article><small>Tổng số công</small><strong id="timesheet-working-days">0</strong><span>công</span></article>
-  <article><small>Tổng giờ làm</small><strong id="timesheet-working-hours">0</strong><span>giờ</span></article>
-  <article><small>Ngày có chấm công</small><strong id="timesheet-attendance-days">0</strong><span>ngày</span></article>
-  <article><small>Tổng đi muộn</small><strong id="timesheet-late-minutes">0</strong><span>phút</span></article>
-  <article><small>Ngày không chấm công</small><strong id="timesheet-absent-days">0</strong><span>ngày</span></article>
- </section>
+ <header class="timesheet-title-block">
+  <h1>BẢNG CHẤM CÔNG</h1>
+  <p id="timesheet-period">Tháng -- năm ----</p>
+ </header>
 
- <section class="panel timesheet-calendar-panel">
-  <div class="panel-header timesheet-panel-header">
-   <div><h2 id="timesheet-calendar-title">Lịch chấm công</h2><p class="muted" id="timesheet-symbols">Chưa có ký hiệu checkout.</p></div>
-   <div class="timesheet-legend"><span><i class="present"></i>Có công</span><span><i class="leave"></i>Nghỉ</span><span><i class="weekend"></i>Cuối tuần</span></div>
-  </div>
-  <div class="timesheet-calendar-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
-  <div class="timesheet-calendar" id="timesheet-calendar"></div>
- </section>
+ <section class="timesheet-loading" id="timesheet-loading"><span></span><strong>Đang lấy dữ liệu bảng chấm công...</strong></section>
 
- <section class="panel timesheet-table-panel">
-  <div class="panel-header"><div><h2 id="timesheet-table-title">Bảng công chi tiết</h2><p class="muted">Bấm “Chi tiết” để xem toàn bộ phiên trong ngày.</p></div></div>
-  <div class="timesheet-table-wrap">
-   <table class="timesheet-table">
-    <thead><tr><th>Ngày</th><th>Thứ</th><th>Giờ vào</th><th>Giờ ra</th><th>Checkin</th><th>Checkout</th><th>Tổng giờ</th><th>Số công</th><th>Đi muộn</th><th>Trạng thái</th></tr></thead>
-    <tbody id="timesheet-rows"><tr><td colspan="10" class="timesheet-loading">Đang tải bảng công...</td></tr></tbody>
+ <section class="timesheet-content hidden" id="timesheet-content">
+  <div class="timesheet-top-scroll"><div id="timesheet-top-scroll-content"></div></div>
+  <div class="timesheet-table-wrap" id="timesheet-table-wrap">
+   <table class="timesheet-matrix" id="timesheet-matrix">
+    <thead id="timesheet-head"></thead>
+    <tbody id="timesheet-body"></tbody>
    </table>
   </div>
+ </section>
+
+ <section class="panel timesheet-legend hidden" id="timesheet-legend">
+  <h2>Chú thích ký hiệu:</h2>
+  <h3>Ký hiệu phân loại theo phòng ban:</h3>
+  <div class="timesheet-legend-summary"><span>Tóm tắt ký hiệu được sử dụng trong tháng:</span><div id="timesheet-legend-items"></div></div>
+  <div class="timesheet-legend-departments" id="timesheet-legend-departments"></div>
+ </section>
+
+ <section class="timesheet-signatures hidden" id="timesheet-signatures">
+  <div><strong>Người chấm công</strong><span>(Ký, ghi rõ họ tên)</span></div>
+  <div><strong>Tổng giám đốc</strong><span>(Ký, ghi rõ họ tên)</span></div>
  </section>
 </main>
 
 <div class="timesheet-modal hidden" id="timesheet-detail-modal" role="dialog" aria-modal="true" aria-labelledby="timesheet-detail-title">
  <div class="timesheet-modal-card">
   <header><div><span class="eyebrow eyebrow-blue">CHI TIẾT CHẤM CÔNG</span><h2 id="timesheet-detail-title">Chi tiết ngày</h2></div><button class="icon-button" id="timesheet-detail-close" type="button" aria-label="Đóng">×</button></header>
+  <div class="timesheet-detail-summary" id="timesheet-detail-summary"></div>
   <div class="timesheet-detail-list" id="timesheet-detail-list"></div>
  </div>
 </div>

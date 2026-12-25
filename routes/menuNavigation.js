@@ -21,6 +21,7 @@ const routeByKey = {
     'classification-management': '/classifications/manage',
     attendance: '/attendance',
     timesheet: '/timesheet',
+    'employee-leave': '/my-leave',
     leave: '/leave',
     payroll: '/payroll',
     reports: '/reports',
@@ -88,7 +89,7 @@ function renderMenuNavigation(menus, pathname) {
     const accountMenu = menus.find((menu) => {
         return menu.menu_key === 'settings-account';
     });
-    const peopleKeys = new Set(['employees', 'employee-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'timesheet', 'leave', 'work-schedule']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'timesheet', 'employee-leave', 'leave', 'work-schedule']);
     const peopleMenus = roots.filter((menu) => peopleKeys.has(menu.menu_key));
     const rendered = new Set();
     const parts = [];
