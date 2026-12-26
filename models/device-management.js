@@ -17,6 +17,10 @@ module.exports = function createDeviceManagementModel(dbPool) {
                 (parent_id, menu_key, label, route, icon_key, permission, sort_order, is_visible)
                 SELECT NULL, 'device-management', 'Quản lý thiết bị MCC', '/devices', 'clock', 'admin', 39, 1
                 WHERE NOT EXISTS (SELECT 1 FROM hrm_menus WHERE menu_key = 'device-management' LIMIT 1)`);
+            await dbPool.execute(`INSERT INTO hrm_menus
+                (parent_id, menu_key, label, route, icon_key, permission, sort_order, is_visible)
+                SELECT NULL, 'zkteco-control', 'Điều khiển máy ZKTeco', '/devices/zk-control', 'clock', 'admin', 40, 1
+                WHERE NOT EXISTS (SELECT 1 FROM hrm_menus WHERE menu_key = 'zkteco-control' LIMIT 1)`);
         },
 
         async list() {
@@ -31,6 +35,13 @@ module.exports = function createDeviceManagementModel(dbPool) {
             const [rows] = await dbPool.execute(`SELECT id, device_name, device_ip, resolved_ip,
                 device_port, device_type, sync_enabled, get_user, notes, status, is_active,
                 connection_status, last_seen, created_at, updated_at
+                FROM hrm_api_attendance_devices WHERE id = ? LIMIT 1`, [id]);
+            return rows[0] || null;
+        },
+
+        async findConnection(id) {
+            const [rows] = await dbPool.execute(`SELECT id, device_name, device_ip, resolved_ip,
+                device_port, device_password, device_type, is_active
                 FROM hrm_api_attendance_devices WHERE id = ? LIMIT 1`, [id]);
             return rows[0] || null;
         },

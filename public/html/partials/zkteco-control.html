@@ -1,0 +1,29 @@
+<!--layout:dashboard-->
+<!--title:Điều khiển máy ZKTeco - HRM-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/zkteco-control.css?v=2-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=5-->
+<!--script:/js/menu.js?v=9-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/zkteco-control.js?v=1-->
+<main class="dashboard-content route-content zk-page" id="route-page">
+ <div class="welcome-row zk-heading"><div><div class="eyebrow eyebrow-blue">THIẾT BỊ CHẤM CÔNG</div><h1>Điều khiển máy ZKTeco</h1><p class="muted">Kết nối trực tiếp bằng node-zklib để đọc và điều khiển thiết bị.</p></div></div>
+ <section class="panel zk-device-bar"><label>Thiết bị ZKTeco<select id="zk-device"><option value="">Chọn thiết bị</option></select></label><div id="zk-device-detail"><span>Chưa chọn thiết bị</span></div><button class="button-base button-blue" id="zk-info" type="button">Kết nối &amp; đọc thông tin</button></section>
+ <section class="zk-actions">
+  <button data-action="users" type="button"><strong>Người dùng</strong><span>Lấy danh sách user trên máy</span></button>
+  <button data-action="attendances" type="button"><strong>Chấm công</strong><span>Lấy toàn bộ lịch sử ghi nhận</span></button>
+  <button data-action="realtime" type="button"><strong>Realtime 10 giây</strong><span>Chờ dữ liệu mới từ thiết bị</span></button>
+  <button data-action="enable" type="button"><strong>Bật thiết bị</strong><span>Cho phép thao tác trên máy</span></button>
+  <button class="warning" data-action="disable" type="button"><strong>Tạm khóa thiết bị</strong><span>Ngăn thao tác trong thời gian xử lý</span></button>
+  <button class="danger" data-action="clear-attendance" type="button"><strong>Xóa log chấm công</strong><span>Thao tác không thể hoàn tác</span></button>
+ </section>
+ <section class="panel zk-result-panel">
+  <div class="zk-result-head"><div><h2 id="zk-result-title">Kết quả</h2><p class="muted" id="zk-result-summary">Chọn thiết bị và thao tác cần thực hiện.</p></div><div class="zk-result-tools"><input id="zk-search" placeholder="Tìm trong kết quả..."><button class="button-base button-neutral hidden" id="zk-export-users" type="button">Xuất user</button><button class="button-base button-neutral hidden" id="zk-export-attendance" type="button">Xuất chấm công</button></div></div>
+  <div class="zk-info-grid hidden" id="zk-info-grid"></div>
+  <div class="zk-table-wrap"><table><thead id="zk-head"></thead><tbody id="zk-body"><tr><td class="zk-empty">Chưa có dữ liệu.</td></tr></tbody></table></div>
+  <div class="zk-pagination" id="zk-pagination"></div>
+ </section>
+</main>

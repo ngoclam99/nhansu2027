@@ -317,6 +317,7 @@ INSERT IGNORE INTO `hrm_menus` (`menu_key`,`label`,`route`,`icon_key`,`permissio
 ('attendance','Cháº¥m cÃ´ng','#attendance','clock','all',30),
 ('tag-mcc','Quản lý booking caddy','/tag-mcc','clock','admin',38),
 ('device-management','Quản lý thiết bị MCC','/devices','clock','admin',39),
+('zkteco-control','Điều khiển máy ZKTeco','/devices/zk-control','clock','admin',40),
 ('leave','Quản lý nghỉ phép','/leave','calendar','admin',40),
 ('payroll','LÆ°Æ¡ng & phÃºc lá»£i','#payroll','wallet','admin',50),
 ('reports','BÃ¡o cÃ¡o','#reports','chart','admin',60),

@@ -96,7 +96,8 @@
     $('#device-id').value = state.editing || '';
     $('#device-modal-title').textContent = state.editing ? 'Sửa thiết bị MCC' : 'Thêm thiết bị MCC';
     $('#device-name').value = device?.device_name || '';
-    $('#device-type').value = device?.device_type || 'ZKTeco';
+    const type = String(device?.device_type || 'ZKTeco');
+    $('#device-type').value = type.toLowerCase() === 'zkteco' ? 'ZKTeco' : type;
     $('#device-host').value = device?.device_ip || '';
     $('#device-port').value = device?.device_port || 4370;
     $('#device-password').value = '';

@@ -24,6 +24,7 @@ const createEmployeeRecordsModel = require('./models/employee-records');
 const createEmployeeProfileModel = require('./models/employee-profile');
 const createTagMccModel = require('./models/tag-mcc');
 const createDeviceManagementModel = require('./models/device-management');
+const createZktecoService = require('./services/zkteco-service');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { handleGroupManagement } = require('./routes/group-management');
 const { handleDepartmentManagement } = require('./routes/department-management');
@@ -36,6 +37,7 @@ const { handleEmployeeRecords } = require('./routes/employee-records');
 const { handleEmployeeProfile } = require('./routes/employee-profile');
 const { handleTagMcc } = require('./routes/tag-mcc');
 const { handleDeviceManagement } = require('./routes/device-management');
+const { handleZktecoControl } = require('./routes/zkteco-control');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation, renderEmployeeNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -73,7 +75,8 @@ const routeFragments = {
   'employee-records': 'employee-records',
   'employee-profile': 'employee-profile',
   'tag-mcc': 'tag-mcc',
-  'device-management': 'device-management'
+  'device-management': 'device-management',
+  'zkteco-control': 'zkteco-control'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -113,6 +116,7 @@ const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
 const employeeProfileModel = createEmployeeProfileModel(dbPool);
 const tagMccModel = createTagMccModel(dbPool);
 const deviceManagementModel = createDeviceManagementModel(dbPool);
+const zktecoService = createZktecoService();
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -606,6 +610,19 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/admin/devices')) {
         return await handleDeviceManagement({
           model: deviceManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/admin/zk-control')) {
+        return await handleZktecoControl({
+          model: deviceManagementModel,
+          service: zktecoService,
           readSession,
           sendJson,
           readBody,

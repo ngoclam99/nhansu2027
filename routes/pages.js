@@ -28,6 +28,12 @@
         description: 'Quản lý máy chấm công, kết nối và cấu hình đồng bộ dữ liệu.',
         role: 'admin'
     },
+    '/devices/zk-control': {
+        key: 'zkteco-control',
+        title: 'Điều khiển máy ZKTeco',
+        description: 'Đọc dữ liệu và điều khiển trực tiếp thiết bị bằng node-zklib.',
+        role: 'admin'
+    },
     '/groups/manage': {
         key: 'group-management',
         title: 'Quản lý tổ nhóm',
