@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  const query = new URLSearchParams(window.location.search);
+  const embedded = query.get('embedded') === '1';
+  if (embedded) document.body.classList.add('zk-embedded');
   const $ = selector => document.querySelector(selector);
   const state = { devices: [], rows: [], filtered: [], page: 1, pageSize: 25, type: '' };
 
@@ -17,7 +20,7 @@
     return String(value);
   }
   function label(key) {
-    const labels = { uid: 'UID', userId: 'Mã MCC', userid: 'Mã MCC', name: 'Họ tên', role: 'Quyền', password: 'Mật khẩu', recordTime: 'Thời gian', timestamp: 'Thời gian', state: 'Trạng thái', type: 'Loại', ip: 'IP' };
+    const labels = { uid: 'UID', userId: 'Mã MCC', userid: 'Mã MCC', deviceUserId: 'Mã MCC', userSn: 'UID', name: 'Họ tên', fullName: 'Họ tên', role: 'Quyền', password: 'Mật khẩu', recordTime: 'Thời gian', timestamp: 'Thời gian', checkAction: 'Lượt chấm', syncStatus: 'Lưu CSDL', syncMessage: 'Kết quả xử lý', deviceName: 'Thiết bị', state: 'Trạng thái', type: 'Loại', ip: 'IP' };
     return labels[key] || key.replaceAll('_', ' ');
   }
   function columns() { return [...new Set(state.filtered.flatMap(row => Object.keys(row || {})))].slice(0, 14); }
@@ -29,7 +32,8 @@
     keys.forEach(key => { const th = document.createElement('th'); th.textContent = label(key); headerRow.append(th); }); head.append(headerRow);
     const pages = Math.ceil(state.filtered.length / state.pageSize); state.page = Math.min(Math.max(state.page, 1), pages);
     state.filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize).forEach(item => {
-      const row = document.createElement('tr'); keys.forEach(key => { const cell = document.createElement('td'); cell.textContent = stringify(item[key]); row.append(cell); }); body.append(row);
+      const row = document.createElement('tr');
+      keys.forEach(key => { const cell = document.createElement('td'); cell.textContent = stringify(item[key]); row.append(cell); }); body.append(row);
     });
     const pagination = $('#zk-pagination'); pagination.replaceChildren();
     const start = Math.max(1, state.page - 2), end = Math.min(pages, state.page + 2);
@@ -61,29 +65,80 @@
       if (action === 'info') renderInfo(data.result);
       else if (action === 'users') setRows('users', data.result.data, 'Người dùng trên máy');
       else if (action === 'attendances') setRows('attendances', data.result.data, 'Lịch sử chấm công');
-      else if (action === 'realtime') setRows('realtime', data.result.data, 'Log realtime trong 10 giây');
-      else Swal.fire({ icon: 'success', title: action === 'enable' ? 'Đã bật thiết bị' : action === 'disable' ? 'Đã tạm khóa thiết bị' : 'Đã xóa log chấm công', timer: 1600, showConfirmButton: false });
+      else {
+        const title = action === 'enable'
+          ? 'Đã bật thiết bị'
+          : action === 'disable'
+            ? 'Đã tạm khóa thiết bị'
+            : action === 'sync-time'
+              ? 'Đã đồng bộ thời gian'
+              : 'Đã xóa log chấm công';
+        const text = action === 'sync-time' ? `Thời gian đã đặt: ${data.result.deviceTime}` : '';
+        Swal.fire({ icon: 'success', title, text, timer: 2200, showConfirmButton: false });
+      }
     } catch (error) { Swal.fire({ icon: 'error', title: 'Thao tác thất bại', text: error.message }); }
     finally { document.querySelectorAll('.zk-actions button,#zk-info').forEach(item => { item.disabled = false; }); if (button && previous !== undefined) button.innerHTML = previous; }
   }
 
-  async function dangerous(action, button) {
-    if (action === 'disable') {
-      const result = await Swal.fire({ icon: 'warning', title: 'Tạm khóa thiết bị?', text: 'Thiết bị sẽ không cho phép thao tác trực tiếp cho tới khi được bật lại.', showCancelButton: true, confirmButtonText: 'Tạm khóa', cancelButtonText: 'Hủy' });
-      if (result.isConfirmed) run(action, button, { confirm: true }); return;
+  async function protectedAction(action, button) {
+    const names = {
+      enable: 'Bật thiết bị',
+      disable: 'Tạm khóa thiết bị',
+      'clear-attendance': 'Xóa log chấm công',
+      'sync-time': 'Đồng bộ thời gian'
+    };
+    const passwordPrompt = await Swal.fire({
+      icon: action === 'clear-attendance' ? 'warning' : 'question',
+      title: names[action],
+      text: 'Nhập mật khẩu điều khiển được cấu hình trong file .env.',
+      input: 'password',
+      inputAttributes: { autocomplete: 'current-password' },
+      showCancelButton: true,
+      confirmButtonText: 'Xác nhận',
+      cancelButtonText: 'Hủy',
+      preConfirm: value => String(value || '').trim() || Swal.showValidationMessage('Vui lòng nhập mật khẩu.')
+    });
+    if (!passwordPrompt.isConfirmed) return;
+    const extra = { control_password: passwordPrompt.value };
+    if (action === 'disable') extra.confirm = true;
+    if (action === 'clear-attendance') {
+      const confirmation = await Swal.fire({
+        icon: 'warning',
+        title: 'Xóa toàn bộ log chấm công?',
+        text: 'Nhập chính xác XOA DU LIEU CHAM CONG. Dữ liệu trên máy không thể phục hồi.',
+        input: 'text',
+        showCancelButton: true,
+        confirmButtonText: 'Xóa dữ liệu',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: '#dc3545',
+        preConfirm: value => value === 'XOA DU LIEU CHAM CONG' || Swal.showValidationMessage('Nội dung xác nhận chưa chính xác.')
+      });
+      if (!confirmation.isConfirmed) return;
+      extra.confirm_text = confirmation.value;
     }
-    const result = await Swal.fire({ icon: 'warning', title: 'Xóa toàn bộ log chấm công?', text: 'Nhập chính xác XOA DU LIEU CHAM CONG để xác nhận. Dữ liệu trên máy không thể phục hồi.', input: 'text', showCancelButton: true, confirmButtonText: 'Xóa dữ liệu', cancelButtonText: 'Hủy', confirmButtonColor: '#dc3545', preConfirm: value => value === 'XOA DU LIEU CHAM CONG' || Swal.showValidationMessage('Nội dung xác nhận chưa chính xác.') });
-    if (result.isConfirmed) run(action, button, { confirm_text: result.value });
+    run(action, button, extra);
   }
 
   async function loadDevices() {
     const data = await api('/api/admin/zk-control/devices'); state.devices = data.devices;
     const select = $('#zk-device'); select.replaceChildren(new Option('Chọn thiết bị', ''));
     state.devices.forEach(device => select.append(new Option(`${device.device_name} (${device.device_ip}:${device.device_port})`, device.id)));
+    const requestedId = Number(query.get('device')) || 0;
+    if (requestedId && state.devices.some(device => Number(device.id) === requestedId)) {
+      select.value = String(requestedId);
+      select.dispatchEvent(new Event('change'));
+      if (embedded) $('#zk-info').click();
+    }
   }
-  $('#zk-device').addEventListener('change', () => { const device = state.devices.find(item => Number(item.id) === currentId()); $('#zk-device-detail').textContent = device ? `${device.device_type} · ${device.device_ip}:${device.device_port} · ${Number(device.is_active) ? 'Đang kích hoạt' : 'Đã vô hiệu'}` : 'Chưa chọn thiết bị'; });
+  $('#zk-device').addEventListener('change', () => {
+    const device = state.devices.find(item => Number(item.id) === currentId());
+    $('#zk-device-detail').textContent = device ? `${device.device_type} · ${device.device_ip}:${device.device_port} · ${Number(device.is_active) ? 'Đang kích hoạt' : 'Đã vô hiệu'}` : 'Chưa chọn thiết bị';
+  });
   $('#zk-info').addEventListener('click', event => run('info', event.currentTarget));
-  document.querySelectorAll('.zk-actions [data-action]').forEach(button => button.addEventListener('click', () => ['disable', 'clear-attendance'].includes(button.dataset.action) ? dangerous(button.dataset.action, button) : run(button.dataset.action, button)));
+  document.querySelectorAll('.zk-actions [data-action]').forEach(button => button.addEventListener('click', () => {
+    if (['enable', 'disable', 'clear-attendance', 'sync-time'].includes(button.dataset.action)) protectedAction(button.dataset.action, button);
+    else run(button.dataset.action, button);
+  }));
   $('#zk-search').addEventListener('input', event => { const term = event.target.value.trim().toLocaleLowerCase('vi'); state.filtered = term ? state.rows.filter(row => Object.values(row).some(value => stringify(value).toLocaleLowerCase('vi').includes(term))) : state.rows; state.page = 1; renderTable(); });
   $('#zk-export-users').addEventListener('click', () => { if (currentId()) window.location.assign(`/api/admin/zk-control/${currentId()}/export?type=users`); });
   $('#zk-export-attendance').addEventListener('click', () => { if (currentId()) window.location.assign(`/api/admin/zk-control/${currentId()}/export?type=attendances`); });

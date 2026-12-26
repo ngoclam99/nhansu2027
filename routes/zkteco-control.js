@@ -1,6 +1,14 @@
 'use strict';
 
 const ExcelJS = require('exceljs');
+const crypto = require('node:crypto');
+
+function passwordMatches(provided, expected) {
+    if (!expected) return false;
+    const providedHash = crypto.createHash('sha256').update(String(provided || ''), 'utf8').digest();
+    const expectedHash = crypto.createHash('sha256').update(String(expected), 'utf8').digest();
+    return crypto.timingSafeEqual(providedHash, expectedHash);
+}
 
 function isZkteco(device) {
     return String(device?.device_type || '').toLowerCase() === 'zkteco';
@@ -36,17 +44,24 @@ function worksheetFromRows(workbook, title, rows) {
     return sheet;
 }
 
-async function handleZktecoControl({ model, service, readSession, sendJson, readBody, url, req, res }) {
+async function handleZktecoControl({ model, service, realtimeModel, controlPassword, readSession, sendJson, readBody, url, req, res }) {
     const user = readSession(req);
     if (!user) return sendJson(res, 401, { ok: false });
     if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền điều khiển máy ZKTeco.' });
     const pathname = url.pathname;
     const actionMatch = pathname.match(/^\/api\/admin\/zk-control\/(\d+)\/action$/);
     const exportMatch = pathname.match(/^\/api\/admin\/zk-control\/(\d+)\/export$/);
+    const recordsMatch = pathname.match(/^\/api\/admin\/zk-control\/(\d+)\/records$/);
 
     if (req.method === 'GET' && pathname === '/api/admin/zk-control/devices') {
         const devices = (await model.list()).filter(isZkteco);
         return sendJson(res, 200, { ok: true, devices });
+    }
+    if (req.method === 'GET' && recordsMatch) {
+        const device = await model.findConnection(Number(recordsMatch[1]));
+        if (!requireDevice(device, sendJson, res)) return;
+        const rows = await realtimeModel.recent(device.id, Number(url.searchParams.get('limit')) || 50);
+        return sendJson(res, 200, { ok: true, rows });
     }
     if (req.method === 'GET' && exportMatch) {
         const device = await model.findConnection(Number(exportMatch[1]));
@@ -69,15 +84,24 @@ async function handleZktecoControl({ model, service, readSession, sendJson, read
         if (!requireDevice(device, sendJson, res)) return;
         const body = await readBody(req);
         const action = String(body.action || '');
+        const protectedActions = new Set(['enable', 'disable', 'clear-attendance', 'sync-time']);
+        if (protectedActions.has(action)) {
+            if (!controlPassword) {
+                return sendJson(res, 503, { ok: false, message: 'Chưa cấu hình ZK_CONTROL_PASSWORD trong file .env.' });
+            }
+            if (!passwordMatches(body.control_password, controlPassword)) {
+                return sendJson(res, 403, { ok: false, message: 'Mật khẩu điều khiển thiết bị không chính xác.' });
+            }
+        }
         try {
             let result;
             if (action === 'info') result = await service.getInfo(device);
             else if (action === 'users') result = await service.getUsers(device);
             else if (action === 'attendances') result = await service.getAttendances(device);
-            else if (action === 'realtime') result = await service.collectRealtime(device, Number(body.duration) || 10000);
             else if (action === 'enable') result = await service.enable(device);
             else if (action === 'disable' && body.confirm === true) result = await service.disable(device);
             else if (action === 'clear-attendance' && body.confirm_text === 'XOA DU LIEU CHAM CONG') result = await service.clearAttendance(device);
+            else if (action === 'sync-time') result = await service.syncTime(device);
             else return sendJson(res, 400, { ok: false, message: 'Lệnh không hợp lệ hoặc chưa được xác nhận đúng.' });
             await model.updateConnection(device.id, true);
             return sendJson(res, 200, { ok: true, action, result });

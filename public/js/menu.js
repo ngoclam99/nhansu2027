@@ -27,7 +27,7 @@
         'account-management': '/accounts'
     };
 
-    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'zkteco-control', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-leave', 'leave']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-leave', 'leave']);
 
     function createNavIcon(iconKey, className = 'nav-icon') {
         const paths = {
@@ -159,7 +159,7 @@
     function renderNavigation(menus, role, nav) {
         const permissions = window.HRMPermissions;
         const allowedMenus = menus.filter((menu) => {
-            return permissions.canAccessPermission(menu.permission, role);
+            return menu.menu_key !== 'zkteco-control' && permissions.canAccessPermission(menu.permission, role);
         });
         const roots = allowedMenus.filter((menu) => {
             return !menu.parent_id && menu.menu_key !== 'settings-account';

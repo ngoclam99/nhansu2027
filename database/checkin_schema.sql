@@ -248,7 +248,8 @@ CREATE TABLE IF NOT EXISTS `hrm_api_mcc_data` (
   `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`), KEY `idx_mcc_user_time` (`user_id`,`timestamp`),
   KEY `idx_mcc_api_user_time` (`userid_api`,`timestamp`), KEY `idx_mcc_device_time` (`device_id`,`timestamp`),
-  KEY `idx_mcc_sync_status` (`sync_status`)
+  KEY `idx_mcc_sync_status` (`sync_status`),
+  UNIQUE KEY `uniq_mcc_realtime_event` (`device_id`,`user_id`,`timestamp`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Fields added by bulk import and MCC management screens.
@@ -317,7 +318,6 @@ INSERT IGNORE INTO `hrm_menus` (`menu_key`,`label`,`route`,`icon_key`,`permissio
 ('attendance','Cháº¥m cÃ´ng','#attendance','clock','all',30),
 ('tag-mcc','Quản lý booking caddy','/tag-mcc','clock','admin',38),
 ('device-management','Quản lý thiết bị MCC','/devices','clock','admin',39),
-('zkteco-control','Điều khiển máy ZKTeco','/devices/zk-control','clock','admin',40),
 ('leave','Quản lý nghỉ phép','/leave','calendar','admin',40),
 ('payroll','LÆ°Æ¡ng & phÃºc lá»£i','#payroll','wallet','admin',50),
 ('reports','BÃ¡o cÃ¡o','#reports','chart','admin',60),

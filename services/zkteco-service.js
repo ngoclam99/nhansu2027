@@ -1,6 +1,7 @@
 'use strict';
 
 const ZKLib = require('node-zklib');
+const { COMMANDS } = require('node-zklib/constants');
 
 module.exports = function createZktecoService() {
     const busyDevices = new Set();
@@ -47,6 +48,24 @@ module.exports = function createZktecoService() {
         };
     }
 
+    function deviceTimeBuffer(date) {
+        const encoded = (((((date.getFullYear() - 2000) * 12 + date.getMonth()) * 31
+            + date.getDate() - 1) * 24 + date.getHours()) * 60 + date.getMinutes()) * 60
+            + date.getSeconds();
+        if (!Number.isInteger(encoded) || encoded < 0 || encoded > 0xFFFFFFFF) {
+            throw new Error('Thời gian hiện tại nằm ngoài phạm vi thiết bị ZKTeco hỗ trợ.');
+        }
+        const buffer = Buffer.alloc(4);
+        buffer.writeUInt32LE(encoded, 0);
+        return buffer;
+    }
+
+    function localDateTime(date) {
+        const pad = value => String(value).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
+            + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
     return {
         async getInfo(device) {
             return withDevice(device, async (zk, connection) => ({
@@ -75,12 +94,18 @@ module.exports = function createZktecoService() {
         async clearAttendance(device) {
             return withDevice(device, async zk => { await zk.clearAttendanceLog(); return { success: true }; });
         },
-        async collectRealtime(device, durationMs = 10000) {
-            return withDevice(device, async (zk, connection) => {
-                const data = [];
-                await zk.getRealTimeLogs(record => data.push(record));
-                await new Promise(resolve => setTimeout(resolve, Math.min(Math.max(durationMs, 3000), 20000)));
-                return { connection, data };
+        async syncTime(device) {
+            return withDevice(device, async zk => {
+                const now = new Date();
+                let disabled = false;
+                try {
+                    await zk.disableDevice();
+                    disabled = true;
+                    await zk.executeCmd(COMMANDS.CMD_SET_TIME, deviceTimeBuffer(now));
+                } finally {
+                    if (disabled) await zk.enableDevice();
+                }
+                return { success: true, deviceTime: localDateTime(now) };
             });
         }
     };

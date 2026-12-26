@@ -86,12 +86,12 @@ function renderMenuNavigation(menus, pathname) {
     }
 
     const roots = menus.filter((menu) => {
-        return !menu.parent_id && menu.menu_key !== 'settings-account';
+        return !menu.parent_id && !['settings-account', 'zkteco-control'].includes(menu.menu_key);
     });
     const accountMenu = menus.find((menu) => {
         return menu.menu_key === 'settings-account';
     });
-    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'zkteco-control', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-leave', 'leave', 'work-schedule']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-leave', 'leave', 'work-schedule']);
     const peopleMenus = roots.filter((menu) => peopleKeys.has(menu.menu_key));
     const rendered = new Set();
     const parts = [];

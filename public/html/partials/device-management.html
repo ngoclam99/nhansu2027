@@ -2,21 +2,21 @@
 <!--title:Quản lý thiết bị MCC - HRM-->
 <!--style:/css/styles.css?v=44-->
 <!--style:/css/responsive.css?v=1-->
-<!--style:/css/device-management.css?v=1-->
+<!--style:/css/device-management.css?v=4-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=4-->
 <!--script:/js/menu.js?v=8-->
 <!--script:/js/app.js?v=58-->
-<!--script:/js/device-management.js?v=1-->
+<!--script:/js/device-management.js?v=6-->
 <main class="dashboard-content route-content device-page" id="route-page">
  <div class="welcome-row device-heading">
   <div><div class="eyebrow eyebrow-blue">HỆ THỐNG CHẤM CÔNG</div><h1>Quản lý thiết bị MCC</h1><p class="muted">Quản lý máy chấm công, kết nối mạng và cấu hình đồng bộ dữ liệu.</p></div>
-  <button class="button-base button-blue" id="device-add" type="button">＋ Thêm thiết bị</button>
+  <button class="button-base button-blue device-main-button" id="device-add" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Thêm thiết bị</span></button>
  </div>
  <div class="device-stats" id="device-stats"></div>
  <section class="panel device-panel">
-  <div class="device-toolbar"><div><h2>Danh sách thiết bị</h2><p class="muted" id="device-count">Đang tải...</p></div><button class="button-base button-neutral" id="device-refresh" type="button">Làm mới</button></div>
+  <div class="device-toolbar"><div><h2>Danh sách thiết bị</h2><p class="muted" id="device-count">Đang tải...</p></div><button class="button-base device-refresh-button" id="device-refresh" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg><span>Làm mới</span></button></div>
   <div class="device-table-wrap"><table><thead><tr><th>#</th><th>Thiết bị</th><th>Loại</th><th>IP/Domain</th><th>Port</th><th>Cấu hình</th><th>Kết nối</th><th>Lần cuối</th><th>Thao tác</th></tr></thead><tbody id="device-body"></tbody></table></div>
  </section>
 </main>
@@ -32,8 +32,26 @@
     <label>Mật khẩu thiết bị<input id="device-password" maxlength="100" type="password"><small>Khi sửa, để trống nếu không đổi mật khẩu.</small></label>
     <label class="device-notes">Ghi chú<textarea id="device-notes" maxlength="5000" rows="3"></textarea></label>
    </div>
-   <div class="device-switches"><label><input id="device-active" type="checkbox" checked><span>Kích hoạt thiết bị</span></label><label><input id="device-sync" type="checkbox" checked><span>Đồng bộ tự động</span></label><label><input id="device-users" type="checkbox"><span>Lấy người dùng từ MCC</span></label></div>
    <div class="device-form-actions"><button class="button-base button-neutral" data-close type="button">Hủy</button><button class="button-base button-blue" type="submit">Lưu thiết bị</button></div>
   </form>
+ </div>
+</div>
+<div class="device-control-modal hidden" id="device-control-modal" role="dialog" aria-modal="true" aria-labelledby="device-control-title">
+ <div class="device-control-card">
+  <div class="device-control-head"><div><h2 id="device-control-title">Xem thiết bị</h2><p id="device-control-address"></p></div><button aria-label="Đóng" data-control-close type="button">×</button></div>
+  <div class="device-control-content">
+   <div class="device-control-status"><div><strong id="device-control-state">Đang tải trạng thái...</strong><span id="device-control-message">Kết nối trực tiếp bằng node-zklib</span></div><button class="button-base button-blue" data-control-action="info" type="button">Kết nối &amp; đọc thông tin</button></div>
+   <div class="device-control-actions">
+    <button data-control-action="users" type="button"><strong>Người dùng</strong><span>Lấy danh sách user trên máy</span></button>
+    <button data-control-action="attendances" type="button"><strong>Chấm công</strong><span>Lấy toàn bộ lịch sử ghi nhận</span></button>
+    <button class="time" data-control-action="sync-time" type="button"><strong>Đồng bộ thời gian</strong><span>Đặt giờ MCC bằng thời gian hiện tại</span></button>
+    <button class="danger" data-control-action="clear-attendance" type="button"><strong>Xóa log chấm công</strong><span>Thao tác không thể hoàn tác</span></button>
+   </div>
+   <section class="device-control-result">
+    <div class="device-control-result-head"><div><h3 id="device-control-result-title">Kết quả</h3><p id="device-control-result-summary">Chọn thao tác cần thực hiện.</p></div><input id="device-control-search" placeholder="Tìm trong kết quả..."></div>
+    <div class="device-control-info hidden" id="device-control-info"></div>
+    <div class="device-control-table"><table><thead id="device-control-table-head"></thead><tbody id="device-control-table-body"><tr><td class="device-empty">Chưa có dữ liệu.</td></tr></tbody></table></div>
+   </section>
+  </div>
  </div>
 </div>

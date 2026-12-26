@@ -43,6 +43,7 @@ Mặc định server chạy cổng `3000`. Có thể đổi bằng biến `PORT`
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Cơ sở dữ liệu và thông tin đăng nhập MySQL |
 | `DB_CHARSET` | Bộ ký tự kết nối; mặc định `utf8mb4` |
 | `SESSION_SECRET` | Khóa ký cookie phiên, tối thiểu 32 ký tự |
+| `ZK_CONTROL_PASSWORD` | Mật khẩu xác nhận các thao tác điều khiển, xóa log và đồng bộ thời gian máy ZKTeco |
 | `COOKIE_SECURE` | Đặt `true` khi phục vụ qua HTTPS |
 | `GOOGLE_CLIENT_ID` | Web Client ID của Google Identity Services; để trống để tắt đăng nhập Google |
 | `GOOGLE_ALLOWED_DOMAIN` | Domain Google Workspace được phép đăng nhập; để trống để chấp nhận Gmail và mọi Workspace |

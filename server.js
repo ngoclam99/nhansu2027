@@ -24,6 +24,7 @@ const createEmployeeRecordsModel = require('./models/employee-records');
 const createEmployeeProfileModel = require('./models/employee-profile');
 const createTagMccModel = require('./models/tag-mcc');
 const createDeviceManagementModel = require('./models/device-management');
+const createZktecoRealtimeModel = require('./models/zkteco-realtime');
 const createZktecoService = require('./services/zkteco-service');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { handleGroupManagement } = require('./routes/group-management');
@@ -116,7 +117,9 @@ const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
 const employeeProfileModel = createEmployeeProfileModel(dbPool);
 const tagMccModel = createTagMccModel(dbPool);
 const deviceManagementModel = createDeviceManagementModel(dbPool);
+const zktecoRealtimeModel = createZktecoRealtimeModel(dbPool);
 const zktecoService = createZktecoService();
+const zktecoControlPassword = String(process.env.ZK_CONTROL_PASSWORD || '');
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -623,6 +626,8 @@ const server = http.createServer(async (req, res) => {
         return await handleZktecoControl({
           model: deviceManagementModel,
           service: zktecoService,
+          realtimeModel: zktecoRealtimeModel,
+          controlPassword: zktecoControlPassword,
           readSession,
           sendJson,
           readBody,
@@ -1014,9 +1019,18 @@ Promise.all([
   tagMccModel.ensureSchema(),
   deviceManagementModel.ensureMenu()
 ])
-  .then(() => server.listen(port, host, () => console.log(`${appName} đang chạy tại http://${host}:${port}`)))
+  .then(() => server.listen(port, host, () => {
+    console.log(`${appName} đang chạy tại http://${host}:${port}`);
+  }))
   .catch(error => {
     console.error('[Database initialization error]', error);
     process.exitCode = 1;
   });
+
+async function shutdown() {
+  server.close(() => dbPool.end().finally(() => process.exit(0)));
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
 
