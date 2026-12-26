@@ -1,0 +1,43 @@
+<!--layout:dashboard-->
+<!--title:Quản lý booking caddy - HRM-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/tag-mcc.css?v=2-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=3-->
+<!--script:/js/menu.js?v=7-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/tag-mcc.js?v=1-->
+<main class="dashboard-content route-content tag-page" id="route-page">
+ <div class="welcome-row tag-heading">
+  <div><div class="eyebrow eyebrow-blue">QUẢN LÝ CHẤM CÔNG</div><h1>Quản lý booking caddy</h1><p class="muted">Thiết lập tag check-in và check-out theo phòng ban, tổ nhóm hoặc nhân viên.</p></div>
+ </div>
+ <form id="tag-form">
+  <input id="tag-id" type="hidden">
+  <div class="tag-config-grid">
+   <section class="panel tag-card"><div class="tag-card-head"><span>1</span><div><h2>Phòng ban</h2><p>Chọn đơn vị và tổ/nhóm.</p></div></div>
+    <label>Phòng ban *<select id="tag-department" required><option value="">Chọn phòng ban</option></select></label>
+    <div class="tag-selection-head"><strong>Tổ/Nhóm</strong><label><input id="tag-groups-all" type="checkbox"> Chọn tất cả</label></div>
+    <div class="tag-check-list" id="tag-groups"><p class="tag-empty">Chọn phòng ban để tải tổ/nhóm.</p></div>
+   </section>
+   <section class="panel tag-card"><div class="tag-card-head"><span>2</span><div><h2>Tags</h2><p>Chọn ký hiệu ghi nhận.</p></div></div>
+    <label>Tag check-in *<select id="tag-checkin" required><option value="">Chọn tag check-in</option></select></label>
+    <label>Tag check-out *<select id="tag-checkout" required><option value="">Chọn tag check-out</option></select></label>
+    <div class="tag-date-grid"><label>Ngày bắt đầu *<input id="tag-start" type="date" required></label><label>Ngày kết thúc<input id="tag-end" type="date"></label></div>
+   </section>
+   <section class="panel tag-card"><div class="tag-card-head"><span>3</span><div><h2>Áp dụng cho</h2><p>Xác định phạm vi sử dụng.</p></div></div>
+    <div class="tag-scopes"><label><input name="tag-scope" type="radio" value="department" checked> Toàn bộ phòng ban</label><label><input name="tag-scope" type="radio" value="groups"> Các nhóm đã chọn</label><label><input name="tag-scope" type="radio" value="employees"> Nhân viên cụ thể</label></div>
+    <div class="tag-employees hidden" id="tag-employees-section"><input id="tag-employee-search" placeholder="Tìm theo tên hoặc mã nhân viên...">
+     <div class="tag-selection-head"><strong>Nhân viên</strong><label><input id="tag-employees-all" type="checkbox"> Chọn tất cả</label></div>
+     <div class="tag-check-list" id="tag-employees"></div>
+    </div>
+   </section>
+  </div>
+  <div class="tag-form-actions"><button class="button-base button-neutral hidden" id="tag-cancel" type="button">Hủy sửa</button><button class="button-base button-blue" id="tag-save" type="submit">Lưu cấu hình</button></div>
+ </form>
+ <section class="panel tag-list-panel">
+  <div class="tag-list-head"><div><h2>Danh sách cấu hình tag</h2><p class="muted" id="tag-count">Đang tải...</p></div><button class="button-base button-neutral" id="tag-refresh" type="button">Làm mới</button></div>
+  <div class="tag-table-wrap"><table><thead><tr><th>Phòng ban</th><th>Phạm vi</th><th>Tag check-in</th><th>Tag check-out</th><th>Thời gian áp dụng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="tag-body"></tbody></table></div>
+ </section>
+</main>

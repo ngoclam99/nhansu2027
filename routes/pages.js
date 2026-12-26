@@ -5,14 +5,27 @@
         description: 'Tổng quan hoạt động nhân sự của doanh nghiệp.'
     },
     '/employees': {
-        key: 'employees',
-        title: 'Nhân viên',
-        description: 'Danh sách hồ sơ và thông tin nhân viên.'
-    },
-    '/employees/manage': {
         key: 'employee-management',
-        title: 'Quáº£n lÃ½ nhÃ¢n viÃªn',
-        description: 'Danh sÃ¡ch vÃ  há»“ sÆ¡ nhÃ¢n viÃªn.',
+        title: 'Quản lý nhân viên',
+        description: 'Danh sách và hồ sơ nhân viên.',
+        role: 'admin'
+    },
+    '/employee-records': {
+        key: 'employee-records',
+        title: 'Khen thưởng - kỷ luật',
+        description: 'Quản lý quyết định khen thưởng và kỷ luật nhân viên.',
+        role: 'admin'
+    },
+    '/tag-mcc': {
+        key: 'tag-mcc',
+        title: 'Quản lý booking caddy',
+        description: 'Thiết lập tag check-in và check-out theo phòng ban, tổ nhóm hoặc nhân viên.',
+        role: 'admin'
+    },
+    '/devices': {
+        key: 'device-management',
+        title: 'Quản lý thiết bị MCC',
+        description: 'Quản lý máy chấm công, kết nối và cấu hình đồng bộ dữ liệu.',
         role: 'admin'
     },
     '/groups/manage': {

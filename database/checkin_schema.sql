@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS `hrm_employee_profiles` (
   `birthday` date DEFAULT NULL, `department_id` int NOT NULL DEFAULT 0,
   `group_id` int NOT NULL DEFAULT 0, `position` varchar(255) NOT NULL DEFAULT '',
   `phone` varchar(50) NOT NULL DEFAULT '', `mcc_id` varchar(100) NOT NULL DEFAULT '',
-  `starting_date` date DEFAULT NULL, `notes` text DEFAULT NULL,
+  `starting_date` date DEFAULT NULL, `notes` text DEFAULT NULL, `work_history` text DEFAULT NULL,
   `add_to_mcc_devices` tinyint(1) NOT NULL DEFAULT 0, `sync_to_mcc` tinyint(1) NOT NULL DEFAULT 0,
   `mcc_device_ids` text DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -196,6 +196,13 @@ CREATE TABLE IF NOT EXISTS `hrm_record_categories` (
   `icon` varchar(100) NOT NULL DEFAULT '', `weight` int NOT NULL DEFAULT 0,
   `status` tinyint NOT NULL DEFAULT 1, PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `hrm_record_categories` (`title`, `description`, `color`, `icon`, `weight`, `status`)
+SELECT 'Khen thưởng', 'Quyết định khen thưởng nhân viên', '#16a34a', 'award', 10, 1
+WHERE NOT EXISTS (SELECT 1 FROM `hrm_record_categories` WHERE `title` = 'Khen thưởng');
+INSERT INTO `hrm_record_categories` (`title`, `description`, `color`, `icon`, `weight`, `status`)
+SELECT 'Kỷ luật', 'Quyết định kỷ luật nhân viên', '#dc2626', 'warning', 20, 1
+WHERE NOT EXISTS (SELECT 1 FROM `hrm_record_categories` WHERE `title` = 'Kỷ luật');
 
 CREATE TABLE IF NOT EXISTS `hrm_api_attendance_devices` (
   `id` int NOT NULL AUTO_INCREMENT, `device_name` varchar(255) NOT NULL DEFAULT '',
@@ -308,6 +315,8 @@ INSERT IGNORE INTO `hrm_menus` (`menu_key`,`label`,`route`,`icon_key`,`permissio
 ('employees','NhÃ¢n viÃªn','#employees','users','admin',20),
 ('employee-management','Quản lý nhân viên','/employees/manage','users','admin',25),
 ('attendance','Cháº¥m cÃ´ng','#attendance','clock','all',30),
+('tag-mcc','Quản lý booking caddy','/tag-mcc','clock','admin',38),
+('device-management','Quản lý thiết bị MCC','/devices','clock','admin',39),
 ('leave','Quản lý nghỉ phép','/leave','calendar','admin',40),
 ('payroll','LÆ°Æ¡ng & phÃºc lá»£i','#payroll','wallet','admin',50),
 ('reports','BÃ¡o cÃ¡o','#reports','chart','admin',60),

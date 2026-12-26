@@ -1,0 +1,39 @@
+<!--layout:dashboard-->
+<!--title:Quản lý thiết bị MCC - HRM-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/device-management.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=4-->
+<!--script:/js/menu.js?v=8-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/device-management.js?v=1-->
+<main class="dashboard-content route-content device-page" id="route-page">
+ <div class="welcome-row device-heading">
+  <div><div class="eyebrow eyebrow-blue">HỆ THỐNG CHẤM CÔNG</div><h1>Quản lý thiết bị MCC</h1><p class="muted">Quản lý máy chấm công, kết nối mạng và cấu hình đồng bộ dữ liệu.</p></div>
+  <button class="button-base button-blue" id="device-add" type="button">＋ Thêm thiết bị</button>
+ </div>
+ <div class="device-stats" id="device-stats"></div>
+ <section class="panel device-panel">
+  <div class="device-toolbar"><div><h2>Danh sách thiết bị</h2><p class="muted" id="device-count">Đang tải...</p></div><button class="button-base button-neutral" id="device-refresh" type="button">Làm mới</button></div>
+  <div class="device-table-wrap"><table><thead><tr><th>#</th><th>Thiết bị</th><th>Loại</th><th>IP/Domain</th><th>Port</th><th>Cấu hình</th><th>Kết nối</th><th>Lần cuối</th><th>Thao tác</th></tr></thead><tbody id="device-body"></tbody></table></div>
+ </section>
+</main>
+<div class="device-modal hidden" id="device-modal" role="dialog" aria-modal="true" aria-labelledby="device-modal-title">
+ <div class="device-modal-card">
+  <div class="device-modal-head"><div><h2 id="device-modal-title">Thêm thiết bị MCC</h2><p>Nhập thông tin kết nối của máy chấm công.</p></div><button aria-label="Đóng" data-close type="button">×</button></div>
+  <form id="device-form"><input id="device-id" type="hidden">
+   <div class="device-form-grid">
+    <label>Tên thiết bị *<input id="device-name" maxlength="255" required></label>
+    <label>Loại thiết bị<select id="device-type"><option>ZKTeco</option><option>Hikvision</option><option>Dahua</option><option>Suprema</option></select></label>
+    <label class="device-host-field">IP hoặc domain *<span class="device-input-action"><input id="device-host" maxlength="253" placeholder="192.168.1.100 hoặc mcc.example.com" required><button class="button-base button-neutral" id="device-resolve" type="button">Resolve IP</button></span><small id="device-resolved"></small></label>
+    <label>Port *<input id="device-port" max="65535" min="1" type="number" value="4370" required></label>
+    <label>Mật khẩu thiết bị<input id="device-password" maxlength="100" type="password"><small>Khi sửa, để trống nếu không đổi mật khẩu.</small></label>
+    <label class="device-notes">Ghi chú<textarea id="device-notes" maxlength="5000" rows="3"></textarea></label>
+   </div>
+   <div class="device-switches"><label><input id="device-active" type="checkbox" checked><span>Kích hoạt thiết bị</span></label><label><input id="device-sync" type="checkbox" checked><span>Đồng bộ tự động</span></label><label><input id="device-users" type="checkbox"><span>Lấy người dùng từ MCC</span></label></div>
+   <div class="device-form-actions"><button class="button-base button-neutral" data-close type="button">Hủy</button><button class="button-base button-blue" type="submit">Lưu thiết bị</button></div>
+  </form>
+ </div>
+</div>

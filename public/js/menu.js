@@ -4,10 +4,15 @@
     const routeByKey = {
         overview: '/home',
         employees: '/employees',
-        'employee-management': '/employees/manage',
+        'employee-management': '/employees',
+        'employee-records': '/employee-records',
+        'tag-mcc': '/tag-mcc',
+        'device-management': '/devices',
         'group-management': '/groups/manage',
         'department-management': '/departments',
+        'classification-management': '/classifications/manage',
         attendance: '/attendance',
+        'checkin-admin': '/checkin-admin',
         timesheet: '/timesheet',
         'employee-leave': '/my-leave',
         leave: '/leave',
@@ -21,7 +26,7 @@
         'account-management': '/accounts'
     };
 
-    const peopleKeys = new Set(['employees', 'employee-management', 'department-management', 'group-management', 'attendance', 'timesheet', 'employee-leave', 'leave']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-leave', 'leave']);
 
     function createNavIcon(iconKey, className = 'nav-icon') {
         const paths = {
@@ -83,11 +88,6 @@
             const count = document.createElement('span');
             count.className = 'nav-count';
             count.textContent = '128';
-            item.append(count);
-        } else if (menu.menu_key === 'leave') {
-            const count = document.createElement('span');
-            count.className = 'nav-badge';
-            count.textContent = '4';
             item.append(count);
         }
 

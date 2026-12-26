@@ -1,4 +1,8 @@
 module.exports = function createEmployeeModel(dbPool) {
+  const decodeHtmlEntities = value => String(value || '')
+    .replace(/&#x([0-9a-f]+);/gi, (match, code) => String.fromCodePoint(Number.parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (match, code) => String.fromCodePoint(Number(code)))
+    .replace(/&(amp|lt|gt|quot|apos);/gi, (match, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[entity.toLowerCase()]);
   const asDate = value => value instanceof Date
     ? value.toISOString().slice(0, 10)
     : (value ? String(value).slice(0, 10) : '');
@@ -88,6 +92,7 @@ module.exports = function createEmployeeModel(dbPool) {
       return {
         employees: rows.map(row => ({
           ...row,
+          full_name: decodeHtmlEntities(row.full_name),
           birthday: asDate(row.birthday),
           starting_date: asDate(row.starting_date),
           mcc_device_ids: parseDeviceIds(row.mcc_device_ids)
@@ -115,6 +120,7 @@ module.exports = function createEmployeeModel(dbPool) {
       if (!rows[0]) return null;
       return {
         ...rows[0],
+        full_name: decodeHtmlEntities(rows[0].full_name),
         birthday: asDate(rows[0].birthday),
         starting_date: asDate(rows[0].starting_date),
         mcc_device_ids: parseDeviceIds(rows[0].mcc_device_ids)

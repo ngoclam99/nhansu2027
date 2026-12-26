@@ -2,6 +2,14 @@
  <body>
 <section aria-label="Trang quản lý nhân sự" class="dashboard-view{{ORIENTATION}}" id="dashboard-view">
 <!--include:_sidebar.html-->
+   <header class="admin-mobile-header">
+    <a class="admin-mobile-brand" href="/home"><span class="brand-mark">H</span><strong>HRM</strong></a>
+    <div class="admin-mobile-actions">
+     <span class="avatar avatar-admin"></span>
+     <button aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu" class="admin-menu-toggle" id="menu-toggle" type="button"><span></span><span></span><span></span></button>
+    </div>
+   </header>
+   <button aria-label="Đóng menu" class="sidebar-overlay" id="sidebar-overlay" type="button"></button>
    <div class="main-column">{{CONTENT}}
    </div>
   </section>

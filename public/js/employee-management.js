@@ -113,10 +113,9 @@
       /* Họ tên */
       const nameTd = document.createElement('td');
       const nameA = document.createElement('a');
-      nameA.href = '#';
+      nameA.href = `/employees/${emp.user_id}`;
       nameA.className = 'emp-name-link';
       nameA.textContent = emp.full_name || '—';
-      nameA.addEventListener('click', e => { e.preventDefault(); openEditor(emp); });
       nameTd.append(nameA);
       // Thêm username nhỏ bên dưới
       const sub = document.createElement('small');
@@ -303,7 +302,7 @@
     const confirmed = await window.Swal?.fire({
       icon: 'warning',
       title: 'Đình chỉ tài khoản?',
-      html: `<b>${emp.full_name}</b> sẽ không thể đăng nhập.`,
+      text: `${emp.full_name} sẽ không thể đăng nhập.`,
       showCancelButton: true,
       confirmButtonText: 'Đình chỉ',
       cancelButtonText: 'Hủy',
@@ -324,7 +323,7 @@
     const confirmed = await window.Swal?.fire({
       icon: 'question',
       title: 'Khôi phục tài khoản?',
-      html: `<b>${emp.full_name}</b> sẽ được đăng nhập trở lại.`,
+      text: `${emp.full_name} sẽ được đăng nhập trở lại.`,
       showCancelButton: true,
       confirmButtonText: 'Khôi phục',
       cancelButtonText: 'Hủy',

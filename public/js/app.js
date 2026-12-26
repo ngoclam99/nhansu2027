@@ -18,6 +18,7 @@ function initials(name) { return name.trim().split(/\s+/).slice(-2).map(part => 
 let currentUser = null;
 function applyMenuOrientation(orientation) {
   const menuOrientation = orientation === 'horizontal' ? 'horizontal' : 'vertical';
+  dashboardView?.classList.toggle('menu-horizontal', menuOrientation === 'horizontal');
   const selected = document.querySelector(`input[name="settings-menu-orientation"][value="${menuOrientation}"]`);
   if (selected) selected.checked = true;
 }
@@ -222,6 +223,50 @@ document.querySelector('[data-settings-panel="menu-management"]')?.addEventListe
 document.querySelector('[data-settings-panel="menu-editor"]')?.addEventListener('click', event => {
   if (event.target === event.currentTarget) closeMenuEditorModal();
 });
+let managedAccountsTable = null;
+
+function destroyManagedAccountsTable() {
+  if (!managedAccountsTable) return;
+  managedAccountsTable.destroy();
+  managedAccountsTable = null;
+}
+
+function initializeManagedAccountsTable(totalAccounts) {
+  const table = document.querySelector('.account-manager-table');
+  if (!table || !totalAccounts || typeof window.DataTable !== 'function') return;
+  managedAccountsTable = new window.DataTable(table, {
+    order: [[0, 'asc']],
+    pageLength: 10,
+    lengthMenu: [10, 25, 50, 100],
+    autoWidth: false,
+    columnDefs: [{ targets: 4, orderable: false, searchable: false }],
+    language: {
+      decimal: ',',
+      emptyTable: 'Chưa có tài khoản.',
+      info: 'Hiển thị _START_ đến _END_ trong tổng số _TOTAL_ tài khoản',
+      infoEmpty: 'Không có tài khoản',
+      infoFiltered: '(lọc từ _MAX_ tài khoản)',
+      lengthMenu: 'Hiển thị _MENU_ dòng',
+      loadingRecords: 'Đang tải...',
+      processing: 'Đang xử lý...',
+      search: 'Tìm kiếm:',
+      searchPlaceholder: 'Họ tên, tài khoản, vai trò...',
+      zeroRecords: 'Không tìm thấy tài khoản phù hợp',
+      paginate: { first: 'Đầu', last: 'Cuối', next: 'Sau', previous: 'Trước' }
+    }
+  });
+  const updateCount = () => {
+    const info = managedAccountsTable?.page.info();
+    const count = document.querySelector('#account-manager-count');
+    if (!count || !info) return;
+    count.textContent = info.recordsDisplay === info.recordsTotal
+      ? `${info.recordsTotal} tài khoản`
+      : `${info.recordsDisplay} / ${info.recordsTotal} tài khoản`;
+  };
+  managedAccountsTable.on('draw', updateCount);
+  updateCount();
+}
+
 async function fetchManagedAccounts() {
   const response = await fetch('/api/admin/accounts');
   const result = await response.json();
@@ -233,6 +278,7 @@ async function loadManagedAccounts() {
     const { accounts } = await fetchManagedAccounts();
     const tbody = document.querySelector('#account-manager-rows');
     if (!tbody) return;
+    destroyManagedAccountsTable();
     tbody.replaceChildren();
     const count = document.querySelector('#account-manager-count');
     if (count) count.textContent = `${accounts.length} tài khoản`;
@@ -248,6 +294,7 @@ async function loadManagedAccounts() {
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button-base button-red button-small account-action-button account-delete-button'; remove.dataset.accountId = account.id; remove.setAttribute('aria-label', 'Xóa tài khoản'); remove.title = 'Xóa tài khoản'; remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span>Xóa</span>'; remove.disabled = Number(account.id) === Number(currentUser?.id) || !Number(account.is_active);
       actions.append(edit, remove); row.append(name, username, role, status, actions); tbody.append(row);
     });
+    initializeManagedAccountsTable(accounts.length);
   } catch (error) {
     const count = document.querySelector('#account-manager-count');
     if (count) count.textContent = 'Không tải được danh sách tài khoản';
@@ -611,7 +658,7 @@ document.querySelector('#account-manager-rows')?.addEventListener('click', async
 document.querySelector('#save-menu-orientation')?.addEventListener('click', async () => {
   const orientation=document.querySelector('input[name="settings-menu-orientation"]:checked')?.value;
   if(!orientation) return;
-  try { const response=await fetch('/api/settings/menu-layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orientation})}); const result=await response.json(); if(!response.ok||!result.ok)throw new Error(result.message||'Không lưu được cấu hình.'); document.querySelector('#settings-save-status').textContent='Đã lưu cấu hình. Đang tải bố cục menu mới…'; window.location.reload(); }
+  try { const response=await fetch('/api/settings/menu-layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orientation})}); const result=await response.json(); if(!response.ok||!result.ok)throw new Error(result.message||'Không lưu được cấu hình.'); applyMenuOrientation(result.orientation); document.querySelector('#settings-save-status').textContent='Đã lưu cấu hình. Đang tải bố cục menu mới…'; window.location.reload(); }
   catch(error) { window.Swal.fire({ showCloseButton: true,icon:'error',title:'Lưu cấu hình thất bại',text:error.message}); }
 });
 document.querySelector('#save-profile-menu-orientation')?.addEventListener('click', async () => {

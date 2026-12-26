@@ -1,0 +1,40 @@
+<!--layout:dashboard-->
+<!--title:Khen thưởng - kỷ luật - HRM-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/employee-records.css?v=1-->
+<!--style:/css/employee-records-enhanced.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=3-->
+<!--script:/js/menu.js?v=7-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/employee-records.js?v=1-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row records-heading">
+  <div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Khen thưởng - kỷ luật</h1><p class="muted">Quản lý các quyết định khen thưởng và kỷ luật của nhân viên.</p></div>
+  <button class="button-base button-blue" id="record-add" type="button">＋ Thêm quyết định</button>
+ </div>
+ <section class="panel records-panel">
+  <form class="records-filters" id="records-filter">
+   <label>Từ khóa<input name="keyword" placeholder="Nội dung, hình thức xử lý..."></label>
+   <label>Phòng ban<select name="department_id" id="filter-department"><option value="">Tất cả phòng ban</option></select></label>
+   <label>Nhân viên<select name="userid" id="filter-employee"><option value="">Tất cả nhân viên</option></select></label>
+   <label>Phân loại<select name="category_id" id="filter-category"><option value="">Tất cả phân loại</option></select></label>
+   <label>Từ ngày<input name="start_date" type="date"></label><label>Đến ngày<input name="end_date" type="date"></label>
+   <button class="button-base button-info" type="submit">Tìm kiếm</button><button class="button-base button-neutral" id="filter-reset" type="button">Xóa lọc</button>
+  </form>
+ </section>
+ <div class="records-stats" id="records-stats"></div>
+ <section class="panel records-panel">
+  <div class="records-toolbar"><strong id="records-count">Đang tải...</strong><div><button class="button-base button-neutral" id="records-export" type="button">Xuất Excel</button><button class="button-base button-neutral active" data-view="table" type="button">Dạng bảng</button><button class="button-base button-neutral" data-view="cards" type="button">Dạng thẻ</button></div></div>
+  <div class="records-table-wrap" id="records-table-view"><table><thead><tr><th>#</th><th>Nhân viên</th><th>Phòng ban</th><th>Phân loại</th><th>Nội dung</th><th>Ngày quyết định</th><th>Người tạo</th><th>Thao tác</th></tr></thead><tbody id="records-body"></tbody></table></div>
+  <div class="records-cards hidden" id="records-card-view"></div>
+  <div class="records-pagination" id="records-pagination"></div>
+ </section>
+</main>
+<div class="records-modal hidden" id="record-modal" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+ <div class="records-modal-card"><div class="records-modal-head"><h2 id="record-modal-title">Thêm quyết định</h2><button type="button" data-close>×</button></div>
+  <form id="record-form"><input id="record-id" type="hidden"><label>Nhân viên *<select id="record-user" required></select></label><label>Phân loại *<select id="record-category" required></select></label><label>Ngày quyết định *<input id="record-date" type="date" required></label><label>Nội dung *<textarea id="record-title" maxlength="500" rows="3" required></textarea></label><label>Hình thức xử lý *<textarea id="record-content" rows="4" required></textarea></label><label>Ghi chú<textarea id="record-note" rows="3"></textarea></label><div class="records-actions"><button class="button-base button-neutral" data-close type="button">Hủy</button><button class="button-base button-blue" type="submit">Lưu quyết định</button></div></form>
+ </div>
+</div>

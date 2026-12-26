@@ -94,8 +94,11 @@
       row.append(makeCell('td', String(index + 1), 'sticky-index'), makeCell('td', displayName, 'sticky-name'));
       employee.days.forEach(day => { const cell = document.createElement('td'); cell.className = `date-column${day.isWeekend ? ' weekend' : ''}`; cell.append(dayButton(employee, day)); row.append(cell); });
       row.append(makeCell('td', `${formatNumber(employee.totalWorkingHours)}h`, 'timesheet-total'));
-      const totalSymbols = Object.entries(employee.symbols || {}).filter(([, count]) => count).map(([symbol, count]) => `${symbol}: ${count}`).join(', ');
-      row.append(makeCell('td', totalSymbols, 'timesheet-symbol-total'));
+      const symbolTotalCell = document.createElement('td'); symbolTotalCell.className = 'timesheet-symbol-total';
+      Object.entries(employee.symbols || {}).filter(([, count]) => count).forEach(([symbol, count]) => {
+        const summary = document.createElement('span'); summary.className = 'timesheet-symbol-summary'; summary.style.backgroundColor = symbolColor(symbol); summary.textContent = `${symbol}: ${count}`; symbolTotalCell.append(summary);
+      });
+      row.append(symbolTotalCell);
       body.append(row);
     });
   }

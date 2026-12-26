@@ -1,0 +1,131 @@
+.account-manager-section .menu-manager-toolbar {
+    margin-bottom: 14px;
+}
+
+.account-manager-section .menu-manager-table-wrap {
+    overflow: visible;
+    border: 0;
+}
+
+.account-manager-section .dt-container {
+    min-width: 820px;
+}
+
+.account-manager-section .dt-layout-row {
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 16px;
+    color: #65768c;
+    font-size: 13px;
+}
+
+.account-manager-section .dt-layout-row:last-child {
+    margin: 16px 0 0;
+}
+
+.account-manager-section .dt-search label,
+.account-manager-section .dt-length label,
+.account-manager-section .dt-info {
+    color: #65768c;
+    font-size: 13px;
+}
+
+.account-manager-section .dt-input {
+    min-height: 40px;
+    border: 1px solid #dce4ee !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    color: #34465d !important;
+    font: inherit;
+}
+
+.account-manager-section .dt-search .dt-input {
+    width: min(300px, 100%);
+    margin-left: 8px;
+    padding: 0 12px;
+}
+
+.account-manager-section .dt-length .dt-input {
+    margin: 0 7px;
+    padding: 0 30px 0 11px;
+}
+
+.account-manager-table {
+    width: 100% !important;
+    min-width: 820px;
+    border: 1px solid #e4eaf1;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.account-manager-table thead th {
+    height: 48px;
+    padding: 0 16px !important;
+    background: #f4f7fa !important;
+    color: #53657b !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+}
+
+.account-manager-table tbody td {
+    height: 62px;
+    padding: 9px 16px !important;
+    color: #566981;
+    font-size: 13px !important;
+    vertical-align: middle;
+}
+
+.account-manager-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.account-manager-table tbody td:first-child {
+    color: #29415e;
+    font-weight: 600;
+}
+
+.account-manager-section .dt-paging-button {
+    min-width: 36px;
+    min-height: 36px;
+    margin-left: 5px !important;
+    border: 1px solid #dce5ef !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #52657d !important;
+}
+
+.account-manager-section div.dt-container .dt-paging .dt-paging-button.current,
+.account-manager-section div.dt-container .dt-paging .dt-paging-button.current:hover,
+.account-manager-section div.dt-container .dt-paging .dt-paging-button:hover:not(.disabled) {
+    border-color: #2868d0 !important;
+    background: #2868d0 !important;
+    color: #fff !important;
+}
+
+.account-manager-section .dt-paging-button.disabled {
+    opacity: 0.45;
+    cursor: default !important;
+}
+
+.account-manager-section .dt-input:focus-visible,
+.account-manager-section .dt-paging-button:focus-visible {
+    outline: 3px solid rgba(54, 120, 229, 0.22) !important;
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    .account-manager-section .menu-manager-table-wrap {
+        overflow-x: auto;
+    }
+
+    .account-manager-section .dt-layout-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .account-manager-section .dt-search .dt-input {
+        width: 100%;
+        margin: 7px 0 0;
+    }
+}

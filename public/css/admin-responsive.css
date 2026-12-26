@@ -1,0 +1,407 @@
+/* Nền responsive dùng chung cho toàn bộ giao diện quản trị. */
+.admin-menu-toggle,
+.sidebar-overlay,
+.admin-mobile-header {
+    display: none;
+}
+
+@media (max-width: 1199px) {
+    .dashboard-view:not(.menu-horizontal) .dashboard-content,
+    .dashboard-view:not(.menu-horizontal) .settings-page {
+        max-width: 100%;
+    }
+
+    .welcome-row,
+    .settings-section-heading,
+    .menu-manager-toolbar {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 800px) {
+    body.admin-menu-lock {
+        overflow: hidden;
+    }
+
+    .dashboard-view .sidebar,
+    .dashboard-view.menu-horizontal .sidebar {
+        position: fixed !important;
+        z-index: 1001 !important;
+        inset: 0 auto 0 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+        width: min(290px, 86vw) !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        padding: 22px 16px 16px !important;
+        overflow-y: auto;
+        border-right: 1px solid #e5ebf2;
+        background: #fff;
+        box-shadow: 12px 0 36px rgba(20, 39, 63, 0.18) !important;
+        transform: translateX(-105%) !important;
+        transition: transform 0.22s ease !important;
+    }
+
+    .dashboard-view .sidebar.open,
+    .dashboard-view.menu-horizontal .sidebar.open {
+        transform: translateX(0) !important;
+    }
+
+    .dashboard-view .sidebar-brand,
+    .dashboard-view.menu-horizontal .sidebar-brand {
+        display: flex !important;
+        align-items: center !important;
+        flex: none !important;
+        margin: 0 9px 28px !important;
+    }
+
+    .dashboard-view.menu-horizontal .sidebar-brand .brand-name {
+        display: grid !important;
+    }
+
+    .dashboard-view.menu-horizontal .sidebar > .workspace-label {
+        display: block !important;
+    }
+
+    .dashboard-view .main-nav,
+    .dashboard-view.menu-horizontal .main-nav {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        overflow: visible !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
+    }
+
+    .dashboard-view.menu-horizontal .nav-dropdown {
+        position: static !important;
+        width: 100% !important;
+        flex: none !important;
+    }
+
+    .dashboard-view.menu-horizontal .nav-dropdown-trigger {
+        white-space: normal !important;
+    }
+
+    .dashboard-view.menu-horizontal .nav-submenu {
+        position: static !important;
+        width: 100% !important;
+        max-height: none !important;
+        margin: 2px 0 5px !important;
+        padding: 3px 0 5px 15px !important;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .dashboard-view .nav-item,
+    .dashboard-view.menu-horizontal .nav-item {
+        width: 100%;
+        height: 44px !important;
+        padding: 0 11px !important;
+        font-size: 13px !important;
+    }
+
+    .dashboard-view .sidebar-bottom,
+    .dashboard-view.menu-horizontal .sidebar-bottom {
+        display: block !important;
+        width: 100%;
+        margin: auto 0 0 !important;
+        flex: none !important;
+    }
+
+    .dashboard-view.menu-horizontal .user-meta,
+    .dashboard-view.menu-horizontal .user-menu {
+        display: grid !important;
+    }
+
+    .dashboard-view.menu-horizontal .user-mini {
+        width: 100% !important;
+        padding: 12px 5px !important;
+        gap: 10px !important;
+    }
+
+    .dashboard-view .main-column,
+    .dashboard-view.menu-horizontal .main-column {
+        width: 100%;
+        margin: 0 !important;
+    }
+
+    .admin-menu-toggle {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        place-content: center;
+        gap: 4px;
+        border: 1px solid #dce6f2;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 7px 20px rgba(28, 51, 78, 0.14);
+    }
+
+    .admin-mobile-header {
+        position: sticky;
+        z-index: 800;
+        top: 0;
+        display: flex;
+        width: 100%;
+        height: 66px;
+        padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e5ebf2;
+        background: rgba(255, 255, 255, 0.97);
+        box-shadow: 0 3px 14px rgba(31, 52, 76, 0.05);
+        backdrop-filter: blur(10px);
+    }
+
+    .admin-mobile-brand,
+    .admin-mobile-actions {
+        display: flex;
+        align-items: center;
+    }
+
+    .admin-mobile-brand {
+        gap: 11px;
+        color: #172b45;
+        font-size: 19px;
+    }
+
+    .admin-mobile-brand .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        font-size: 0;
+    }
+
+    .admin-mobile-actions {
+        gap: 10px;
+    }
+
+    .admin-mobile-actions .avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 11px;
+    }
+
+    .admin-menu-toggle span {
+        display: block;
+        width: 20px;
+        height: 2px;
+        border-radius: 2px;
+        background: #326fc9;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: rgba(13, 28, 47, 0.44);
+        backdrop-filter: blur(2px);
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    .dashboard-content,
+    .settings-page {
+        width: 100%;
+        padding: 24px 18px 28px !important;
+    }
+
+    .route-content {
+        min-height: 100dvh;
+    }
+
+    .welcome-row,
+    .settings-section-heading,
+    .menu-manager-toolbar {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .settings-frame,
+    .settings-info-grid,
+    .orientation-options,
+    .account-edit-form,
+    .menu-edit-form {
+        grid-template-columns: 1fr !important;
+    }
+
+    .settings-save-row,
+    .settings-inline-action {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .settings-save-row button,
+    .settings-inline-action a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .menu-manager-table-wrap,
+    .table-wrap,
+    [class*="table-wrap"] {
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    dialog,
+    [class*="modal-card"],
+    [class*="dialog-card"] {
+        max-width: calc(100vw - 28px) !important;
+        max-height: calc(100dvh - 28px) !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard-content,
+    .settings-page {
+        padding: 26px 14px 24px !important;
+    }
+
+    .settings-page {
+        background: #f5f7fb;
+    }
+
+    .settings-frame {
+        gap: 14px !important;
+    }
+
+    .settings-content {
+        min-height: 0 !important;
+        padding: 15px !important;
+        border: 1px solid #e3eaf2;
+        border-radius: 13px !important;
+        box-shadow: 0 6px 20px rgba(34, 54, 78, 0.05);
+    }
+
+    .settings-section-heading {
+        gap: 10px !important;
+        padding-bottom: 16px !important;
+        margin-bottom: 18px;
+    }
+
+    .settings-section-heading h2 {
+        font-size: 20px !important;
+    }
+
+    .settings-section-heading p {
+        font-size: 13px !important;
+        line-height: 1.5;
+    }
+
+    .settings-chip {
+        width: 100%;
+        padding: 7px 11px !important;
+        text-align: left;
+    }
+
+    .settings-info-grid {
+        margin: 18px 0 !important;
+    }
+
+    .settings-info-card {
+        width: 100%;
+        padding: 16px !important;
+        border-radius: 11px !important;
+    }
+
+    .settings-inline-action {
+        gap: 13px !important;
+        padding-top: 18px !important;
+    }
+
+    .settings-inline-action strong {
+        font-size: 14px !important;
+    }
+
+    .settings-inline-action p {
+        font-size: 12px !important;
+        line-height: 1.5;
+    }
+
+    .orientation-options {
+        gap: 12px !important;
+        padding: 2px 0 18px !important;
+    }
+
+    .orientation-option {
+        min-height: 88px;
+        padding: 15px !important;
+        gap: 12px !important;
+        border-radius: 11px !important;
+    }
+
+    .orientation-option > span:last-child {
+        gap: 5px !important;
+    }
+
+    .orientation-option strong {
+        font-size: 13px !important;
+    }
+
+    .orientation-option small {
+        font-size: 11px !important;
+        line-height: 1.45;
+    }
+
+    .settings-save-row {
+        gap: 12px;
+        padding-top: 16px !important;
+    }
+
+    .settings-save-row > span {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .settings-save-row .add-button {
+        min-height: 42px;
+    }
+
+    .welcome-row,
+    .settings-section-heading,
+    .profile-page-actions,
+    .records-toolbar {
+        align-items: stretch !important;
+        flex-direction: column !important;
+    }
+
+    .welcome-row > button,
+    .welcome-row > a,
+    .settings-section-heading > button,
+    .settings-section-heading > a,
+    .profile-page-actions > a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .panel,
+    .settings-content {
+        padding: 15px !important;
+        border-radius: 12px;
+    }
+
+    .dashboard-view .button-base,
+    .dashboard-view button,
+    .dashboard-view select,
+    .dashboard-view input {
+        min-height: 40px;
+    }
+}

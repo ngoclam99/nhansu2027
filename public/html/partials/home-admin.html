@@ -1,16 +1,17 @@
 <!--layout:dashboard-->
 <!--title:Tổng quan — HRM Quản lý nhân sự-->
-<!--style:/css/styles.css?v=41-->
+<!--style:/css/styles.css?v=48-->
 <!--style:/css/responsive.css?v=1-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
-<!--script:/js/menu.js?v=2-->
+<!--script:/js/menu.js?v=6-->
 <!--script:/js/app.js?v=51-->
+<!--script:/js/dashboard.js?v=1-->
 <main class="dashboard-content" id="home">
       <div class="welcome-row">
        <div>
-        <div class="eyebrow eyebrow-blue">
+        <div class="eyebrow eyebrow-blue" id="dashboard-date">
          THỨ BẢY, 19 THÁNG 12, 2026
         </div>
         <h1>
@@ -34,7 +35,7 @@
           ↗
          </span>
         </div>
-        <div class="stat-value">
+        <div class="stat-value" id="dashboard-total">
          128
          <span class="stat-unit">
           người
@@ -80,14 +81,14 @@
           ◷
          </span>
         </div>
-        <div class="stat-value">
+        <div class="stat-value" id="dashboard-present">
          112
          <span class="stat-unit">
           người
          </span>
         </div>
         <div class="stat-foot">
-         <span class="trend-up">
+         <span class="trend-up" id="dashboard-present-rate">
           87,5%
          </span>
          <span>
@@ -126,7 +127,7 @@
           ▣
          </span>
         </div>
-        <div class="stat-value">
+        <div class="stat-value" id="dashboard-pending">
          04
          <span class="stat-unit">
           đơn
@@ -166,24 +167,24 @@
        <article class="stat-card">
         <div class="stat-heading">
          <span>
-          Tuyển dụng mở
+          Nghỉ hôm nay
          </span>
          <span class="stat-icon icon-purple">
           ＋
          </span>
         </div>
-        <div class="stat-value">
+        <div class="stat-value" id="dashboard-leave-today">
          06
          <span class="stat-unit">
-          vị trí
+          người
          </span>
         </div>
         <div class="stat-foot">
          <span class="trend-purple">
-          12 ứng viên mới
+          Đã được duyệt
          </span>
          <span>
-          tuần này
+          theo đơn nghỉ
          </span>
         </div>
         <div class="mini-bars bars-purple">
@@ -226,9 +227,9 @@
          </button>
         </div>
         <div class="attendance-content">
-         <div class="donut">
+         <div class="donut" id="attendance-donut">
           <div class="donut-inner">
-           <strong>
+           <strong id="attendance-total">
             128
            </strong>
            <span>
@@ -243,9 +244,9 @@
            <span>
             Có mặt
            </span>
-           <strong>
+           <strong id="attendance-present">
             112
-            <small>
+            <small id="attendance-present-rate">
              (87,5%)
             </small>
            </strong>
@@ -256,9 +257,9 @@
            <span>
             Đi muộn
            </span>
-           <strong>
+           <strong id="attendance-late">
             08
-            <small>
+            <small id="attendance-late-rate">
              (6,3%)
             </small>
            </strong>
@@ -269,9 +270,9 @@
            <span>
             Nghỉ phép
            </span>
-           <strong>
+           <strong id="attendance-leave">
             05
-            <small>
+            <small id="attendance-leave-rate">
              (3,9%)
             </small>
            </strong>
@@ -282,9 +283,9 @@
            <span>
             Chưa chấm công
            </span>
-           <strong>
+           <strong id="attendance-absent">
             03
-            <small>
+            <small id="attendance-absent-rate">
              (2,3%)
             </small>
            </strong>
@@ -301,7 +302,7 @@
           <h2>
            Đơn nghỉ phép mới
           </h2>
-          <p class="muted">
+          <p class="muted" id="dashboard-leave-description">
            Có 04 đơn cần bạn phê duyệt
           </p>
          </div>
@@ -309,7 +310,7 @@
           Xem tất cả →
          </a>
         </div>
-        <div class="leave-list">
+        <div class="leave-list" id="dashboard-leave-list">
          <div class="leave-row">
           <span class="avatar avatar-coral">
            AT
@@ -413,7 +414,7 @@
             </th>
            </tr>
           </thead>
-          <tbody>
+          <tbody id="dashboard-new-employees">
            <tr>
             <td>
              <span class="table-person">
@@ -516,7 +517,7 @@
           •••
          </button>
         </div>
-        <div class="activity-list">
+        <div class="activity-list" id="dashboard-activities">
          <div class="activity-item">
           <span class="activity-icon activity-blue">
            ＋

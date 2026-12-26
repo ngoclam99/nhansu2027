@@ -33,7 +33,7 @@
       return canAccessRole(ADMIN_ROLE, userRole);
     }
 
-    if (pathname.startsWith('/employees/manage')) {
+    if (pathname === '/employees' || pathname.startsWith('/employees/') || pathname.startsWith('/employee-records') || pathname.startsWith('/tag-mcc') || pathname.startsWith('/devices')) {
       return canAccessRole(ADMIN_ROLE, userRole);
     }
 

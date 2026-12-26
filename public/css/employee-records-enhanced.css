@@ -1,0 +1,128 @@
+.records-stats {
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.records-stat {
+    display: flex;
+    min-width: 210px;
+    min-height: 112px;
+    padding: 20px 24px;
+    border-radius: 15px;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+.records-stat strong {
+    margin-bottom: 10px;
+    font-size: 34px;
+    line-height: 1;
+}
+
+.records-stat span {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.records-toolbar {
+    margin-bottom: 18px;
+}
+
+.records-toolbar > strong {
+    color: #20324a;
+    font-size: 17px;
+}
+
+.records-table-wrap {
+    border: 1px solid #e5eaf1;
+    border-radius: 11px;
+}
+
+.records-table-wrap table {
+    min-width: 1180px;
+}
+
+.records-table-wrap th,
+.records-table-wrap td {
+    padding: 15px 16px;
+}
+
+.records-table-wrap th {
+    height: 48px;
+    background: #f5f7fa;
+    color: #52637a;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.records-table-wrap td {
+    height: 62px;
+    color: #53657c;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: normal;
+}
+
+.records-table-wrap tbody tr:hover {
+    background: #f8fbff;
+}
+
+.record-person strong {
+    color: #29405d;
+    font-size: 14px;
+}
+
+.record-person small {
+    font-size: 12px;
+}
+
+.records-cards {
+    grid-template-columns: repeat(3, minmax(270px, 1fr));
+    gap: 18px;
+}
+
+.record-card {
+    min-height: 210px;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 16px rgba(34, 53, 76, 0.06);
+}
+
+.record-card > strong {
+    color: #253b57;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.record-card p {
+    min-height: 52px;
+    margin: 12px 0;
+    color: #5e6f84;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.record-card > small {
+    display: block;
+    margin-bottom: 14px;
+    color: #8190a3;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .records-stat {
+        min-width: calc(50% - 8px);
+        min-height: 96px;
+        padding: 16px;
+    }
+
+    .records-stat strong {
+        font-size: 28px;
+    }
+
+    .records-stat span {
+        font-size: 14px;
+    }
+}

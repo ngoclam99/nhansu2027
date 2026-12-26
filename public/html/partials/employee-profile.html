@@ -1,0 +1,27 @@
+<!--layout:dashboard-->
+<!--title:Hồ sơ nhân viên - HRM-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/employee-profile.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=3-->
+<!--script:/js/menu.js?v=7-->
+<!--script:/js/app.js?v=58-->
+<!--script:/js/employee-profile.js?v=1-->
+<main class="dashboard-content route-content employee-profile-page" id="route-page">
+ <div class="profile-page-actions"><a class="button-base button-neutral" href="/employees">← Danh sách nhân viên</a><a class="button-base button-blue" href="/employees" id="profile-edit-link">Chỉnh sửa hồ sơ</a></div>
+ <section class="panel profile-hero">
+  <div class="profile-avatar" id="profile-avatar">NV</div>
+  <div class="profile-identity"><div class="eyebrow eyebrow-blue">HỒ SƠ NHÂN VIÊN</div><h1 id="profile-name">Đang tải...</h1><p><span id="profile-code"></span><span class="profile-status" id="profile-status"></span></p></div>
+  <div class="profile-quick"><div><small>Chức vụ</small><strong id="profile-position">-</strong></div><div><small>Phòng ban</small><strong id="profile-department">-</strong></div><div><small>Ngày vào làm</small><strong id="profile-start-date">-</strong></div></div>
+ </section>
+ <div class="profile-grid">
+  <section class="panel profile-info"><div class="profile-section-title"><div><h2>Thông tin cá nhân</h2><p>Thông tin liên hệ và công việc hiện tại</p></div></div><dl id="profile-details"></dl></section>
+  <section class="panel profile-work"><div class="profile-section-title"><div><h2>Quá trình làm việc</h2><p>Vị trí, dự án và những thay đổi trong quá trình công tác</p></div></div><form id="work-history-form"><textarea id="work-history" maxlength="20000" placeholder="Nhập quá trình làm việc của nhân viên..."></textarea><div><small>Tối đa 20.000 ký tự</small><button class="button-base button-blue" type="submit">Lưu quá trình làm việc</button></div></form></section>
+ </div>
+ <section class="panel profile-records"><div class="profile-section-title profile-records-head"><div><h2>Quá trình tham gia làm việc</h2><p>Dòng thời gian khen thưởng và kỷ luật</p></div><button class="button-base button-blue" id="profile-add-record" type="button">＋ Thêm quyết định</button></div><div class="profile-timeline" id="profile-timeline"><p>Đang tải dữ liệu...</p></div></section>
+</main>
+<div class="profile-modal hidden" id="profile-record-modal" role="dialog" aria-modal="true">
+ <div class="profile-modal-card"><div class="profile-modal-head"><h2>Thêm quyết định</h2><button type="button" data-close-profile-modal>×</button></div><form id="profile-record-form"><label>Phân loại *<select id="profile-record-category" required></select></label><label>Ngày quyết định *<input id="profile-record-date" type="date" required></label><label>Nội dung *<textarea id="profile-record-title" maxlength="500" rows="3" required></textarea></label><label>Hình thức xử lý *<textarea id="profile-record-content" rows="4" required></textarea></label><label>Ghi chú<textarea id="profile-record-note" rows="3"></textarea></label><div class="profile-modal-actions"><button class="button-base button-neutral" data-close-profile-modal type="button">Hủy</button><button class="button-base button-blue" type="submit">Lưu quyết định</button></div></form></div>
+</div>

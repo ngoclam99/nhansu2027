@@ -19,6 +19,11 @@ const createClassificationManagementModel = require('./models/classification-man
 const createLeaveManagementModel = require('./models/leave-management');
 const createTimesheetModel = require('./models/timesheet');
 const createEmployeeLeaveModel = require('./models/employee-leave');
+const createDashboardModel = require('./models/dashboard');
+const createEmployeeRecordsModel = require('./models/employee-records');
+const createEmployeeProfileModel = require('./models/employee-profile');
+const createTagMccModel = require('./models/tag-mcc');
+const createDeviceManagementModel = require('./models/device-management');
 const { handleCheckinAdmin } = require('./routes/checkin-admin');
 const { handleGroupManagement } = require('./routes/group-management');
 const { handleDepartmentManagement } = require('./routes/department-management');
@@ -26,6 +31,11 @@ const { handleClassificationManagement } = require('./routes/classification-mana
 const { handleLeaveManagement } = require('./routes/leave-management');
 const { handleTimesheet } = require('./routes/timesheet');
 const { handleEmployeeLeave } = require('./routes/employee-leave');
+const { handleDashboard } = require('./routes/dashboard');
+const { handleEmployeeRecords } = require('./routes/employee-records');
+const { handleEmployeeProfile } = require('./routes/employee-profile');
+const { handleTagMcc } = require('./routes/tag-mcc');
+const { handleDeviceManagement } = require('./routes/device-management');
 const { routePages } = require('./routes/pages');
 const { renderMenuNavigation, renderEmployeeNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
@@ -59,7 +69,11 @@ const routeFragments = {
   'checkin-admin': 'checkin-admin',
   'group-management': 'group-management',
   'department-management': 'department-management',
-  'classification-management': 'classification-management'
+  'classification-management': 'classification-management',
+  'employee-records': 'employee-records',
+  'employee-profile': 'employee-profile',
+  'tag-mcc': 'tag-mcc',
+  'device-management': 'device-management'
 };
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -94,6 +108,11 @@ const classificationManagementModel = createClassificationManagementModel(dbPool
 const leaveManagementModel = createLeaveManagementModel(dbPool);
 const timesheetModel = createTimesheetModel(dbPool);
 const employeeLeaveModel = createEmployeeLeaveModel(dbPool);
+const dashboardModel = createDashboardModel(dbPool);
+const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
+const employeeProfileModel = createEmployeeProfileModel(dbPool);
+const tagMccModel = createTagMccModel(dbPool);
+const deviceManagementModel = createDeviceManagementModel(dbPool);
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -357,9 +376,15 @@ const server = http.createServer(async (req, res) => {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
         const body = await readBody(req);
-        if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'KiỒu menu kh�ng h�p l�!.' });
         if (!['vertical', 'horizontal'].includes(body.orientation)) return sendJson(res, 400, { ok: false, message: 'Kiểu menu không hợp lệ.' });
-        return sendJson(res, 200, { ok: true, orientation: body.orientation });
+        await settingsModel.saveMenuOrientation(user.id, body.orientation);
+        const updatedUser = { ...user, menu_orientation: body.orientation };
+        return sendJson(
+          res,
+          200,
+          { ok: true, orientation: body.orientation },
+          { 'Set-Cookie': sessionCookie(createSession(updatedUser)) }
+        );
       }
       if (pathname.startsWith('/api/admin/accounts')) {
         const user = readSession(req);
@@ -545,6 +570,55 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/admin/classifications')) {
         return await handleClassificationManagement({
           model: classificationManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/admin/employee-records')) {
+        return await handleEmployeeRecords({
+          model: employeeRecordsModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/admin/tag-mcc')) {
+        return await handleTagMcc({
+          model: tagMccModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/admin/devices')) {
+        return await handleDeviceManagement({
+          model: deviceManagementModel,
+          readSession,
+          sendJson,
+          readBody,
+          url,
+          req,
+          res
+        });
+      }
+
+      if (pathname.startsWith('/api/admin/employee-profiles')) {
+        return await handleEmployeeProfile({
+          model: employeeProfileModel,
+          recordsModel: employeeRecordsModel,
           readSession,
           sendJson,
           readBody,
@@ -800,6 +874,10 @@ const server = http.createServer(async (req, res) => {
       }
       // ── End Checkin Admin APIs ───────────────────────────────────────
 
+      if (pathname === '/api/dashboard') {
+        return handleDashboard({ model: dashboardModel, readSession, sendJson, req, res });
+      }
+
       if (req.method === 'GET' && pathname === '/api/me') {        const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
         let account;
@@ -823,8 +901,15 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(301, { Location: '/departments', 'Cache-Control': 'no-store' });
       return res.end();
     }
+    if (pathname === '/employees/manage') {
+      res.writeHead(301, { Location: '/employees', 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     const accountEditMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
-    const page = routePages[pathname] || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null);
+    const employeeProfileMatch = pathname.match(/^\/employees\/(\d+)$/);
+    const page = routePages[pathname]
+      || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null)
+      || (employeeProfileMatch ? { key: 'employee-profile', title: 'Hồ sơ nhân viên', description: 'Thông tin và quá trình làm việc của nhân viên.', role: 'admin' } : null);
     const isAppRoute = pathname === '/' || pathname === '/login' || Boolean(page);
     let routeUser = null;
     if (isAppRoute) {
@@ -906,5 +991,15 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(port, host, () => console.log(`${appName} đang chạy tại http://${host}:${port}`));
+Promise.all([
+  employeeRecordsModel.ensureSchema(),
+  employeeProfileModel.ensureSchema(),
+  tagMccModel.ensureSchema(),
+  deviceManagementModel.ensureMenu()
+])
+  .then(() => server.listen(port, host, () => console.log(`${appName} đang chạy tại http://${host}:${port}`)))
+  .catch(error => {
+    console.error('[Database initialization error]', error);
+    process.exitCode = 1;
+  });
 

@@ -15,7 +15,10 @@
 const routeByKey = {
     overview: '/home',
     employees: '/employees',
-    'employee-management': '/employees/manage',
+    'employee-management': '/employees',
+    'employee-records': '/employee-records',
+    'tag-mcc': '/tag-mcc',
+    'device-management': '/devices',
     'group-management': '/groups/manage',
     'department-management': '/departments',
     'classification-management': '/classifications/manage',
@@ -71,8 +74,6 @@ function renderMenuNavigation(menus, pathname) {
 
         if (menu.menu_key === 'employees') {
             count = '<span class="nav-count">128</span>';
-        } else if (menu.menu_key === 'leave') {
-            count = '<span class="nav-badge">4</span>';
         }
 
         return `<a class="nav-item${active}${subitem}" href="${escapeHtml(route)}" `
@@ -89,7 +90,7 @@ function renderMenuNavigation(menus, pathname) {
     const accountMenu = menus.find((menu) => {
         return menu.menu_key === 'settings-account';
     });
-    const peopleKeys = new Set(['employees', 'employee-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'timesheet', 'employee-leave', 'leave', 'work-schedule']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-leave', 'leave', 'work-schedule']);
     const peopleMenus = roots.filter((menu) => peopleKeys.has(menu.menu_key));
     const rendered = new Set();
     const parts = [];
