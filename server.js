@@ -123,8 +123,11 @@ const zktecoControlPassword = String(process.env.ZK_CONTROL_PASSWORD || '');
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
 const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+const googleClientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+const googleCallbackUrl = String(process.env.GOOGLE_CALLBACK_URL || '').trim();
 const googleAllowedDomain = String(process.env.GOOGLE_ALLOWED_DOMAIN || '').trim().toLowerCase();
-const googleClient = googleClientId ? new OAuth2Client(googleClientId) : null;
+const googleConfigured = Boolean(googleClientId && googleClientSecret && googleCallbackUrl);
+const googleClient = googleConfigured ? new OAuth2Client(googleClientId, googleClientSecret, googleCallbackUrl) : null;
 
 const mimeTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf' };
 const cookieName = 'hrm_session';
@@ -157,6 +160,17 @@ function readSession(req) {
 }
 function sessionCookie(value, maxAge = sessionMaxAge) {
   return `${cookieName}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
+}
+function googleStateCookie(value, maxAge = 600) {
+  return `google_oauth_state=${encodeURIComponent(value)}; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
+}
+function redirectGoogleError(res, message) {
+  res.writeHead(302, {
+    Location: `/login?google_error=${encodeURIComponent(message)}`,
+    'Cache-Control': 'no-store',
+    'Set-Cookie': googleStateCookie('', 0)
+  });
+  res.end();
 }
 async function readBody(req, maxBytes = 16_384) {
   let body = '';
@@ -331,31 +345,54 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true, user }, { 'Set-Cookie': sessionCookie(createSession(user)) });
       }
       if (req.method === 'GET' && pathname === '/api/auth/google/config') {
-        return sendJson(res, 200, { ok: true, enabled: Boolean(googleClient), clientId: googleClientId });
+        return sendJson(res, 200, { ok: true, enabled: googleConfigured });
       }
-      if (req.method === 'POST' && pathname === '/api/auth/google') {
-        if (!googleClient) return sendJson(res, 503, { ok: false, message: 'Đăng nhập Google chưa được cấu hình.' });
-        const body = await readBody(req);
-        if (typeof body.credential !== 'string' || !body.credential) {
-          return sendJson(res, 400, { ok: false, message: 'Thông tin xác thực Google không hợp lệ.' });
-        }
+      if (req.method === 'GET' && pathname === '/api/auth/google/start') {
+        if (!googleClient) return redirectGoogleError(res, 'Đăng nhập Google chưa được cấu hình đầy đủ.');
+        const state = crypto.randomBytes(32).toString('base64url');
+        const authorizationUrl = googleClient.generateAuthUrl({
+          access_type: 'online',
+          scope: ['openid', 'email', 'profile'],
+          prompt: 'select_account',
+          state
+        });
+        res.writeHead(302, {
+          Location: authorizationUrl,
+          'Cache-Control': 'no-store',
+          'Set-Cookie': googleStateCookie(state)
+        });
+        return res.end();
+      }
+      if (req.method === 'GET' && pathname === '/api/auth/google/callback') {
+        if (!googleClient) return redirectGoogleError(res, 'Đăng nhập Google chưa được cấu hình đầy đủ.');
+        const expectedState = String(parseCookies(req.headers.cookie).google_oauth_state || '');
+        const receivedState = String(url.searchParams.get('state') || '');
+        const stateMatches = expectedState && receivedState
+          && expectedState.length === receivedState.length
+          && crypto.timingSafeEqual(Buffer.from(expectedState), Buffer.from(receivedState));
+        if (!stateMatches) return redirectGoogleError(res, 'Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn.');
+        if (url.searchParams.get('error')) return redirectGoogleError(res, 'Bạn đã hủy hoặc Google từ chối yêu cầu đăng nhập.');
+        const code = String(url.searchParams.get('code') || '');
+        if (!code) return redirectGoogleError(res, 'Google không trả về mã xác thực.');
 
         let payload;
         try {
-          const ticket = await googleClient.verifyIdToken({ idToken: body.credential, audience: googleClientId });
+          const { tokens } = await googleClient.getToken(code);
+          if (!tokens.id_token) throw new Error('Missing Google ID token');
+          const ticket = await googleClient.verifyIdToken({ idToken: tokens.id_token, audience: googleClientId });
           payload = ticket.getPayload();
         } catch {
-          return sendJson(res, 401, { ok: false, message: 'Không thể xác minh tài khoản Google.' });
+          return redirectGoogleError(res, 'Không thể xác minh tài khoản Google.');
         }
         const email = String(payload?.email || '').trim().toLowerCase();
         if (!payload?.sub || !payload?.email_verified || !email) {
-          return sendJson(res, 403, { ok: false, message: 'Email Google chưa được xác minh.' });
+          return redirectGoogleError(res, 'Email Google chưa được xác minh.');
         }
         if (!email.endsWith('@gmail.com') && !payload.hd) {
-          return sendJson(res, 403, { ok: false, message: 'Tài khoản Google cần sử dụng Gmail hoặc Google Workspace.' });
+          return redirectGoogleError(res, 'Tài khoản Google cần sử dụng Gmail hoặc Google Workspace.');
         }
         if (googleAllowedDomain && String(payload.hd || '').toLowerCase() !== googleAllowedDomain) {
-          return sendJson(res, 403, { ok: false, message: `Chỉ chấp nhận tài khoản Google thuộc ${googleAllowedDomain}.` });
+          return redirectGoogleError(res, `Chỉ chấp nhận tài khoản Google thuộc ${googleAllowedDomain}.`);
         }
 
         try {
@@ -366,11 +403,15 @@ const server = http.createServer(async (req, res) => {
           }, () => bcrypt.hashSync(crypto.randomBytes(32).toString('base64url'), 12));
           if (!account) throw new Error('Không thể tạo phiên đăng nhập Google.');
           const user = publicUser(account);
-          return sendJson(res, 200, { ok: true, user }, { 'Set-Cookie': sessionCookie(createSession(user)) });
+          res.writeHead(302, {
+            Location: '/home',
+            'Cache-Control': 'no-store',
+            'Set-Cookie': [sessionCookie(createSession(user)), googleStateCookie('', 0)]
+          });
+          return res.end();
         } catch (error) {
-          const status = error.code === 'GOOGLE_ACCOUNT_DISABLED' ? 403 : 500;
-          const message = status === 403 ? error.message : 'Không thể hoàn tất đăng nhập Google.';
-          return sendJson(res, status, { ok: false, message });
+          const message = error.code === 'GOOGLE_ACCOUNT_DISABLED' ? error.message : 'Không thể hoàn tất đăng nhập Google.';
+          return redirectGoogleError(res, message);
         }
       }
       if (req.method === 'GET' && pathname === '/api/settings/menu-layout') {

@@ -45,7 +45,9 @@ Mặc định server chạy cổng `3000`. Có thể đổi bằng biến `PORT`
 | `SESSION_SECRET` | Khóa ký cookie phiên, tối thiểu 32 ký tự |
 | `ZK_CONTROL_PASSWORD` | Mật khẩu xác nhận các thao tác điều khiển, xóa log và đồng bộ thời gian máy ZKTeco |
 | `COOKIE_SECURE` | Đặt `true` khi phục vụ qua HTTPS |
-| `GOOGLE_CLIENT_ID` | Web Client ID của Google Identity Services; để trống để tắt đăng nhập Google |
+| `GOOGLE_CLIENT_ID` | OAuth 2.0 Web Client ID của Google |
+| `GOOGLE_CLIENT_SECRET` | OAuth 2.0 Client Secret, chỉ lưu phía server |
+| `GOOGLE_CALLBACK_URL` | Authorized redirect URI, ví dụ `http://localhost:3000/api/auth/google/callback` |
 | `GOOGLE_ALLOWED_DOMAIN` | Domain Google Workspace được phép đăng nhập; để trống để chấp nhận Gmail và mọi Workspace |
 
 Không đưa `.env` thật lên Git.
