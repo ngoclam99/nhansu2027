@@ -13,6 +13,14 @@
   const employeeMenuClose = document.querySelector('#employee-menu-close');
   const employeeMenuOverlay = document.querySelector('#employee-menu-overlay');
   const employeeMenuLogout = document.querySelector('#employee-menu-logout');
+  const employeeLogout = document.querySelector('#employee-logout');
+  const logout = async () => {
+    try {
+      await fetch('/api/logout', { method: 'POST' });
+    } finally {
+      window.location.assign('/login');
+    }
+  };
   const setEmployeeMenuOpen = open => {
     if (!employeeDashboard || !employeeMenuToggle) return;
     employeeDashboard.classList.toggle('employee-menu-open', open);
@@ -42,7 +50,7 @@
     setAccountOpen(!account?.classList.contains('open'));
   });
   document.querySelector('#logout-button')?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('hrm:logout'));
+    logout();
   });
   adminMenuToggle?.addEventListener('click', () => setAdminMenuOpen(!sidebar?.classList.contains('open')));
   sidebarOverlay?.addEventListener('click', () => setAdminMenuOpen(false));
@@ -53,8 +61,9 @@
   employeeMenuOverlay?.addEventListener('click', () => setEmployeeMenuOpen(false));
   employeeMenuLogout?.addEventListener('click', () => {
     setEmployeeMenuOpen(false);
-    window.dispatchEvent(new CustomEvent('hrm:logout'));
+    logout();
   });
+  employeeLogout?.addEventListener('click', logout);
   employeeNav?.addEventListener('click', event => {
     if (event.target.closest('a')) setEmployeeMenuOpen(false);
   });

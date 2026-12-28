@@ -170,7 +170,9 @@ module.exports = function createTimesheetModel(dbPool) {
       const secondHasData = second.attendanceDays > 0 || second.days.some(day => day.isLeave);
       return Number(secondHasData) - Number(firstHasData);
     });
-    const visibleEmployees = matrix.filter(employee => employee.attendanceDays > 0);
+    const visibleEmployees = user.role === 'admin'
+      ? matrix.filter(employee => employee.attendanceDays > 0)
+      : matrix;
     const symbols = classificationRows
       .filter(item => item.id_symbol)
       .map(item => ({ symbol: item.id_symbol, note: item.note_c, title: item.title, id_department: item.id_department, department_title: departmentsById.get(Number(item.id_department))?.title || '', used: usedSymbols.has(item.id_symbol) }));

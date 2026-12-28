@@ -1,0 +1,41 @@
+<!--layout:dashboard-->
+<!--title:Bảng chấm công cá nhân - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=47-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/timesheet-employee.css?v=1-->
+<!--script:/js/shared-shell.js?v=3-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=5-->
+<!--script:/js/timesheet-employee.js?v=1-->
+<main class="dashboard-content route-content employee-timesheet-page" id="employee-timesheet-page">
+ <div class="welcome-row employee-timesheet-heading">
+  <div><div class="eyebrow eyebrow-blue">CHẤM CÔNG CÁ NHÂN</div><h1>Bảng chấm công</h1><p class="muted">Theo dõi ngày công, thời gian làm việc và phân loại theo tháng.</p></div>
+  <form class="employee-timesheet-filter" id="employee-timesheet-filter">
+   <label>Tháng<select id="employee-timesheet-month"></select></label>
+   <label>Năm<select id="employee-timesheet-year"></select></label>
+   <button class="button-base button-blue" type="submit">Xem bảng công</button>
+  </form>
+ </div>
+ <section class="employee-timesheet-profile panel" aria-label="Thông tin nhân viên">
+  <div class="employee-timesheet-avatar" id="employee-timesheet-avatar">NV</div>
+  <div class="employee-timesheet-identity"><strong id="employee-timesheet-name">Đang tải...</strong><span id="employee-timesheet-meta">-</span></div>
+  <div class="employee-timesheet-schedule"><small>Lịch làm việc</small><strong id="employee-timesheet-schedule">--:-- - --:--</strong></div>
+ </section>
+ <section class="employee-timesheet-stats" aria-label="Tổng hợp bảng công">
+  <article><small>Tổng số công</small><strong id="employee-timesheet-working-days">0</strong><span>công</span></article>
+  <article><small>Tổng giờ làm</small><strong id="employee-timesheet-working-hours">0</strong><span>giờ</span></article>
+  <article><small>Ngày có chấm công</small><strong id="employee-timesheet-attendance-days">0</strong><span>ngày</span></article>
+  <article><small>Tổng đi muộn</small><strong id="employee-timesheet-late-minutes">0</strong><span>phút</span></article>
+  <article><small>Ngày không chấm công</small><strong id="employee-timesheet-absent-days">0</strong><span>ngày</span></article>
+ </section>
+ <section class="panel employee-timesheet-calendar-panel">
+  <div class="panel-header employee-timesheet-panel-header"><div><h2 id="employee-timesheet-calendar-title">Lịch chấm công</h2><p class="muted" id="employee-timesheet-symbols">Chưa có ký hiệu chấm công.</p></div><div class="employee-timesheet-legend"><span><i class="present"></i>Có công</span><span><i class="leave"></i>Nghỉ</span><span><i class="weekend"></i>Cuối tuần</span></div></div>
+  <div class="employee-timesheet-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+  <div class="employee-timesheet-calendar" id="employee-timesheet-calendar"></div>
+ </section>
+ <section class="panel employee-timesheet-table-panel">
+  <div class="panel-header"><div><h2 id="employee-timesheet-table-title">Bảng công chi tiết</h2><p class="muted">Bấm “Chi tiết” để xem toàn bộ phiên trong ngày.</p></div></div>
+  <div class="employee-timesheet-table-wrap"><table class="employee-timesheet-table"><thead><tr><th>Ngày</th><th>Thứ</th><th>Giờ vào</th><th>Giờ ra</th><th>Ký hiệu</th><th>Tổng giờ</th><th>Số công</th><th>Đi muộn</th><th>Trạng thái</th></tr></thead><tbody id="employee-timesheet-rows"><tr><td colspan="9" class="employee-timesheet-loading">Đang tải bảng công...</td></tr></tbody></table></div>
+ </section>
+</main>
+<div class="employee-timesheet-modal hidden" id="employee-timesheet-modal" role="dialog" aria-modal="true" aria-labelledby="employee-timesheet-detail-title"><div class="employee-timesheet-modal-card"><header><div><span class="eyebrow eyebrow-blue">CHI TIẾT CHẤM CÔNG</span><h2 id="employee-timesheet-detail-title">Chi tiết ngày</h2></div><button class="icon-button" id="employee-timesheet-detail-close" type="button" aria-label="Đóng">×</button></header><div class="employee-timesheet-detail-list" id="employee-timesheet-detail-list"></div></div></div>

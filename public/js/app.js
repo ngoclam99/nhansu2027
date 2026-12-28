@@ -603,22 +603,6 @@ if (googleError) {
     customClass: { confirmButton: 'swal-confirm-button' }
   });
 }
-async function logout() {
-  await fetch('/api/logout', { method: 'POST' }).catch(() => {});
-  window.history.replaceState(null, '', '/login');
-  dashboardView?.classList.add('hidden');
-  employeeDashboard?.classList.add('hidden');
-  if (!loginView) {
-    window.location.assign('/login');
-    return;
-  }
-  loginView.classList.remove('hidden');
-  replayLoginEntrance();
-  document.title = 'HRM Quản lý nhân sự — Đăng nhập';
-  document.querySelector('#sidebar').classList.remove('open');
-  showToast('Bạn đã đăng xuất khỏi phiên làm việc.');
-}
-window.addEventListener('hrm:logout', logout);
 document.querySelector('.toggle-password')?.addEventListener('click', event => { const input = document.querySelector('#password'); const visible = input.type === 'password'; input.type = visible ? 'text' : 'password'; event.currentTarget.setAttribute('aria-label', visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); event.currentTarget.classList.toggle('is-visible', visible); });
 document.querySelector('#forgot-link')?.addEventListener('click', event => { event.preventDefault(); showToast('Vui lòng liên hệ quản trị viên để đặt lại mật khẩu.'); });
 document.addEventListener('click', event => {
@@ -694,10 +678,6 @@ fetch('/api/me').then(response => response.ok ? response.json() : null).then(res
 
 document.querySelector('#google-login')?.addEventListener('click', event => event.preventDefault());
 
-
-document.querySelector('#employee-logout')?.addEventListener('click', () => {
-  logout();
-});
 
 const liveClock = document.querySelector('#live-clock');
 const employeeDate = document.querySelector('#employee-date');

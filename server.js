@@ -1008,6 +1008,8 @@ const server = http.createServer(async (req, res) => {
     }
     const fragmentName = pathname === '/login'
       ? 'login'
+      : page?.key === 'timesheet' && routeUser?.role === 'employee'
+        ? 'timesheet-employee'
       : page && routeFragments[page.key]
         ? routeFragments[page.key]
         : page?.key === 'overview' && routeUser?.role === 'admin'
