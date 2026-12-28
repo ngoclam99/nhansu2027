@@ -16,6 +16,10 @@ yarn-error.log*
 
 # Generated dependencies/build output
 vendor/
+!public/js/vendor/
+!public/js/vendor/sweetalert2/
+!public/js/vendor/sweetalert2/LICENSE.md
+!public/js/vendor/sweetalert2/sweetalert2.all.min.js
 coverage/
 dist/
 build/
