@@ -37,3 +37,5 @@
 2026-12-25 10:22:53 +07:00 - timesheet: rebuilt /timesheet as a role-scoped monthly attendance matrix with department/group filters, daily detail modals, leave and classification symbols, synchronized scrolling, and Excel export.
 2026-12-25 10:26:20 +07:00 - timesheet UI: matched the dense spreadsheet reference with five sticky identity columns, compact blue headers, stronger cell grid, shaded weekends, green hours, and circular checkout symbols.
 2026-12-25 10:31:00 +07:00 - timesheet ordering: moved employees with attendance or approved leave in the selected month ahead of employees without monthly data.
+2026-12-28 00:05:00 +07:00 - Google OAuth config: configured production credentials, callback URL, allowed Workspace domain, and secure cookies in the local environment file.
+2026-12-28 00:10:00 +07:00 - Google login: allowed personal Google accounts and added a one-time success notification after the OAuth callback.

@@ -404,7 +404,7 @@ const server = http.createServer(async (req, res) => {
           if (!account) throw new Error('Không thể tạo phiên đăng nhập Google.');
           const user = publicUser(account);
           res.writeHead(302, {
-            Location: '/home',
+            Location: '/home?login_success=google',
             'Cache-Control': 'no-store',
             'Set-Cookie': [sessionCookie(createSession(user)), googleStateCookie('', 0)]
           });

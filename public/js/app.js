@@ -574,6 +574,22 @@ async function initializeGoogleLogin() {
   }
 }
 initializeGoogleLogin();
+const loginSuccess = new URLSearchParams(window.location.search).get('login_success');
+if (loginSuccess === 'google') {
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete('login_success');
+  window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+  window.Swal?.fire({
+    toast: true,
+    position: 'top-end',
+    icon: 'success',
+    title: 'Đăng nhập thành công!',
+    html: '<span style="font-size:13px;color:#3d5a73">Bạn đã đăng nhập bằng Google.</span>',
+    showConfirmButton: false,
+    timer: 1800,
+    timerProgressBar: true
+  });
+}
 const googleError = new URLSearchParams(window.location.search).get('google_error');
 if (googleError) {
   window.history.replaceState(null, '', '/login');
