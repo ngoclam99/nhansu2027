@@ -39,3 +39,4 @@
 2026-12-25 10:31:00 +07:00 - timesheet ordering: moved employees with attendance or approved leave in the selected month ahead of employees without monthly data.
 2026-12-28 00:05:00 +07:00 - Google OAuth config: configured production credentials, callback URL, allowed Workspace domain, and secure cookies in the local environment file.
 2026-12-28 00:10:00 +07:00 - Google login: allowed personal Google accounts and added a one-time success notification after the OAuth callback.
+2026-12-28 00:15:00 +07:00 - Google login UI: bumped the shared app asset version on login and home pages so the OAuth success notification is loaded without stale browser cache.
