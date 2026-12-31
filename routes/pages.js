@@ -4,6 +4,16 @@
         title: 'Tổng quan',
         description: 'Tổng quan hoạt động nhân sự của doanh nghiệp.'
     },
+    '/tasks': {
+        key: 'task-management',
+        title: 'Quản lý công việc',
+        description: 'Theo dõi và xử lý công việc.'
+    },
+    '/news': {
+        key: 'news-list',
+        title: 'Tin tức',
+        description: 'Danh sách tin tức.'
+    },
     '/news-management': {
         key: 'news-management',
         title: 'Quản lý tin tức',

@@ -2,12 +2,16 @@
 <!--title:Chấm công — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=47-->
 <!--style:/css/checkin.css?v=12-->
+<!--style:/css/news-reader.css?v=1-->
+<!--style:/css/mobile-home.css?v=1-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=3-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=1-->
-<!--script:/js/app.js?v=61-->
+<!--script:/js/app.js?v=62-->
+<!--script:/js/news-reader.js?v=1-->
 <!--script:/js/checkin.js?v=15-->
+<!--script:/js/mobile-home.js?v=2-->
 <section aria-label="Trang chấm công nhân viên" class="employee-dashboard" id="employee-dashboard">
  <header class="employee-topbar">
    <button class="employee-menu-toggle" id="employee-menu-toggle" type="button" aria-controls="employee-nav" aria-expanded="false" aria-label="Mở menu">
@@ -34,6 +38,7 @@
    <button class="employee-logout" id="employee-logout">Đăng xuất</button>
   </div>
  </header>
+ <div class="mobile-quick-nav" id="mobile-quick-nav" aria-label="Truy cập nhanh"></div>
  <button class="employee-menu-overlay" id="employee-menu-overlay" type="button" aria-label="Đóng menu"></button>
  <main class="ci-layout">
 
@@ -104,6 +109,29 @@
   <!-- ── Cột phải: Thống kê + Lịch sử ── -->
   <section class="ci-main">
 
+      <section class="home-news" id="home-news" aria-labelledby="home-news-title">
+       <div class="home-news-heading"><h2 id="home-news-title">Tin tức</h2></div>
+       <div class="home-news-grid">
+        <a class="home-news-feature" href="/news" hidden>
+         <img alt=""><span class="home-news-feature-copy"><span>Tin nổi bật</span><strong></strong><p></p></span>
+        </a>
+        <div class="mobile-tools" aria-label="Tiện ích">
+         <button type="button" data-mobile-scroll=".ci-sidebar"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-11 4 2 2 4-4"/></svg></span><span>Chấm công</span></button>
+         <button type="button" data-mobile-scroll=".ci-history-card"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Lịch sử vào ra</span></button>
+         <button type="button" data-mobile-placeholder="Văn hóa nội bộ"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V9l6-5 6 5v11M9 20v-6h6v6"/></svg></span><span>Văn hóa nội bộ</span></button>
+         <button type="button" data-mobile-placeholder="Phúc lợi"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 4.5-7 9-7 9Z"/></svg></span><span>Phúc lợi</span></button>
+         <button type="button" data-mobile-placeholder="Giới thiệu"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span>Giới thiệu</span></button>
+         <button type="button" data-mobile-task><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8 10h8m-8 4h8m-8 4h5"/></svg></span><span>Quản lý công việc</span></button>
+         <button type="button" data-mobile-placeholder="Hỗ trợ"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2.2M12 17h.01"/></svg></span><span>Hỗ trợ</span></button>
+         <button type="button" data-mobile-menu><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Tất cả</span></button>
+        </div>
+        <div class="home-news-latest">
+         <div class="mobile-news-tabs"><strong>Bản tin</strong><button type="button" data-mobile-placeholder="Podcasts">Podcasts</button><button type="button" data-mobile-placeholder="Video">Video</button></div>
+         <div class="home-news-latest-head"><h3>Tin mới nhất</h3><a href="/news">Xem tất cả →</a></div>
+         <div class="home-news-items" aria-live="polite">Đang tải tin tức...</div>
+        </div>
+       </div>
+      </section>
    <div class="ci-stats-row">
     <div class="ci-stat-card">
      <span class="ci-stat-icon ci-stat-blue">
@@ -166,6 +194,12 @@
   </section>
 
  </main>
+ <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+  <button type="button" class="is-active" data-mobile-top><span aria-hidden="true">⌂</span><small>Trang chủ</small></button>
+  <button type="button" data-mobile-placeholder="Thông báo"><span aria-hidden="true">♧</span><small>Thông báo</small></button>
+  <button type="button" data-mobile-scroll="#home-news"><span aria-hidden="true">▤</span><small>Tin tức</small></button>
+  <button type="button" data-mobile-menu><span aria-hidden="true">☰</span><small>Tài khoản</small></button>
+ </nav>
 </section>
 
 <div class="ci-camera-modal hidden" id="ci-camera-modal" role="dialog" aria-modal="true" aria-labelledby="ci-camera-title">

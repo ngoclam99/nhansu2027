@@ -47,3 +47,9 @@
 2026-12-29 09:02:07 +07:00 - work schedule: expose per-date weekend selection in the monthly option while preserving existing weekday configurations.
 2026-12-29 09:27:46 +07:00 - work schedule: replace shift presets with separate office and overtime time settings and add overtime check-in context and migration.
 2026-12-31 07:19:00 +07:00 - news management: add admin article CRUD, CKEditor, images and database menu migration.
+2026-12-31 07:38:35 +07:00 - news management: add corner remove controls to thumbnail and banner previews.
+2026-12-31 07:40:03 +07:00 - login: restore form card padding on narrow screens and refresh responsive stylesheet.
+2026-12-31 07:40:56 +07:00 - news management: restyle image upload fields and support drag and drop with previews.
+2026-12-31 07:48:37 +07:00 - news management: add paginated DataTables list, author, posting time, date filter and newest-first ordering.
+2026-12-31 07:57:55 +07:00 - news reader: add featured and latest news to both home views, authenticated list and detail pages.
+2026-12-31 08:31:24 +07:00 - employee mobile home: add blue mobile layout, data-driven quick links, news cards, utility shortcuts and bottom bar.

@@ -14,7 +14,19 @@ async function handleNewsManagement({ model, readSession, sendJson, readBody, ur
     if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý tin tức.' });
     const match = url.pathname.match(/^\/api\/admin\/news-management\/(\d+)$/);
     const collection = url.pathname === '/api/admin/news-management';
-    if (req.method === 'GET' && collection) return sendJson(res, 200, { ok: true, records: await model.list(String(url.searchParams.get('keyword') || '').trim().slice(0, 200)) });
+    if (req.method === 'GET' && collection) {
+        const keyword = String(url.searchParams.get('keyword') || '').trim().slice(0, 200);
+        const date = String(url.searchParams.get('date') || '');
+        if (date) {
+            const parsed = new Date(date + 'T00:00:00Z');
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return sendJson(res, 400, { ok: false, message: 'Ngày đăng không hợp lệ.' });
+        }
+        const start = Math.min(Math.max(parseInt(url.searchParams.get('start'), 10) || 0, 0), 100000000);
+        const length = Math.min(Math.max(parseInt(url.searchParams.get('length'), 10) || 10, 1), 100);
+        const sort = Number(url.searchParams.get('sort'));
+        const direction = url.searchParams.get('direction') === 'asc' ? 'asc' : 'desc';
+        return sendJson(res, 200, { ok: true, ...await model.list({ keyword, date, start, length, sort, direction }) });
+    }
     if (req.method === 'GET' && match) {
         const record = await model.find(Number(match[1]));
         return record ? sendJson(res, 200, { ok: true, record }) : sendJson(res, 404, { ok: false, message: 'Không tìm thấy bài viết.' });

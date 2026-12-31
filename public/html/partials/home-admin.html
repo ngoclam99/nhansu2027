@@ -2,11 +2,13 @@
 <!--title:Tổng quan — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=48-->
 <!--style:/css/responsive.css?v=1-->
+<!--style:/css/news-reader.css?v=1-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=6-->
 <!--script:/js/app.js?v=61-->
+<!--script:/js/news-reader.js?v=1-->
 <!--script:/js/dashboard.js?v=1-->
 <main class="dashboard-content" id="home">
       <div class="welcome-row">
@@ -25,6 +27,18 @@
         ＋ Thêm nhân viên
        </button>
       </div>
+      <section class="home-news" id="home-news" aria-labelledby="home-news-title">
+       <div class="home-news-heading"><h2 id="home-news-title">Tin tức</h2></div>
+       <div class="home-news-grid">
+        <a class="home-news-feature" href="/news" hidden>
+         <img alt=""><span class="home-news-feature-copy"><span>Tin nổi bật</span><strong></strong><p></p></span>
+        </a>
+        <div class="home-news-latest">
+         <div class="home-news-latest-head"><h3>Tin mới nhất</h3><a href="/news">Xem tất cả →</a></div>
+         <div class="home-news-items" aria-live="polite">Đang tải tin tức...</div>
+        </div>
+       </div>
+      </section>
       <section aria-label="Thống kê nhân sự" class="stats-grid">
        <article class="stat-card">
         <div class="stat-heading">

@@ -404,6 +404,14 @@ async function renderEmployeeNav() {
       a.append(iconWrap, label);
       nav.append(a);
     });
+    const quickNav = document.querySelector('#mobile-quick-nav');
+    if (quickNav) {
+      const shortcuts = [...nav.querySelectorAll('a.employee-nav-link')]
+        .filter(link => new URL(link.href).pathname !== '/home')
+        .slice(0, 4)
+        .map(link => link.cloneNode(true));
+      quickNav.replaceChildren(...shortcuts);
+    }
   } catch { /* Bỏ qua lỗi mạng */ }
 }
 function enterDashboard(user) {

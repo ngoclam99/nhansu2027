@@ -22,6 +22,7 @@ const createEmployeeLeaveModel = require('./models/employee-leave');
 const createDashboardModel = require('./models/dashboard');
 const createEmployeeRecordsModel = require('./models/employee-records');
 const createNewsManagementModel = require('./models/news-management');
+const createTaskManagementModel = require('./models/task-management');
 const createEmployeeProfileModel = require('./models/employee-profile');
 const createTagMccModel = require('./models/tag-mcc');
 const createDeviceManagementModel = require('./models/device-management');
@@ -37,6 +38,8 @@ const { handleEmployeeLeave } = require('./routes/employee-leave');
 const { handleDashboard } = require('./routes/dashboard');
 const { handleEmployeeRecords } = require('./routes/employee-records');
 const { handleNewsManagement } = require('./routes/news-management');
+const { handleNews } = require('./routes/news');
+const { handleTaskManagement } = require('./routes/task-management');
 const { handleEmployeeProfile } = require('./routes/employee-profile');
 const { handleTagMcc } = require('./routes/tag-mcc');
 const { handleDeviceManagement } = require('./routes/device-management');
@@ -77,6 +80,9 @@ const routeFragments = {
   'classification-management': 'classification-management',
   'employee-records': 'employee-records',
   'news-management': 'news-management',
+  'task-management': 'task-management',
+  'news-list': 'news-list',
+  'news-detail': 'news-detail',
   'employee-profile': 'employee-profile',
   'tag-mcc': 'tag-mcc',
   'device-management': 'device-management',
@@ -118,6 +124,7 @@ const employeeLeaveModel = createEmployeeLeaveModel(dbPool);
 const dashboardModel = createDashboardModel(dbPool);
 const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
 const newsManagementModel = createNewsManagementModel(dbPool);
+const taskManagementModel = createTaskManagementModel(dbPool);
 const employeeProfileModel = createEmployeeProfileModel(dbPool);
 const tagMccModel = createTagMccModel(dbPool);
 const deviceManagementModel = createDeviceManagementModel(dbPool);
@@ -973,6 +980,14 @@ const server = http.createServer(async (req, res) => {
       }
       // ── End Checkin Admin APIs ───────────────────────────────────────
 
+      if (pathname === '/api/tasks' || pathname.startsWith('/api/tasks/')) {
+        return await handleTaskManagement({ model: taskManagementModel, readSession, queryUser, sendJson, readBody, req, res, url });
+      }
+
+      if (pathname === '/api/news' || pathname.startsWith('/api/news/')) {
+        return await handleNews({ model: newsManagementModel, readSession, sendJson, req, res, url });
+      }
+
       if (pathname === '/api/dashboard') {
         return handleDashboard({ model: dashboardModel, readSession, sendJson, req, res });
       }
@@ -1006,7 +1021,9 @@ const server = http.createServer(async (req, res) => {
     }
     const accountEditMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
     const employeeProfileMatch = pathname.match(/^\/employees\/(\d+)$/);
+    const newsDetailMatch = pathname.match(/^\/news\/(\d+)$/);
     const page = routePages[pathname]
+      || (newsDetailMatch ? { key: 'news-detail', title: 'Chi tiết tin tức', description: 'Nội dung bài viết.' } : null)
       || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null)
       || (employeeProfileMatch ? { key: 'employee-profile', title: 'Hồ sơ nhân viên', description: 'Thông tin và quá trình làm việc của nhân viên.', role: 'admin' } : null);
     const isAppRoute = pathname === '/' || pathname === '/login' || Boolean(page);

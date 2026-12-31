@@ -527,8 +527,8 @@
     min-height: 100dvh;
   }
   .login-form-wrap {
-    width: 100%;
-    padding: 0;
+    width: min(100%, 490px);
+    padding: 28px clamp(18px, 5vw, 28px);
   }
   .login-form-wrap h2 {
     font-size: 28px;
