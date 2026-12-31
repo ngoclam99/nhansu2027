@@ -75,10 +75,10 @@
     message.textContent = 'Chưa có tin chính.';
     feature.replaceWith(message);
    }
-   const list = section.querySelector('.home-news-items');
+   const list = section.querySelector('.home-news-items') || document.querySelector('#home-news-latest .home-news-items');
    list.replaceChildren(...data.latest.map(article => itemLink(article, false)));
    if (!data.latest.length) list.textContent = 'Chưa có tin mới.';
-  } catch (error) { section.querySelector('.home-news-items').textContent = error.message; }
+  } catch (error) { const list = section.querySelector('.home-news-items') || document.querySelector('#home-news-latest .home-news-items'); if (list) list.textContent = error.message; }
  }
  async function list() {
   const raw = Number(new URLSearchParams(location.search).get('page'));

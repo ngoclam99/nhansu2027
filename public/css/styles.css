@@ -381,3 +381,7 @@ body.modal-open{overflow:hidden}
 .employee-dashboard .dashboard-content{width:min(1220px,calc(100% - 48px));margin:0 auto;padding:32px 0 24px;box-sizing:border-box}
 .employee-dashboard .dashboard-content .eyebrow{font-size:10px}
 .employee-dashboard .welcome-row{margin-bottom:clamp(18px,1.6vw,28px)}
+
+/* Giữ thông báo toast gọn, tránh các hàng lưới rỗng bên dưới. */
+.swal2-popup.swal2-toast{padding:10px 14px!important;align-content:center}
+.swal2-popup.swal2-toast .swal2-icon{grid-row:1 / span 2;align-self:center}

@@ -117,11 +117,14 @@ module.exports = function createTaskManagementModel(pool) {
                         const oldDate = previous[key];
                         const pad = v => String(v).padStart(2, '0');
                         const old = oldDate instanceof Date ? oldDate.getFullYear() + '-' + pad(oldDate.getMonth()+1) + '-' + pad(oldDate.getDate()) + ' ' + pad(oldDate.getHours()) + ':' + pad(oldDate.getMinutes()) + ':' + pad(oldDate.getSeconds()) : oldDate;
-                        if (String(old ?? '') !== String(value ?? '')) changes.push(label);
+                        if (String(old ?? '') !== String(value ?? '')) {
+                            const display = v => { const text=String(v ?? ''); return text.length > 200 ? text.slice(0,200) + '…' : text || '(trống)'; };
+                            changes.push(label + ': ' + display(old) + ' → ' + display(value));
+                        }
                     }
                     const before = oldMembers.map(m => m.user_id + ':' + m.member_role).sort().join(',');
                     const after = task.members.map(m => m.userId + ':' + m.role).sort().join(',');
-                    if (before !== after) changes.push('Người tham gia');
+                    if (before !== after) changes.push('Người tham gia: ' + (before || '(trống)') + ' → ' + (after || '(trống)'));
                     audit = changes.length ? 'Cập nhật: ' + changes.join(', ') : 'Lưu công việc';
                 }
                 await history(c,id,user.id,previous ? 'edit' : 'create',audit);

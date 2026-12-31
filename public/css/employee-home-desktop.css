@@ -1,0 +1,150 @@
+/* Bố cục trang chủ nhân viên trên máy tính và máy tính bảng. */
+@media (min-width: 761px) {
+    #employee-dashboard .ci-layout {
+        grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+        width: min(1320px, calc(100% - 48px));
+        gap: 24px;
+        margin-top: 28px;
+    }
+
+    #employee-dashboard .ci-sidebar {
+        gap: 12px;
+    }
+
+    #employee-dashboard .ci-main {
+        gap: 20px;
+    }
+
+    #employee-dashboard .ci-stats-row {
+        order: 0;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #employee-dashboard .ci-stat-card {
+        min-width: 0;
+        padding: 16px;
+        gap: 12px;
+    }
+
+    #employee-dashboard .ci-stat-card > div {
+        min-width: 0;
+    }
+
+    #employee-dashboard .home-news {
+        order: 1;
+        margin: 0;
+    }
+
+    #employee-dashboard .home-news-heading h2 {
+        margin: 0 0 12px;
+        font-size: 20px;
+    }
+
+    #employee-dashboard .home-news-grid {
+        grid-template-columns: minmax(0, 1.6fr) minmax(235px, 1fr);
+        gap: 16px;
+    }
+
+    #employee-dashboard .home-news-feature {
+        min-height: 270px;
+    }
+
+    #employee-dashboard .home-news-feature-copy {
+        padding: 24px;
+    }
+
+    #employee-dashboard .home-news-feature-copy strong {
+        font-size: clamp(19px, 1.7vw, 25px);
+        line-height: 1.28;
+    }
+
+    #employee-dashboard .home-news-feature-copy p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    #employee-dashboard .home-news-latest {
+        min-width: 0;
+        padding: 17px;
+    }
+
+    #employee-dashboard .home-news-items {
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    #employee-dashboard .home-news-item {
+        grid-template-columns: 68px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    #employee-dashboard .home-news-item img {
+        width: 68px;
+        height: 48px;
+    }
+
+    #employee-dashboard .home-news-item strong {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    #employee-dashboard .home-news-item time {
+        margin-top: 3px;
+    }
+
+    #employee-dashboard .ci-history-card {
+        order: 2;
+    }
+
+    #employee-dashboard .ci-shift-row {
+        gap: 12px;
+    }
+
+    #employee-dashboard .ci-shift-label {
+        flex: 0 0 90px;
+    }
+
+    #employee-dashboard .ci-shift-row strong {
+        min-width: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+    #employee-dashboard .ci-layout {
+        grid-template-columns: 255px minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    #employee-dashboard .home-news-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #employee-dashboard .home-news-feature {
+        min-height: 230px;
+    }
+
+    #employee-dashboard .home-news-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    #employee-dashboard .ci-stat-card {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    #employee-dashboard .ci-stat-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    #employee-dashboard .ci-stat-card strong {
+        font-size: 18px;
+    }
+}

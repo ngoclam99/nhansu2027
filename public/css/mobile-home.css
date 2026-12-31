@@ -1,34 +1,36 @@
-.mobile-quick-nav,.mobile-bottom-nav,.mobile-tools,.mobile-news-tabs{display:none}
+.mobile-quick-nav,.mobile-bottom-nav,.mobile-tools,.mobile-news-tabs,.employee-mobile-role{display:none}
 @media(max-width:600px){
  body{background:#f4f7fb}
  #employee-dashboard{padding-bottom:76px}
- #employee-dashboard .employee-topbar{position:relative;min-height:92px;padding:16px 18px 20px;background:linear-gradient(135deg,#163c69,#2673bb 70%,#2c9aab);color:#fff;border:0;box-shadow:none}
+ #employee-dashboard .employee-topbar{position:relative;height:68px;min-height:68px;padding:10px 16px;background:linear-gradient(135deg,#163c69,#2673bb 70%,#2c9aab);color:#fff;border:0;box-shadow:none}
+ #employee-dashboard .employee-topbar::before{content:"";position:absolute;inset:0;background:url(/img/bg-page.webp) center / cover no-repeat;mix-blend-mode:overlay;opacity:.6;border-radius:inherit;z-index:0;pointer-events:none}
+ #employee-dashboard .employee-topbar .employee-brand,#employee-dashboard .employee-topbar .employee-menu-toggle{z-index:1}
  #employee-dashboard .employee-topbar .employee-brand{position:relative;margin:auto;color:#fff;gap:8px}
- #employee-dashboard .employee-brand .brand-mark{width:40px;height:40px;background:#fff;color:#2365b7}
+ #employee-dashboard .employee-brand .brand-mark{width:38px;height:38px;background-color:#fff;color:#2365b7}
  #employee-dashboard .employee-brand .brand-name strong{color:#fff;font-size:20px}
  #employee-dashboard .employee-topbar .employee-top-actions{position:absolute;right:62px;top:17px;margin:0}
  #employee-dashboard .employee-topbar .employee-role,#employee-dashboard .employee-topbar .employee-name,#employee-dashboard .employee-topbar .employee-avatar{display:none}
- #employee-dashboard .employee-menu-toggle{position:absolute;right:15px;top:20px;background:rgba(255,255,255,.17)}
+ #employee-dashboard .employee-menu-toggle{position:absolute;right:15px;top:13px;background:rgba(255,255,255,.17)}
  #employee-dashboard .employee-menu-toggle span{background:#fff}
- .mobile-quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 12px 18px;background:linear-gradient(110deg,#1b4e80,#267fba);min-height:73px}
+ .mobile-quick-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:3px 12px 10px;background:#f4f9ff;border-bottom:1px solid #dce9f6;min-height:72px}
  .mobile-quick-nav:empty{display:none}
- .mobile-quick-nav .employee-nav-link{display:flex;flex-direction:column;justify-content:center;gap:5px;height:auto;min-height:56px;padding:3px;color:#fff;background:none;font-size:10px;text-align:center}
- .mobile-quick-nav .employee-nav-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:#2573bc;background:#fff}
+ .mobile-quick-nav .employee-nav-link{display:flex;flex-direction:column;justify-content:center;gap:5px;height:auto;min-height:56px;padding:3px;color:#244566;background:none;font-size:11px;font-weight:500;text-align:center}
+ .mobile-quick-nav .employee-nav-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:#2573bc;background:#e1effc}
  .mobile-quick-nav .employee-nav-icon svg{width:16px;height:16px}
- .mobile-quick-nav .employee-nav-label{display:-webkit-box;max-width:100%;overflow:hidden;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
- #employee-dashboard .ci-layout{display:flex;flex-direction:column;width:100%;margin:0;gap:0}
- #employee-dashboard .ci-main{display:contents}
+ .mobile-quick-nav .employee-nav-label{display:-webkit-box;max-width:100%;overflow:hidden;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;font-weight:500}
+ #employee-dashboard .employee-home-page.ci-layout{display:flex;flex-direction:column;width:100%;margin:0;gap:0}
+ #employee-dashboard .employee-home-page .ci-main{display:contents}
  #employee-dashboard .home-news{order:0;width:100%;margin:0;background:#fff}
  #employee-dashboard .home-news-heading{display:none}
  #employee-dashboard .home-news-grid{display:flex;flex-direction:column;gap:0}
- #employee-dashboard .home-news-feature{order:0;margin:0 12px;min-height:190px;border-radius:12px;box-shadow:0 5px 14px rgba(26,55,82,.14)}
- #employee-dashboard .home-news-feature-copy{padding:18px}
+ #employee-dashboard .home-news-feature{order:0;margin:0 12px;min-height:145px;aspect-ratio:2.35/1;border-radius:12px;box-shadow:0 5px 14px rgba(26,55,82,.14)}
+ #employee-dashboard .home-news-feature-copy{padding:13px 16px}
  #employee-dashboard .home-news-feature-copy span{font-size:10px}
- #employee-dashboard .home-news-feature-copy strong{font-size:17px;line-height:1.25}
+ #employee-dashboard .home-news-feature-copy strong{font-size:15px;line-height:1.25}
  #employee-dashboard .home-news-feature-copy p{font-size:11px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
  #employee-dashboard .home-news-empty{padding:12px}
- .mobile-tools{order:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:16px 9px 18px;background:#fff}
- .mobile-tools button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:76px;padding:4px;border:0;background:transparent;color:#34465d;font-size:11px;line-height:1.2;text-align:center}
+ .mobile-tools{order:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 9px 14px;background:#fff}
+ .mobile-tools button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:65px;padding:4px;border:0;background:transparent;color:#34465d;font-size:11px;font-weight:500;line-height:1.2;text-align:center}
  .mobile-tool-icon{display:grid;place-items:center;width:35px;height:35px;border:1px solid #bed9f0;border-radius:12px;color:#357fc3;background:#f4faff}
  .mobile-tool-icon svg{width:19px;height:19px}
  .mobile-tools button:nth-child(4n+2) .mobile-tool-icon{color:#7e71b4;border-color:#d6cfee;background:#fbf9ff}
@@ -45,12 +47,35 @@
  #employee-dashboard .home-news-item strong{font-size:12px;line-height:1.4}
  #employee-dashboard .home-news-item time{font-size:10px}
  #employee-dashboard .home-news-item:nth-child(n+3){display:none}
- #employee-dashboard .ci-sidebar{order:1;width:100%;padding:16px 12px 0}
- #employee-dashboard .ci-stats-row{order:2;width:100%;padding:16px 12px 0}
- #employee-dashboard .ci-history-card{order:3;width:calc(100% - 24px);margin:16px 12px 24px}
+ #employee-dashboard .employee-home-page .ci-sidebar,#employee-dashboard .employee-home-page .ci-stats-row,#employee-dashboard .employee-home-page .ci-history-card{display:none}
  .mobile-bottom-nav{position:fixed;z-index:70;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px max(6px,env(safe-area-inset-bottom));border-top:1px solid #e6edf4;background:rgba(255,255,255,.98);box-shadow:0 -4px 16px rgba(27,57,90,.07)}
- .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border:0;background:transparent;color:#8b9aaa}
+ .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border:0;background:transparent;color:#65798e}
  .mobile-bottom-nav button span{font-size:21px;line-height:1}
- .mobile-bottom-nav button small{font-size:10px}
- .mobile-bottom-nav button.is-active{color:#2675c6;font-weight:700}
+ .mobile-bottom-nav button small{font-size:11px;font-weight:600}
+ .mobile-bottom-nav button.is-active{color:#2675c6}.mobile-bottom-nav button.is-active small{font-weight:700}
+ .mobile-quick-nav .employee-nav-label,.mobile-tools button,.mobile-bottom-nav button small,#employee-dashboard .home-news-feature-copy p{font-weight:700}
+
+ /* Thông tin nhân viên trên thanh đầu và danh sách dịch vụ. */
+ #employee-dashboard .employee-topbar .employee-brand{position:absolute;left:12px;top:15px;margin:0;gap:5px}
+ #employee-dashboard .employee-brand .brand-mark{width:36px;height:36px}
+ #employee-dashboard .employee-brand .brand-name strong{font-size:16px}
+ #employee-dashboard .employee-topbar .employee-top-actions{display:flex;position:absolute;z-index:1;left:100px;right:62px;top:12px;bottom:12px;justify-content:center;gap:7px;min-width:0}
+ #employee-dashboard .employee-topbar .employee-avatar{display:grid;width:32px;height:32px;border:1px solid rgba(255,255,255,.65);font-size:10px}
+ #employee-dashboard .employee-topbar .employee-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:11px;font-weight:700}
+ #employee-dashboard .employee-topbar .employee-role,#employee-dashboard .employee-topbar .employee-logout{display:none}
+ .mobile-services-dialog{width:min(440px,calc(100% - 24px));max-height:min(78dvh,650px);padding:18px;border:0;border-radius:16px;background:#fff;box-shadow:0 18px 55px rgba(10,30,55,.25);color:#263b56}
+ .mobile-services-dialog::backdrop{background:rgba(15,30,49,.55)}
+ .mobile-services-header{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+ .mobile-services-header h2{margin:0;font-size:18px}
+ .mobile-services-header p{margin:5px 0 0;color:#788ba0;font-size:12px}
+ .mobile-services-header button{width:36px;height:36px;border:0;border-radius:9px;background:#f1f5fa;color:#53677e;font-size:24px}
+ .mobile-services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .mobile-services-grid button,.mobile-services-grid a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:88px;padding:10px 5px;border:1px solid #e5edf5;border-radius:12px;background:#f9fbfe;color:#344b65;font:inherit;font-size:11px;font-weight:700;line-height:1.3;text-align:center;white-space:normal}
+ .mobile-services-grid .employee-nav-icon{display:grid;place-items:center;width:35px;height:35px;border:1px solid #bed9f0;border-radius:12px;background:#f4faff;color:#357fc3}
+ .mobile-services-grid .employee-nav-icon svg{width:19px;height:19px}
+ .mobile-services-grid .employee-nav-label{display:block}
+
+ #employee-dashboard .employee-topbar .employee-menu-toggle{display:none}
+ #employee-dashboard .employee-topbar .employee-mobile-role{display:inline-flex;position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;justify-content:center;padding:5px 10px;border-radius:999px;background:#fff;color:#315477;font-size:10px;font-weight:700;white-space:nowrap}
+ #employee-dashboard .employee-topbar .employee-top-actions{left:auto;right:12px;max-width:calc(50% - 60px);justify-content:flex-end}
 }

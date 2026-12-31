@@ -55,6 +55,11 @@ const vendorAssets = {
   '/vendor/jquery/jquery.min.js': path.join(root, 'node_modules', 'jquery', 'dist', 'jquery.min.js'),
   '/vendor/datatables/dataTables.min.js': path.join(root, 'node_modules', 'datatables.net', 'js', 'dataTables.min.js'),
   '/vendor/datatables/dataTables.dataTables.min.js': path.join(root, 'node_modules', 'datatables.net-dt', 'js', 'dataTables.dataTables.min.js'),
+  '/vendor/select2/select2.min.js': path.join(root, 'node_modules', 'select2', 'dist', 'js', 'select2.min.js'),
+  '/vendor/select2/select2.min.css': path.join(root, 'node_modules', 'select2', 'dist', 'css', 'select2.min.css'),
+  '/vendor/flatpickr/flatpickr.min.js': path.join(root, 'node_modules', 'flatpickr', 'dist', 'flatpickr.min.js'),
+  '/vendor/flatpickr/flatpickr.min.css': path.join(root, 'node_modules', 'flatpickr', 'dist', 'flatpickr.min.css'),
+  '/vendor/flatpickr/vn.js': path.join(root, 'node_modules', 'flatpickr', 'dist', 'l10n', 'vn.js'),
   '/vendor/datatables/dataTables.dataTables.min.css': path.join(root, 'node_modules', 'datatables.net-dt', 'css', 'dataTables.dataTables.min.css')
 };
 const routeFragments = {
@@ -291,14 +296,17 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
       : (userRole === 'employee' ? 'layout-employee.html' : 'layout-dashboard.html'));
   const layoutSource = readPartialFile(layoutFile);
   const layout = resolveIncludes(layoutSource);
-  const styleLines = fragment.styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
-  const scriptLines = fragment.scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
+  const employeeLayout = layoutFile === 'layout-employee.html';
+  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=9'] : fragment.styles;
+  const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=5'] : fragment.scripts;
+  const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
+  const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
   return layout
     .split('{{TITLE}}').join(fragment.title)
     .split('{{STYLES}}').join(styleLines)
     .split('{{SCRIPTS}}').join(scriptLines)
     .split('{{ORIENTATION}}').join(orientationClass)
-    .split('{{CONTENT}}').join(fragment.content);
+    .split('{{CONTENT}}').join(resolveIncludes(fragment.content));
 }
 async function personalizeHtml(html, routeUser, page, pathname) {
   const displayName = escapeHtml(routeUser.full_name);
@@ -1061,6 +1069,8 @@ const server = http.createServer(async (req, res) => {
     }
     const fragmentName = pathname === '/login'
       ? 'login'
+      : page?.key === 'attendance' && routeUser?.role === 'employee'
+        ? 'attendance-employee'
       : page?.key === 'timesheet' && routeUser?.role === 'employee'
         ? 'timesheet-employee'
       : page && routeFragments[page.key]

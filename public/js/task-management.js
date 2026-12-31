@@ -26,6 +26,7 @@
   const name = u => u.full_name || u.username || 'Tài khoản';
   fill('#task-filter-owner', users, 'Tất cả', name); fill('#task-filter-category', categories, 'Tất cả'); fill('#task-filter-department', departments, 'Tất cả');
   fill('#task-owner', users, '-- Chọn --', name); fill('#task-collaborators', users, null, name); fill('#task-viewers', users, null, name);
+  if (window.jQuery?.fn.select2) window.jQuery('#task-collaborators, #task-viewers').trigger('change');
   fill('#task-category', categories, 'Không phân loại'); fill('#task-grant-user', users, '-- Chọn --', name);
   const allowed = isAdmin || grants.includes(0) ? departments : departments.filter(d => grants.includes(Number(d.id)));
   fill('#task-department', allowed, '-- Chọn --');
@@ -73,15 +74,18 @@
  function mark(selector, ids) { [...$(selector).options].forEach(o => { o.selected=ids.includes(Number(o.value)); }); }
  function editForm(detail) {
   const row=detail?.task;
-  $('#task-form').reset();$('#task-id').value=row?.id||'';$('#task-version').value=row?.version||'';$('#task-editor-title').textContent=row?'Sửa công việc':'Thêm công việc';
+  $('#task-form').reset();
+  ['#task-start','#task-due'].forEach(selector => $(selector)._flatpickr?.clear());
+  $('#task-id').value=row?.id||'';$('#task-version').value=row?.version||'';$('#task-editor-title').textContent=row?'Sửa công việc':'Thêm công việc';
   if(row) {
    if (![...$('#task-department').options].some(o=>Number(o.value)===Number(row.department_id))) $('#task-department').add(new Option(row.department || 'Phòng ban',row.department_id));
    if (row.category_id && ![...$('#task-category').options].some(o=>Number(o.value)===Number(row.category_id))) $('#task-category').add(new Option((row.category || 'Lĩnh vực') + ' (ngừng sử dụng)',row.category_id));
    $('#task-title').value=row.title;$('#task-description').value=row.description;$('#task-department').value=row.department_id;$('#task-category').value=row.category_id||'';$('#task-document').value=row.document_number;$('#task-priority').value=row.priority;$('#task-owner').value=row.owner_id;
-   $('#task-start').value=(row.start_at||'').slice(0,16).replace(' ','T');$('#task-due').value=(row.due_at||'').slice(0,16).replace(' ','T');
+   ['#task-start','#task-due'].forEach((selector,index)=>{ const value=(index ? row.due_at : row.start_at) || ''; if ($(selector)._flatpickr) $(selector)._flatpickr.setDate(value.slice(0,16),false,'Y-m-d H:i'); else $(selector).value=value.slice(0,16); });
    mark('#task-collaborators',detail.members.filter(x=>x.member_role==='collaborator').map(x=>Number(x.user_id))); mark('#task-viewers',detail.members.filter(x=>x.member_role==='viewer').map(x=>Number(x.user_id)));
   }
   closeModals();openModal('#task-editor');
+  if (window.jQuery?.fn.select2) window.jQuery('#task-collaborators, #task-viewers').trigger('change');
  }
  function detailLine(container,label,value,wide) { const p=node('p',undefined,wide?'wide':'');p.append(node('strong',label+': '),document.createTextNode(String(value||'—')));container.append(p); }
  function statusButton(parent,label,status,needsNote) {
@@ -137,7 +141,7 @@
  }
  $('#task-add').onclick=()=>editForm(null);
  document.querySelectorAll('[data-task-close]').forEach(button=>button.onclick=closeModals);
- $('#task-filters').onsubmit=e=>{e.preventDefault();reload();};$('#task-filter-reset').onclick=()=>{$('#task-filters').reset();reload();};
+ $('#task-filters').onsubmit=e=>{e.preventDefault();reload();};$('#task-filter-reset').onclick=()=>{$('#task-filters').reset();document.querySelectorAll('#task-filters input[name=from], #task-filters input[name=to]').forEach(input=>input._flatpickr?.clear());reload();};
  document.querySelectorAll('[data-export]').forEach(button=>button.onclick=()=>{const query=new URLSearchParams(new FormData($('#task-filters')));window.location.href='/api/tasks/export/'+button.dataset.export+'?'+query;});
  $('#task-form').onsubmit=async e=>{e.preventDefault();const id=$('#task-id').value;const members=[...selected('#task-collaborators').map(userId=>({userId,role:'collaborator'})),...selected('#task-viewers').map(userId=>({userId,role:'viewer'}))];const body={title:$('#task-title').value,description:$('#task-description').value,departmentId:$('#task-department').value,categoryId:$('#task-category').value,documentNumber:$('#task-document').value,priority:$('#task-priority').value,ownerId:$('#task-owner').value,startAt:$('#task-start').value,dueAt:$('#task-due').value,version:$('#task-version').value,members};try{await request('/api/tasks'+(id?'/'+id:''),{method:id?'PUT':'POST',body:JSON.stringify(body)});closeModals();reload();}catch(err){error(err);}};
  $('#task-update-form').onsubmit=async e=>{e.preventDefault();try{await request('/api/tasks/'+state.detail.task.id+'/updates',{method:'POST',body:JSON.stringify({message:$('#task-update-message').value,progress:$('#task-progress-wrap').hidden?'':$('#task-progress').value})});await showDetail(state.detail.task.id);reload();}catch(err){error(err);}};
@@ -146,5 +150,11 @@
  $('#task-permission-form').onsubmit=async e=>{e.preventDefault();try{await request('/api/tasks/permissions',{method:'POST',body:JSON.stringify({userId:$('#task-grant-user').value,departmentId:$('#task-grant-department').value,enabled:true})});await loadPermissions();}catch(err){error(err);}};
  $('#task-categories').onclick=async()=>{try{await loadCategories();openModal('#task-category-modal');}catch(err){error(err);}};
  $('#task-category-form').onsubmit=async e=>{e.preventDefault();try{await request('/api/tasks/categories',{method:'POST',body:JSON.stringify({title:$('#task-category-title').value})});$('#task-category-form').reset();await options();await loadCategories();}catch(err){error(err);}};
+ if (window.jQuery?.fn.select2) window.jQuery('#task-collaborators, #task-viewers').select2({dropdownParent:window.jQuery('#task-editor'),width:'100%',placeholder:'Tìm và chọn nhân viên',closeOnSelect:false,language:{noResults:()=> 'Không tìm thấy nhân viên',searching:()=> 'Đang tìm...'}});
+ if (window.flatpickr) {
+  const locale=window.flatpickr.l10ns.vn || 'default';
+  window.flatpickr('#task-start, #task-due',{enableTime:true,time_24hr:true,dateFormat:'Y-m-d H:i',altInput:true,altFormat:'d/m/Y H:i',allowInput:true,locale});
+  window.flatpickr('#task-filters input[name=from], #task-filters input[name=to]',{dateFormat:'Y-m-d',altInput:true,altFormat:'d/m/Y',allowInput:true,locale});
+ }
  options().then(initTable).catch(error);
 })();

@@ -1,0 +1,20 @@
+<div class="ci-camera-modal hidden" id="ci-camera-modal" role="dialog" aria-modal="true" aria-labelledby="ci-camera-title">
+ <div class="ci-camera-card" tabindex="-1">
+  <header>
+   <div><span class="ci-camera-eyebrow">XÁC MINH CHẤM CÔNG</span><h2 id="ci-camera-title">Chụp ảnh check-in</h2></div>
+   <button class="ci-camera-close" id="ci-camera-close" type="button" aria-label="Đóng camera">×</button>
+  </header>
+  <div class="ci-camera-stage">
+   <video id="ci-camera-video" autoplay muted playsinline></video>
+   <img class="hidden" id="ci-camera-preview" alt="Ảnh chấm công vừa chụp"/>
+   <canvas class="hidden" id="ci-camera-canvas"></canvas>
+  </div>
+  <p class="ci-camera-message" id="ci-camera-message">Đặt khuôn mặt trong khung hình và chụp ảnh rõ nét.</p>
+  <div class="ci-camera-actions">
+   <button class="button-base button-gray" id="ci-camera-cancel" type="button">Hủy</button>
+   <button class="button-base button-blue" id="ci-camera-capture" type="button">Chụp ảnh</button>
+   <button class="button-base button-gray hidden" id="ci-camera-retake" type="button">Chụp lại</button>
+   <button class="button-base button-green hidden" id="ci-camera-confirm" type="button">Dùng ảnh này</button>
+  </div>
+ </div>
+</div>

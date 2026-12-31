@@ -1,9 +1,9 @@
-﻿<!--layout:bare-->
+﻿<!--layout:dashboard-->
 <!--title:Chấm công — HRM Quản lý nhân sự-->
-<!--style:/css/styles.css?v=47-->
+<!--style:/css/styles.css?v=49-->
 <!--style:/css/checkin.css?v=12-->
 <!--style:/css/news-reader.css?v=1-->
-<!--style:/css/mobile-home.css?v=1-->
+<!--style:/css/employee-home-desktop.css?v=1-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=3-->
 <!--script:/js/permissions.js?v=1-->
@@ -11,102 +11,12 @@
 <!--script:/js/app.js?v=62-->
 <!--script:/js/news-reader.js?v=1-->
 <!--script:/js/checkin.js?v=15-->
-<!--script:/js/mobile-home.js?v=2-->
-<section aria-label="Trang chấm công nhân viên" class="employee-dashboard" id="employee-dashboard">
- <header class="employee-topbar">
-   <button class="employee-menu-toggle" id="employee-menu-toggle" type="button" aria-controls="employee-nav" aria-expanded="false" aria-label="Mở menu">
-    <span></span><span></span><span></span>
-   </button>
-  <a class="brand employee-brand" href="/home">
-   <span class="brand-mark">H</span>
-   <span class="brand-name">
-    <strong>HRM</strong>
-    <small>Quản lý nhân sự</small>
-   </span>
-  </a>
-  <nav aria-label="Điều hướng nhân viên" class="employee-nav" id="employee-nav"></nav>
-   <a class="employee-menu-brand" href="/home" aria-label="HRM - Quản lý nhân sự">
-    <span class="brand-mark">H</span>
-    <span class="brand-name"><strong>HRM</strong><small>Quản lý nhân sự</small></span>
-   </a>
-   <button class="employee-menu-close" id="employee-menu-close" type="button" aria-label="Đóng menu">×</button>
-   <button class="employee-menu-logout" id="employee-menu-logout" type="button">↪ Đăng xuất</button>
-  <div class="employee-top-actions">
-   <span class="employee-role">NHÂN VIÊN</span>
-   <span class="avatar employee-avatar">NA</span>
-   <span class="employee-name">Nguyễn An</span>
-   <button class="employee-logout" id="employee-logout">Đăng xuất</button>
-  </div>
- </header>
- <div class="mobile-quick-nav" id="mobile-quick-nav" aria-label="Truy cập nhanh"></div>
- <button class="employee-menu-overlay" id="employee-menu-overlay" type="button" aria-label="Đóng menu"></button>
- <main class="ci-layout">
+ <main class="ci-layout employee-home-page">
 
   <!-- ── Cột trái: Clock + nút checkin ── -->
-  <aside class="ci-sidebar">
+<!--include:_checkin_sidebar.html-->
 
-   <div class="ci-profile-card">
-    <div class="ci-avatar" id="ci-avatar">NA</div>
-    <div class="ci-profile-info">
-     <strong class="ci-username" id="ci-username">Nguyễn An</strong>
-     <span class="ci-position" id="ci-position">Nhân viên</span>
-    </div>
-   </div>
-
-   <div class="ci-clock-card" id="ci-clock-card">
-    <div class="ci-date" id="ci-date">Thứ Hai, 22 tháng 12, 2026</div>
-    <div class="ci-time" id="ci-time">--:--:--</div>
-    <div class="ci-status-row">
-     <span class="ci-status-dot" id="ci-status-dot"></span>
-     <span class="ci-status-label" id="ci-status-label">Chưa vào ca</span>
-    </div>
-   </div>
-
-   <div class="ci-shift-card" id="ci-shift-card">
-    <div class="ci-shift-row">
-     <span class="ci-shift-label">Ca làm việc</span>
-     <strong id="ci-shift-time">--:-- – --:--</strong>
-    </div>
-    <div class="ci-shift-row">
-     <span class="ci-shift-label">Giờ vào</span>
-     <strong id="ci-checkin-time">--:--</strong>
-    </div>
-    <div class="ci-shift-row">
-     <span class="ci-shift-label">Giờ ra</span>
-     <strong id="ci-checkout-time">--:--</strong>
-    </div>
-    <div class="ci-shift-row">
-     <span class="ci-shift-label">Lượt check-in hôm nay</span>
-     <strong id="ci-daily-usage">--</strong>
-    </div>
-    <div class="ci-shift-row" id="ci-duration-row" style="display:none">
-     <span class="ci-shift-label">Thời gian làm</span>
-     <strong id="ci-duration">--:--:--</strong>
-    </div>
-   </div>
-
-   <div class="ci-classification-field" id="ci-classification-field" hidden>
-    <label for="ci-classification" id="ci-classification-label">Phân loại checkin</label>
-    <select id="ci-classification">
-     <option value="">-- Chọn phân loại --</option>
-    </select>
-    <small>Bắt buộc theo cấu hình phòng ban.</small>
-   </div>
-
-   <button class="ci-action-btn" id="ci-action-btn" type="button" disabled>
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    <span id="ci-action-label">Đang tải...</span>
-   </button>
-   <p class="ci-action-hint" id="ci-action-hint">Đang kiểm tra trạng thái...</p>
-
-   <div class="ci-location-row" id="ci-location-row" style="display:none">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-    <span id="ci-location-text">Đang lấy vị trí...</span>
-   </div>
-
-  </aside>
-
-  <!-- ── Cột phải: Thống kê + Lịch sử ── -->
+    <!-- ── Cột phải: Thống kê + Lịch sử ── -->
   <section class="ci-main">
 
       <section class="home-news" id="home-news" aria-labelledby="home-news-title">
@@ -116,14 +26,14 @@
          <img alt=""><span class="home-news-feature-copy"><span>Tin nổi bật</span><strong></strong><p></p></span>
         </a>
         <div class="mobile-tools" aria-label="Tiện ích">
-         <button type="button" data-mobile-scroll=".ci-sidebar"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-11 4 2 2 4-4"/></svg></span><span>Chấm công</span></button>
-         <button type="button" data-mobile-scroll=".ci-history-card"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Lịch sử vào ra</span></button>
+         <button type="button" data-mobile-attendance="/attendance"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-11 4 2 2 4-4"/></svg></span><span>Chấm công</span></button>
+         <button type="button" data-mobile-attendance="/attendance#attendance-history"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Lịch sử vào ra</span></button>
          <button type="button" data-mobile-placeholder="Văn hóa nội bộ"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V9l6-5 6 5v11M9 20v-6h6v6"/></svg></span><span>Văn hóa nội bộ</span></button>
          <button type="button" data-mobile-placeholder="Phúc lợi"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 4.5-7 9-7 9Z"/></svg></span><span>Phúc lợi</span></button>
          <button type="button" data-mobile-placeholder="Giới thiệu"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span>Giới thiệu</span></button>
          <button type="button" data-mobile-task><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8 10h8m-8 4h8m-8 4h5"/></svg></span><span>Quản lý công việc</span></button>
          <button type="button" data-mobile-placeholder="Hỗ trợ"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .5-1 1.2-1 2.2M12 17h.01"/></svg></span><span>Hỗ trợ</span></button>
-         <button type="button" data-mobile-menu><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Tất cả</span></button>
+         <button type="button" data-mobile-services aria-haspopup="dialog" aria-controls="mobile-services-dialog"><span class="mobile-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Tất cả</span></button>
         </div>
         <div class="home-news-latest">
          <div class="mobile-news-tabs"><strong>Bản tin</strong><button type="button" data-mobile-placeholder="Podcasts">Podcasts</button><button type="button" data-mobile-placeholder="Video">Video</button></div>
@@ -132,93 +42,17 @@
         </div>
        </div>
       </section>
-   <div class="ci-stats-row">
-    <div class="ci-stat-card">
-     <span class="ci-stat-icon ci-stat-blue">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-     </span>
-     <div>
-      <small>Ngày công tháng này</small>
-      <strong id="stat-days">--</strong>
-     </div>
-    </div>
-    <div class="ci-stat-card">
-     <span class="ci-stat-icon ci-stat-green">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-     </span>
-     <div>
-      <small>Tổng giờ làm</small>
-      <strong id="stat-hours">--</strong>
-     </div>
-    </div>
-    <div class="ci-stat-card">
-     <span class="ci-stat-icon ci-stat-orange">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 11 3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-     </span>
-     <div>
-      <small>Phiên hoàn thành</small>
-      <strong id="stat-complete">--</strong>
-     </div>
-    </div>
-   </div>
+<!--include:_checkin_stats.html-->
 
-   <div class="ci-history-card">
-    <div class="ci-history-header">
-     <h2>Lịch sử chấm công</h2>
-     <span class="ci-history-badge" id="ci-history-badge">30 ngày gần nhất</span>
-    </div>
-    <div class="ci-history-wrap">
-     <table class="ci-history-table">
-      <thead>
-       <tr>
-        <th>Ngày</th>
-        <th>Vào</th>
-         <th>Ảnh vào</th>
-        <th>Ra</th>
-         <th>Ảnh ra</th>
-        <th>Thời gian</th>
-        <th>Địa điểm</th>
-        <th>Trạng thái</th>
-       </tr>
-      </thead>
-      <tbody id="ci-history-body">
-       <tr class="ci-history-loading">
-         <td colspan="8">Đang tải lịch sử...</td>
-       </tr>
-      </tbody>
-     </table>
-    </div>
-    <button class="ci-history-more hidden" id="ci-history-more" type="button">Xem thêm 5 phiên</button>
-   </div>
+  <!--include:_checkin_history.html-->
 
-  </section>
+    </section>
 
  </main>
- <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
-  <button type="button" class="is-active" data-mobile-top><span aria-hidden="true">⌂</span><small>Trang chủ</small></button>
-  <button type="button" data-mobile-placeholder="Thông báo"><span aria-hidden="true">♧</span><small>Thông báo</small></button>
-  <button type="button" data-mobile-scroll="#home-news"><span aria-hidden="true">▤</span><small>Tin tức</small></button>
-  <button type="button" data-mobile-menu><span aria-hidden="true">☰</span><small>Tài khoản</small></button>
- </nav>
-</section>
 
-<div class="ci-camera-modal hidden" id="ci-camera-modal" role="dialog" aria-modal="true" aria-labelledby="ci-camera-title">
- <div class="ci-camera-card" tabindex="-1">
-  <header>
-   <div><span class="ci-camera-eyebrow">XÁC MINH CHẤM CÔNG</span><h2 id="ci-camera-title">Chụp ảnh check-in</h2></div>
-   <button class="ci-camera-close" id="ci-camera-close" type="button" aria-label="Đóng camera">×</button>
-  </header>
-  <div class="ci-camera-stage">
-   <video id="ci-camera-video" autoplay muted playsinline></video>
-   <img class="hidden" id="ci-camera-preview" alt="Ảnh chấm công vừa chụp"/>
-   <canvas class="hidden" id="ci-camera-canvas"></canvas>
-  </div>
-  <p class="ci-camera-message" id="ci-camera-message">Đặt khuôn mặt trong khung hình và chụp ảnh rõ nét.</p>
-  <div class="ci-camera-actions">
-   <button class="button-base button-gray" id="ci-camera-cancel" type="button">Hủy</button>
-   <button class="button-base button-blue" id="ci-camera-capture" type="button">Chụp ảnh</button>
-   <button class="button-base button-gray hidden" id="ci-camera-retake" type="button">Chụp lại</button>
-   <button class="button-base button-green hidden" id="ci-camera-confirm" type="button">Dùng ảnh này</button>
-  </div>
- </div>
-</div>
+
+<dialog class="mobile-services-dialog" id="mobile-services-dialog" aria-labelledby="mobile-services-title">
+ <div class="mobile-services-header"><div><h2 id="mobile-services-title">Tất cả dịch vụ</h2><p>Chọn dịch vụ bạn cần sử dụng</p></div><button type="button" data-mobile-services-close aria-label="Đóng">×</button></div>
+ <div class="mobile-services-grid" id="mobile-services-list"></div>
+</dialog>
+<!--include:_checkin_camera.html-->

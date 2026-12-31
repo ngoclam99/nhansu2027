@@ -53,3 +53,18 @@
 2026-12-31 07:48:37 +07:00 - news management: add paginated DataTables list, author, posting time, date filter and newest-first ordering.
 2026-12-31 07:57:55 +07:00 - news reader: add featured and latest news to both home views, authenticated list and detail pages.
 2026-12-31 08:31:24 +07:00 - employee mobile home: add blue mobile layout, data-driven quick links, news cards, utility shortcuts and bottom bar.
+2026-12-31 08:45:18 +07:00 - task management: add scoped permissions, assignments, workflow, dashboard, attachments, exports and database menu.
+2026-12-31 08:47:22 +07:00 - mobile home: restore HRM logo and compact header, news banner and shortcut grid.
+2026-12-31 08:48:13 +07:00 - employee home: rebalance desktop check-in, attendance statistics and news layout.
+2026-12-31 08:49:04 +07:00 - admin home: prioritize dashboard statistics and move compact news section below the overview.
+2026-12-31 08:54:56 +07:00 - Separate mobile home header and shortcuts; add employee attendance page with shared check-in fragments.
+2026-12-31 08:58:51 +07:00 - Improve task DataTable borders and controls; add Select2 multiple selection and Flatpickr date inputs.
+2026-12-31 09:00:04 +07:00 - Add five clearly labeled sample tasks with existing employee assignments.
+2026-12-31 09:00:48 +07:00 - Move featured news to the top of the admin home and keep latest news below the dashboard.
+2026-12-31 09:01:37 +07:00 - Compact SweetAlert toast layout and refresh shared styles on login and home pages.
+2026-12-31 09:30:24 +07:00 - Increase mobile bottom navigation label weight and contrast.
+2026-12-31 09:31:44 +07:00 - Add bg-page.webp overlay to the mobile home header while keeping its controls visible.
+2026-12-31 09:35:03 +07:00 - Make mobile home navigation, shortcuts and featured news description bold.
+2026-12-31 09:40:28 +07:00 - Share employee mobile header and navigation across pages; improve mobile timesheet layout.
+2026-12-31 09:49:09 +07:00 - Show employee identity in mobile header and open all services from the home shortcut.
+2026-12-31 09:51:40 +07:00 - Hide mobile header menu button and align employee badge and identity in shared header.
