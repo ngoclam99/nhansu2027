@@ -1,0 +1,26 @@
+<!--layout:dashboard-->
+<!--title:Quản lý tin tức - HRM-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/news-management.css?v=1-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=1-->
+<!--script:/js/permissions.js?v=3-->
+<!--script:/js/menu.js?v=7-->
+<!--script:/js/app.js?v=58-->
+<!--script:https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js-->
+<!--script:/js/news-management.js?v=1-->
+<main class="dashboard-content route-content" id="route-page">
+ <div class="welcome-row news-heading"><div><h1>Quản lý tin tức</h1><p class="muted">Quản lý nội dung và hình ảnh bài viết.</p></div><button class="button-base button-blue" id="news-add" type="button">＋ Thêm bài viết</button></div>
+ <section class="panel news-panel"><form id="news-filter" class="news-filter"><label>Từ khóa <input name="keyword" maxlength="200" placeholder="Tiêu đề hoặc mô tả"></label><button class="button-base button-info" type="submit">Tìm kiếm</button></form>
+ <p id="news-count" aria-live="polite">Đang tải...</p><div class="news-table-wrap"><table class="news-table"><thead><tr><th>Ảnh đại diện</th><th>Tiêu đề và mô tả</th><th>Điểm tin</th><th>Thao tác</th></tr></thead><tbody id="news-list"></tbody></table></div></section>
+</main>
+<div class="news-modal hidden" id="news-modal" role="dialog" aria-modal="true" aria-labelledby="news-modal-title"><div class="news-modal-card">
+ <div class="news-modal-head"><h2 id="news-modal-title">Thêm bài viết</h2><button type="button" data-news-close aria-label="Đóng">×</button></div>
+ <form id="news-form"><input type="hidden" id="news-id">
+ <label>Tiêu đề *<input id="news-title" maxlength="255" required></label><label>Mô tả ngắn *<textarea id="news-description" maxlength="2000" rows="3" required></textarea></label>
+ <label>Điểm tin <select id="news-type"><option value="list">Tin danh sách</option><option value="main">Tin chính</option></select></label>
+ <label>Ảnh đại diện * <span class="news-help">JPEG, PNG hoặc WebP, tối đa 2 MB</span><input id="news-thumbnail" type="file" accept="image/jpeg,image/png,image/webp"><img id="news-thumbnail-preview" class="news-preview" alt="Ảnh đại diện"></label>
+ <label>Ảnh banner <span class="news-help">Không bắt buộc, tối đa 2 MB</span><input id="news-banner" type="file" accept="image/jpeg,image/png,image/webp"><img id="news-banner-preview" class="news-preview" alt="Ảnh banner"><span><input id="news-banner-remove" type="checkbox"> Xóa ảnh banner hiện tại</span></label>
+ <label for="news-content">Nội dung bài viết *</label><textarea id="news-content"></textarea><p class="news-error" id="news-editor-error" hidden>Không tải được CKEditor. Hãy kiểm tra kết nối mạng và tải lại trang.</p>
+ <div class="news-actions"><button class="button-base button-neutral" type="button" data-news-close>Hủy</button><button class="button-base button-blue" id="news-save" type="submit">Lưu bài viết</button></div></form></div></div>

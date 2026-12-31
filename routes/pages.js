@@ -4,6 +4,12 @@
         title: 'Tổng quan',
         description: 'Tổng quan hoạt động nhân sự của doanh nghiệp.'
     },
+    '/news-management': {
+        key: 'news-management',
+        title: 'Quản lý tin tức',
+        description: 'Quản lý tin tức và bài viết.',
+        role: 'admin'
+    },
     '/employees': {
         key: 'employee-management',
         title: 'Quản lý nhân viên',

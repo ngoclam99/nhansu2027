@@ -52,7 +52,14 @@ CREATE TABLE IF NOT EXISTS `hrm_work_schedule` (
   `morning_endtime` varchar(10) NOT NULL DEFAULT '', `afternoon_addtime` varchar(10) NOT NULL DEFAULT '',
   `afternoon_endtime` varchar(10) NOT NULL DEFAULT '', `morning_work_time` varchar(10) NOT NULL DEFAULT '',
   `afternoon_work_time` varchar(10) NOT NULL DEFAULT '', `month` int NOT NULL DEFAULT 0,
-  `year` int NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `idx_schedule_month_year` (`year`,`month`)
+  `year` int NOT NULL DEFAULT 0, `daily_checkin_limit` int unsigned NOT NULL DEFAULT 0,
+  `overtime_start` varchar(8) NOT NULL DEFAULT '', `overtime_end` varchar(8) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`), KEY `idx_schedule_month_year` (`year`,`month`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hrm_work_calendar_override` (
+  `work_date` date NOT NULL, `is_working` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`work_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `hrm_day_off` (
@@ -318,6 +325,7 @@ INSERT IGNORE INTO `hrm_menus` (`menu_key`,`label`,`route`,`icon_key`,`permissio
 ('attendance','Cháº¥m cÃ´ng','#attendance','clock','all',30),
 ('tag-mcc','Quản lý booking caddy','/tag-mcc','clock','admin',38),
 ('device-management','Quản lý thiết bị MCC','/devices','clock','admin',39),
+('employee-leave','Nghỉ phép','/my-leave','calendar','employee',45),
 ('leave','Quản lý nghỉ phép','/leave','calendar','admin',40),
 ('payroll','LÆ°Æ¡ng & phÃºc lá»£i','#payroll','wallet','admin',50),
 ('reports','BÃ¡o cÃ¡o','#reports','chart','admin',60),

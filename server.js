@@ -21,6 +21,7 @@ const createTimesheetModel = require('./models/timesheet');
 const createEmployeeLeaveModel = require('./models/employee-leave');
 const createDashboardModel = require('./models/dashboard');
 const createEmployeeRecordsModel = require('./models/employee-records');
+const createNewsManagementModel = require('./models/news-management');
 const createEmployeeProfileModel = require('./models/employee-profile');
 const createTagMccModel = require('./models/tag-mcc');
 const createDeviceManagementModel = require('./models/device-management');
@@ -35,6 +36,7 @@ const { handleTimesheet } = require('./routes/timesheet');
 const { handleEmployeeLeave } = require('./routes/employee-leave');
 const { handleDashboard } = require('./routes/dashboard');
 const { handleEmployeeRecords } = require('./routes/employee-records');
+const { handleNewsManagement } = require('./routes/news-management');
 const { handleEmployeeProfile } = require('./routes/employee-profile');
 const { handleTagMcc } = require('./routes/tag-mcc');
 const { handleDeviceManagement } = require('./routes/device-management');
@@ -74,6 +76,7 @@ const routeFragments = {
   'department-management': 'department-management',
   'classification-management': 'classification-management',
   'employee-records': 'employee-records',
+  'news-management': 'news-management',
   'employee-profile': 'employee-profile',
   'tag-mcc': 'tag-mcc',
   'device-management': 'device-management',
@@ -114,6 +117,7 @@ const timesheetModel = createTimesheetModel(dbPool);
 const employeeLeaveModel = createEmployeeLeaveModel(dbPool);
 const dashboardModel = createDashboardModel(dbPool);
 const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
+const newsManagementModel = createNewsManagementModel(dbPool);
 const employeeProfileModel = createEmployeeProfileModel(dbPool);
 const tagMccModel = createTagMccModel(dbPool);
 const deviceManagementModel = createDeviceManagementModel(dbPool);
@@ -627,6 +631,10 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
+      if (pathname === '/api/admin/news-management' || pathname.startsWith('/api/admin/news-management/')) {
+        return await handleNewsManagement({ model: newsManagementModel, readSession, sendJson, readBody, url, req, res });
+      }
+
       if (pathname.startsWith('/api/admin/employee-records')) {
         return await handleEmployeeRecords({
           model: employeeRecordsModel,
@@ -731,13 +739,14 @@ const server = http.createServer(async (req, res) => {
         if (!user) return sendJson(res, 401, { ok: false });
 
         if (req.method === 'GET' && pathname === '/api/checkin/status') {
-          const [status, schedule, stats, attendanceContext] = await Promise.all([
+          const [status, schedule, stats, attendanceContext, dailyUsage] = await Promise.all([
             checkinModel.getStatus(user.id),
             checkinModel.getWorkSchedule(),
             checkinModel.getMonthStats(user.id),
-            checkinModel.getAttendanceContext(user.id)
+            checkinModel.getAttendanceContext(user.id),
+            checkinModel.getDailyCheckinUsage(user.id)
           ]);
-          return sendJson(res, 200, { ok: true, status, schedule, stats, attendanceContext });
+          return sendJson(res, 200, { ok: true, status, schedule, stats, attendanceContext, dailyUsage });
         }
 
         if (req.method === 'GET' && pathname === '/api/checkin/history') {
@@ -779,8 +788,8 @@ const server = http.createServer(async (req, res) => {
             });
           } catch (error) {
             await removeSavedImage(savedImage);
-            if (error.code === 'ALREADY_CHECKED_IN') {
-              return sendJson(res, 409, { ok: false, message: error.message });
+            if (error.code === 'ALREADY_CHECKED_IN' || error.code === 'DAILY_CHECKIN_LIMIT') {
+              return sendJson(res, 409, { ok: false, code: error.code, message: error.message });
             }
             if (error.statusCode === 400) return sendJson(res, 400, { ok: false, message: error.message });
             throw error;
@@ -873,11 +882,14 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'GET' && pathname.match(/^\/api\/admin\/work-schedule$/)) {
           const year  = Number(url.searchParams.get('year'))  || new Date().getFullYear();
           const month = Number(url.searchParams.get('month')) || (new Date().getMonth() + 1);
-          const [dayOffs, stats] = await Promise.all([
+          if (!Number.isInteger(year) || year < 2020 || year > 2099 || !Number.isInteger(month) || month < 1 || month > 12) {
+            return sendJson(res, 400, { ok: false, message: 'Lịch tháng không hợp lệ.' });
+          }
+          const [dayOffs, calendar] = await Promise.all([
             workScheduleModel.listDayOff(year, month),
-            workScheduleModel.getMonthStats(year, month)
+            workScheduleModel.getCalendar(year, month)
           ]);
-          return sendJson(res, 200, { ok: true, dayOffs, stats });
+          return sendJson(res, 200, { ok: true, dayOffs, stats: calendar.stats, days: calendar.days, weekend: calendar.weekend });
         }
 
         if (req.method === 'GET' && pathname === '/api/admin/work-schedule/config') {
@@ -887,7 +899,29 @@ const server = http.createServer(async (req, res) => {
 
         if (req.method === 'POST' && pathname.match(/^\/api\/admin\/work-schedule$/)) {
           const body = await readBody(req);
-          await workScheduleModel.saveConfig({
+          if (!Number.isInteger(body.dailyCheckinLimit) || body.dailyCheckinLimit < 0 || body.dailyCheckinLimit > 100) {
+            return sendJson(res, 400, { ok: false, message: 'Số lượt check-in phải từ 0 đến 100.' });
+          }
+          const overtimeStart = String(body.overtimeStart || '');
+          const overtimeEnd = String(body.overtimeEnd || '');
+          const validTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+          if ((overtimeStart || overtimeEnd) && (!validTime(overtimeStart) || !validTime(overtimeEnd) || overtimeStart === overtimeEnd)) {
+            return sendJson(res, 400, { ok: false, message: 'Nhập đầy đủ giờ bắt đầu và kết thúc làm thêm khác nhau.' });
+          }
+          const year = Number(body.year), month = Number(body.month);
+          if (!Number.isInteger(year) || year < 2020 || year > 2099 || !Number.isInteger(month) || month < 1 || month > 12 || !Array.isArray(body.weekend)) {
+            return sendJson(res, 400, { ok: false, message: 'Lịch tháng không hợp lệ.' });
+          }
+          const expected = [];
+          for (let day = 1; day <= new Date(year, month, 0).getDate(); day++) {
+            const dow = new Date(year, month - 1, day).getDay();
+            if (dow === 0 || dow === 6) expected.push(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+          }
+          const dates = new Set(body.weekend.map(item => item?.date));
+          if (body.weekend.length !== expected.length || dates.size !== expected.length || !expected.every(date => dates.has(date)) || body.weekend.some(item => typeof item.working !== 'boolean')) {
+            return sendJson(res, 400, { ok: false, message: 'Danh sách ngày cuối tuần không hợp lệ.' });
+          }
+          await workScheduleModel.saveSchedule({
             title:            String(body.title            || '').slice(0, 100),
             morningAddtime:   String(body.morningAddtime   || '').slice(0, 8),
             morningEndtime:   String(body.morningEndtime   || '').slice(0, 8),
@@ -900,8 +934,10 @@ const server = http.createServer(async (req, res) => {
             breakMin:         body.breakMin,
             workCoeff:        body.workCoeff,
             otMode:           String(body.otMode           || 'manual'),
-            overnight:        body.overnight ? 1 : 0
-          });
+            overnight:        body.overnight ? 1 : 0,
+            dailyCheckinLimit: body.dailyCheckinLimit,
+            overtimeStart, overtimeEnd
+          }, body.weekend);
           return sendJson(res, 200, { ok: true });
         }
 

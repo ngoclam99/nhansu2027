@@ -1,59 +1,95 @@
 ﻿module.exports = function createWorkScheduleModel(dbPool) {
+  const workCalendar = require('../services/work-calendar');
   return {
     async getConfig() {
       try {
         const [rows] = await dbPool.execute(
           `SELECT id, title, morning_addtime, morning_endtime, afternoon_addtime, afternoon_endtime,
-                  shift_type, apply_days, custom_days, late_allow_min, break_min, work_coeff, ot_mode, overnight,
-                  addtime, finishtime
+                  shift_type, apply_days, custom_days, late_allow_min, break_min, work_coeff, ot_mode, overnight, daily_checkin_limit,
+                  addtime, finishtime, day_off, overtime_start, overtime_end
            FROM hrm_work_schedule ORDER BY id DESC LIMIT 1`
         );
         return rows[0] || null;
-      } catch { return null; }
+      } catch (error) { throw error; }
     },
     async saveConfig({
       title, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime,
-      shiftType, applyDays, customDays, lateAllowMin, breakMin, workCoeff, otMode, overnight
-    }) {
+      shiftType, applyDays, customDays, lateAllowMin, breakMin, workCoeff, otMode, overnight, dailyCheckinLimit, overtimeStart, overtimeEnd
+    }, executor = dbPool) {
       const addtime  = Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() / 1000);
       const finishtime = Math.floor(new Date(new Date().getFullYear() + 10, 0, 1).getTime() / 1000);
       const safeTitle = String(title || 'Ca hành chính').slice(0, 100);
       const safeShift = ['HC','ca1','ca2','dem'].includes(shiftType) ? shiftType : 'HC';
-      const safeDays  = ['mon-fri','mon-sat','custom'].includes(applyDays) ? applyDays : 'mon-fri';
+      const safeDays  = ['mon-fri','mon-sat','custom','alternate','monthly'].includes(applyDays) ? applyDays : 'mon-fri';
       const safeCDays = String(customDays || '[]').slice(0, 50);
       const safeLate  = Math.min(Math.max(Number(lateAllowMin) || 0, 0), 120);
       const safeBreak = Math.min(Math.max(Number(breakMin)     || 0, 0), 480);
       const safeCoeff = [1.0, 0.5].includes(Number(workCoeff)) ? Number(workCoeff) : 1.0;
       const safeOt    = otMode === 'auto' ? 'auto' : 'manual';
       const safeOvnt  = overnight ? 1 : 0;
+      const safeLimit = Number(dailyCheckinLimit);
+      if (!Number.isInteger(safeLimit) || safeLimit < 0 || safeLimit > 100) throw new Error('Số lượt check-in phải từ 0 đến 100.');
 
-      const [existing] = await dbPool.execute('SELECT id FROM hrm_work_schedule ORDER BY id DESC LIMIT 1');
+      const [existing] = await executor.execute('SELECT id FROM hrm_work_schedule ORDER BY id DESC LIMIT 1');
       if (existing.length) {
-        await dbPool.execute(
+        await executor.execute(
           `UPDATE hrm_work_schedule
            SET title=?, morning_addtime=?, morning_endtime=?, afternoon_addtime=?, afternoon_endtime=?,
-               shift_type=?, apply_days=?, custom_days=?, late_allow_min=?, break_min=?, work_coeff=?, ot_mode=?, overnight=?
+               shift_type=?, apply_days=?, custom_days=?, late_allow_min=?, break_min=?, work_coeff=?, ot_mode=?, overnight=?, daily_checkin_limit=?, overtime_start=?, overtime_end=?
            WHERE id=?`,
           [safeTitle, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime,
-           safeShift, safeDays, safeCDays, safeLate, safeBreak, safeCoeff, safeOt, safeOvnt, existing[0].id]
+           safeShift, safeDays, safeCDays, safeLate, safeBreak, safeCoeff, safeOt, safeOvnt, safeLimit, overtimeStart, overtimeEnd, existing[0].id]
         );
         return existing[0].id;
       }
-      const [result] = await dbPool.execute(
+      const [result] = await executor.execute(
         `INSERT INTO hrm_work_schedule
            (title, morning_addtime, morning_endtime, afternoon_addtime, afternoon_endtime,
             day_off, workday, addtime, finishtime,
-            shift_type, apply_days, custom_days, late_allow_min, break_min, work_coeff, ot_mode, overnight)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            shift_type, apply_days, custom_days, late_allow_min, break_min, work_coeff, ot_mode, overnight, daily_checkin_limit, overtime_start, overtime_end)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [safeTitle, morningAddtime, morningEndtime, afternoonAddtime, afternoonEndtime,
          '[]', '[]', addtime, finishtime,
-         safeShift, safeDays, safeCDays, safeLate, safeBreak, safeCoeff, safeOt, safeOvnt]
+         safeShift, safeDays, safeCDays, safeLate, safeBreak, safeCoeff, safeOt, safeOvnt, safeLimit, overtimeStart, overtimeEnd]
       );
       return result.insertId;
     },
     async listDayOff(year, month) {
       const [rows] = await dbPool.execute('SELECT id, day, month, year, title FROM hrm_day_off WHERE year=? AND month=? ORDER BY day ASC', [year, month]);
       return rows;
+    },
+    async getCalendar(year, month) {
+      const [config, overrides, dayOffs] = await Promise.all([
+        this.getConfig(), workCalendar.getOverrides(dbPool, year, month), this.listDayOff(year, month)
+      ]);
+      const offDays = new Set(dayOffs.map(row => Number(row.day)));
+      if (config?.day_off) {
+        let legacyDays;
+        try { legacyDays = JSON.parse(config.day_off); } catch { legacyDays = String(config.day_off).split(','); }
+        if (Array.isArray(legacyDays)) legacyDays.forEach(day => offDays.add(Number(day)));
+      }
+      const days = [];
+      const weekend = [];
+      for (let day = 1; day <= new Date(year, month, 0).getDate(); day++) {
+        const date = new Date(year, month - 1, day);
+        const scheduled = workCalendar.isWorkDay(date, config, overrides);
+        const working = scheduled && !offDays.has(day);
+        days.push({ day, working, scheduled, outsideOffice: date.getDay() === 0 });
+        if (date.getDay() === 0 || date.getDay() === 6) weekend.push({ date: workCalendar.dateKey(date), day, weekday: date.getDay(), scheduled: workCalendar.isWorkDay(date, { apply_days: 'alternate' }, overrides), holiday: offDays.has(day) });
+      }
+      const workDays = days.filter(day => day.working).length;
+      return { days, weekend, stats: { totalDays: days.length, workDays, offDays: days.length - workDays } };
+    },
+    async saveSchedule(config, weekend) {
+      const connection = await dbPool.getConnection();
+      try {
+        await connection.beginTransaction();
+        await this.saveConfig(config, connection);
+        for (const item of weekend) {
+          await connection.execute('INSERT INTO hrm_work_calendar_override (work_date, is_working) VALUES (?, ?) ON DUPLICATE KEY UPDATE is_working = VALUES(is_working)', [item.date, item.working ? 1 : 0]);
+        }
+        await connection.commit();
+      } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
     },
     async addDayOff({ day, month, year, title }) {
       const [result] = await dbPool.execute('INSERT INTO hrm_day_off (day, month, year, title) VALUES (?, ?, ?, ?)', [day, month, year, title || '']);

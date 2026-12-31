@@ -2,13 +2,13 @@
 <!--title:Lịch làm việc — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=43-->
 <!--style:/css/responsive.css?v=1-->
-<!--style:/css/work-schedule.css?v=2-->
+<!--style:/css/work-schedule.css?v=3-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=6-->
 <!--script:/js/app.js?v=58-->
-<!--script:/js/work-schedule.js?v=3-->
+<!--script:/js/work-schedule.js?v=6-->
 <main class="dashboard-content route-content" id="route-page">
  <div class="welcome-row"><div>
   <div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div>
@@ -48,12 +48,11 @@
 <div class="ws-overlay" id="ws-overlay-schedule"><div class="ws-modal ws-modal-wide"><div class="ws-modal-header"><span class="ws-modal-title">Cài đặt ca làm việc</span><button class="ws-modal-close" id="ws-close-schedule" type="button">&#10005;</button></div>
  <!-- Preset nhanh -->
  <div class="ws-preset-row">
-  <span class="ws-preset-label">Chọn nhanh:</span>
+  <span class="ws-preset-label">Loại ca:</span>
   <button class="ws-preset-btn" data-preset="HC"   type="button">HC</button>
-  <button class="ws-preset-btn" data-preset="ca1"  type="button">Ca 1</button>
-  <button class="ws-preset-btn" data-preset="ca2"  type="button">Ca 2</button>
-  <button class="ws-preset-btn" data-preset="dem"  type="button">Ca Đêm</button>
+  <button class="ws-preset-btn" data-preset="OT" type="button">Làm thêm</button>
  </div>
+ <div id="ws-office-fields">
  <!-- Tên ca -->
  <div class="ws-form-group" style="margin-bottom:16px">
   <label>Tên ca làm việc</label>
@@ -76,12 +75,23 @@
  <div class="ws-form-group ws-overnight-row">
   <label class="ws-checkbox-label"><input type="checkbox" id="ws-overnight"> Ca qua ngày (kết thúc ngày hôm sau)</label>
  </div>
+ </div>
+ <div id="ws-overtime-fields" hidden>
+  <div class="ws-form-section-title">KHUNG GIỜ LÀM THÊM</div>
+  <p class="ws-weekend-note">Để trống cả hai ô nếu chưa đặt giờ. Giờ kết thúc trước giờ bắt đầu được tính sang ngày hôm sau.</p>
+  <div class="ws-form-row">
+   <div class="ws-form-group"><label for="ws-overtime-start">Giờ bắt đầu</label><input type="time" id="ws-overtime-start" step="60"></div>
+   <div class="ws-form-group"><label for="ws-overtime-end">Giờ kết thúc</label><input type="time" id="ws-overtime-end" step="60"></div>
+  </div>
+ </div>
  <!-- Ngày áp dụng -->
  <div class="ws-form-section-title" style="margin-top:18px">NGÀY ÁP DỤNG</div>
  <div class="ws-apply-days-row">
   <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="mon-fri" checked> T2 – T6</label>
   <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="mon-sat"> T2 – T7</label>
-  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="custom"> Tùy chọn theo lịch tháng</label>
+  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="alternate"> T2 – T6, T7 xen kẽ</label>
+  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="monthly"> Tùy chọn theo lịch tháng</label>
+  <label class="ws-radio-label"><input type="radio" name="ws-apply-days" value="custom"> Tùy chọn thứ trong tuần</label>
  </div>
  <!-- Chọn ngày trong tuần (hiện khi chọn custom) -->
  <div class="ws-custom-days" id="ws-custom-days-wrap">
@@ -96,9 +106,18 @@
    <button type="button" class="ws-dow-chip ws-dow-weekend" data-dow="0">CN</button>
   </div>
  </div>
+ <div class="ws-weekend-picker" id="ws-weekend-wrap" hidden>
+  <p class="ws-custom-days-hint" id="ws-weekend-title"></p>
+  <p class="ws-weekend-note">Đánh dấu ngày đi làm. Chủ nhật luôn là ngoài hành chính; ngày nghỉ lễ được ưu tiên.</p>
+  <div class="ws-weekend-list" id="ws-weekend-list"></div>
+ </div>
  <!-- Quy tắc chấm công -->
  <div class="ws-form-section-title" style="margin-top:18px">QUY TẮC CHẤM CÔNG</div>
  <div class="ws-form-row" style="margin-top:10px">
+  <div class="ws-form-group">
+   <label for="ws-daily-checkin-limit">Số lượt check-in tối đa mỗi ngày (0 = không giới hạn)</label>
+   <input type="number" id="ws-daily-checkin-limit" min="0" max="100" step="1" value="0" required>
+  </div>
   <div class="ws-form-group">
    <label>Cho phép trễ (phút)</label>
    <input type="number" id="ws-late-min" min="0" max="120" value="15">

@@ -1,4 +1,5 @@
 module.exports = function createCheckinModel(dbPool) {
+  const workCalendar = require('../services/work-calendar');
   const getOpenRecord = async (executor, userId, lock = false) => {
     const [rows] = await executor.execute(
       `SELECT id, userid, start_time, end_time, location, address, status,
@@ -26,19 +27,20 @@ module.exports = function createCheckinModel(dbPool) {
         afternoon_addtime: '13:00:00',
         afternoon_endtime: '17:00:00',
         day_off: '',
-        workday: ''
+        workday: '',
+        daily_checkin_limit: 0
       };
       try {
         const [rows] = await dbPool.execute(
           `SELECT id, title, morning_addtime, morning_endtime,
-                  afternoon_addtime, afternoon_endtime, day_off, workday
+                  afternoon_addtime, afternoon_endtime, day_off, workday, daily_checkin_limit, apply_days, custom_days, overtime_start, overtime_end
            FROM hrm_work_schedule
            WHERE addtime <= ? AND finishtime >= ?
            ORDER BY addtime DESC LIMIT 1`,
           [endOfMonth, startOfMonth]
         );
         return rows[0] || defaultSchedule;
-      } catch { return defaultSchedule; }
+      } catch (error) { throw error; }
     },
 
     /** Trạng thái checkin hiện tại của user */
@@ -56,6 +58,19 @@ module.exports = function createCheckinModel(dbPool) {
       const record = rows[0] || null;
       if (!record) return { checkedIn: false, record: null };
       return { checkedIn: false, record };
+    },
+
+    async getDailyCheckinUsage(userId) {
+      const now = new Date();
+      const start = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000);
+      const end = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() / 1000);
+      const [schedule, [rows]] = await Promise.all([
+        this.getWorkSchedule(),
+        dbPool.execute('SELECT COUNT(*) AS total FROM hrm_face WHERE userid = ? AND start_time >= ? AND start_time < ?', [userId, start, end])
+      ]);
+      const limit = Number(schedule.daily_checkin_limit) || 0;
+      const used = Number(rows[0].total);
+      return { limit, used, remaining: limit ? Math.max(0, limit - used) : null };
     },
 
     /** Quy tắc chấm công hiện tại của nhân viên. */
@@ -82,7 +97,9 @@ module.exports = function createCheckinModel(dbPool) {
           scheduleDaysOff = String(schedule.day_off).split(',').map(Number);
         }
       }
-      const dayOff = configuredDayOff || (scheduleDaysOff.includes(now.getDate())
+      const overrides = ['alternate', 'monthly'].includes(schedule?.apply_days) ? await workCalendar.getOverrides(dbPool, now.getFullYear(), now.getMonth() + 1) : {};
+      const scheduled = workCalendar.isWorkDay(now, schedule, overrides);
+      const dayOff = configuredDayOff || (scheduleDaysOff.includes(now.getDate()) || !scheduled
         ? { title: 'Ngày nghỉ theo lịch làm việc' }
         : null);
       const departmentId = Number(profileResult[0][0]?.department_id || 0);
@@ -107,21 +124,31 @@ module.exports = function createCheckinModel(dbPool) {
         afternoon_addtime: '13:00:00',
         afternoon_endtime: '17:00:00'
       };
-      const isWorkingTime = !dayOff && (
+      const isSunday = now.getDay() === 0;
+      const isWorkingTime = !dayOff && !isSunday && (
         inRange(effectiveSchedule.morning_addtime, effectiveSchedule.morning_endtime)
         || inRange(effectiveSchedule.afternoon_addtime, effectiveSchedule.afternoon_endtime)
       );
+      const overtimeStart = effectiveSchedule.overtime_start;
+      const overtimeEnd = effectiveSchedule.overtime_end;
+      const minute = now.getHours() * 60 + now.getMinutes();
+      const toMinutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+      const startMinute = overtimeStart ? toMinutes(overtimeStart) : 0;
+      const endMinute = overtimeEnd ? toMinutes(overtimeEnd) : 0;
+      const inOvertime = Boolean(overtimeStart && overtimeEnd && startMinute !== endMinute &&
+        (startMinute < endMinute ? minute >= startMinute && minute < endMinute : minute >= startMinute || minute < endMinute));
 
       return {
         isDayOff: Boolean(dayOff),
         dayOffTitle: dayOff?.title || '',
         isWorkingTime,
+        inOvertime,
         requireConfirm: !isWorkingTime,
         message: dayOff
           ? `Hôm nay là ngày nghỉ${dayOff.title ? `: ${dayOff.title}` : ''}. Bạn vẫn muốn checkin?`
-          : (isWorkingTime
+          : (isSunday ? 'Chủ nhật là ngày ngoài hành chính. Bạn vẫn muốn checkin?' : isWorkingTime
               ? 'Đang trong thời gian làm việc.'
-              : 'Bạn đang checkin ngoài thời gian làm việc. Bạn vẫn muốn tiếp tục?'),
+              : inOvertime ? 'Bạn đang trong khung giờ làm thêm. Bạn vẫn muốn checkin?' : 'Bạn đang checkin ngoài thời gian làm việc. Bạn vẫn muốn tiếp tục?'),
         classifications
       };
     },
@@ -181,6 +208,24 @@ module.exports = function createCheckinModel(dbPool) {
           const error = new Error('Bạn đang trong ca làm việc, chưa checkout.');
           error.code = 'ALREADY_CHECKED_IN';
           throw error;
+        }
+        const now = new Date(startTime * 1000);
+        const start = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000);
+        const end = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() / 1000);
+        const monthStart = Math.floor(new Date(now.getFullYear(), now.getMonth(), 1).getTime() / 1000);
+        const monthEnd = Math.floor(new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).getTime() / 1000);
+        const [schedules] = await connection.execute(
+          'SELECT daily_checkin_limit FROM hrm_work_schedule WHERE addtime <= ? AND finishtime >= ? ORDER BY addtime DESC LIMIT 1',
+          [monthEnd, monthStart]
+        );
+        const limit = Number(schedules[0]?.daily_checkin_limit) || 0;
+        if (limit) {
+          const [counts] = await connection.execute('SELECT COUNT(*) AS total FROM hrm_face WHERE userid = ? AND start_time >= ? AND start_time < ?', [userId, start, end]);
+          if (Number(counts[0].total) >= limit) {
+            const error = new Error(`Bạn đã dùng hết ${limit} lượt check-in hôm nay.`);
+            error.code = 'DAILY_CHECKIN_LIMIT';
+            throw error;
+          }
         }
         const [result] = await connection.execute(
           `INSERT INTO hrm_face

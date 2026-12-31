@@ -403,9 +403,16 @@
         fetch('/api/checkin/history')
       ]);
       if (!statusRes.ok) throw new Error('Không tải được trạng thái.');
-      const { status, schedule, stats, attendanceContext: context } = await statusRes.json();
+      const { status, schedule, stats, attendanceContext: context, dailyUsage } = await statusRes.json();
       renderStatus(status.checkedIn, status.record, schedule);
       renderAttendanceContext(context);
+      $('ci-daily-usage').textContent = dailyUsage.limit
+        ? `${dailyUsage.used}/${dailyUsage.limit} lượt - còn ${dailyUsage.remaining} lượt`
+        : `${dailyUsage.used} lượt - không giới hạn`;
+      if (!status.checkedIn && dailyUsage.limit && dailyUsage.remaining === 0) {
+        actionBtn.disabled = true;
+        actionHint.textContent = 'Bạn đã dùng hết lượt check-in hôm nay.';
+      }
       renderStats(stats);
       if (historyRes.ok) {
         const { history } = await historyRes.json();
@@ -414,7 +421,7 @@
     } catch (err) {
       actionHint.textContent = 'Lỗi: ' + err.message;
       actionLabel.textContent = 'Checkin – Bắt đầu ca';
-      actionBtn.disabled = false;
+      actionBtn.disabled = true;
     }
   }
   loadInitial();
@@ -515,7 +522,7 @@
       requestGeo();
     } catch (err) {
       window.Swal?.fire({ icon: 'error', title: 'Thao tác thất bại', text: err.message, confirmButtonText: 'Đóng', showCloseButton: true });
-      actionBtn.disabled = false;
+      await loadInitial();
     }
   });
 

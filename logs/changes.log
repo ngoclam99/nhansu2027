@@ -41,3 +41,9 @@
 2026-12-28 00:10:00 +07:00 - Google login: allowed personal Google accounts and added a one-time success notification after the OAuth callback.
 2026-12-28 00:15:00 +07:00 - Google login UI: bumped the shared app asset version on login and home pages so the OAuth success notification is loaded without stale browser cache.
 2026-12-28 00:20:00 +07:00 - frontend assets: allowed the bundled SweetAlert2 files under public/js/vendor to be tracked and deployed instead of returning 404 in production.
+2026-12-29 08:28:22 +07:00 - work schedule and employee checkin: added configurable daily check-in limits, server enforcement, usage display, and database migration.
+2026-12-29 08:36:40 +07:00 - work schedule: prevent closing the shift settings modal when clicking outside.
+2026-12-29 08:45:55 +07:00 - work schedule: add alternating Saturdays, editable weekend dates, shared calendar and check-in rules, and database migration.
+2026-12-29 09:02:07 +07:00 - work schedule: expose per-date weekend selection in the monthly option while preserving existing weekday configurations.
+2026-12-29 09:27:46 +07:00 - work schedule: replace shift presets with separate office and overtime time settings and add overtime check-in context and migration.
+2026-12-31 07:19:00 +07:00 - news management: add admin article CRUD, CKEditor, images and database menu migration.

@@ -72,6 +72,12 @@
 /* Custom days picker */
 .ws-custom-days{display:none;margin-top:12px;padding:14px 16px;background:#f7f9fc;border-radius:12px;border:1px solid #e5ebf2}
 .ws-custom-days.visible{display:block}
+.ws-weekend-picker{margin-top:12px;padding:14px 16px;background:#f7f9fc;border:1px solid #e5ebf2;border-radius:12px}
+.ws-weekend-picker[hidden]{display:none}
+.ws-weekend-note{font-size:12px;color:#5a7399;margin:0 0 10px}
+.ws-weekend-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.ws-weekend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:#2d4059}
+.ws-weekend-item input{accent-color:#2d6bcf}
 .ws-custom-days-hint{font-size:12px;font-weight:600;color:#5a7399;margin:0 0 10px}
 .ws-dow-chips{display:flex;gap:8px;flex-wrap:wrap}
 .ws-dow-chip{width:42px;height:42px;border-radius:50%;border:1.5px solid #d6e0f0;background:#fff;font:inherit;font-size:12px;font-weight:700;color:#2d4059;cursor:pointer;transition:all .15s;display:grid;place-items:center}
