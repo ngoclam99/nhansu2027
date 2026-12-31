@@ -115,17 +115,96 @@
 }
 
 @media (max-width: 900px) {
+    .account-page .settings-frame {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .account-page .settings-content,
+    .account-manager-section,
     .account-manager-section .menu-manager-table-wrap {
-        overflow-x: auto;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .account-manager-section .dt-container {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
     }
 
     .account-manager-section .dt-layout-row {
         align-items: stretch;
         flex-direction: column;
+        gap: 10px;
+    }
+
+    .account-manager-section .dt-layout-table .dt-layout-cell {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .account-manager-section .dt-layout-row:not(.dt-layout-table) .dt-layout-cell {
+        width: 100%;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .account-manager-section div.dt-container div.dt-layout-row:not(.dt-layout-table) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .account-manager-section div.dt-container div.dt-layout-row:not(.dt-layout-table) .dt-layout-cell {
+        display: block;
+        margin: 0;
+        text-align: left;
+    }
+
+    .account-manager-section .dt-search {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .account-manager-section .dt-search .dt-input {
         width: 100%;
         margin: 7px 0 0;
+    }
+
+    .account-manager-section .dt-paging {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .account-manager-section .dt-paging-button {
+        margin-left: 0 !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .account-manager-section .menu-manager-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 0;
+    }
+
+    .account-manager-section #add-account-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .account-manager-section .settings-section-heading p {
+        line-height: 1.5;
+    }
+
+    .account-manager-section .dt-layout-row {
+        margin-bottom: 12px;
     }
 }

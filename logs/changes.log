@@ -131,3 +131,10 @@
 2026-12-31 14:20:48 +07:00 - Employee payroll: add admin menu, attendance-based monthly payroll and salary grade management.
 2026-12-31 16:23:14 +07:00 - Employee payroll: improve layout and add filtered summary cards.
 2026-12-31 16:38:52 +07:00 - Employee payroll: grade management dialog and validated Excel import with template.
+2026-12-31 16:42:42 +07:00 - Leave management: compact responsive status cards with distinct colors.
+2026-12-31 16:44:13 +07:00 - Work schedule: compact responsive statistics cards with distinct colors.
+2026-12-31 16:45:13 +07:00 - Accounts: improve mobile table controls, scrolling and actions.
+2026-12-31 16:46:37 +07:00 - Accounts: repair fragment markup and enable shared mobile layout.
+2026-12-31 16:48:29 +07:00 - Accounts: fix mobile layout overflow and align DataTables controls.
+2026-12-31 20:45:47 +07:00 - Admin mobile home: move the current date above news.
+2026-12-31 20:50:47 +07:00 - Employee header: place notifications bell in account actions to prevent overlap.

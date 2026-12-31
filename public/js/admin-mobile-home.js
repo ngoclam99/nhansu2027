@@ -5,6 +5,19 @@
  const nav = dashboard.querySelector('.main-nav');
  const quick = dashboard.querySelector('#admin-mobile-quick');
  const services = dashboard.querySelector('#admin-mobile-services');
+ const home = dashboard.querySelector('#home');
+ const date = home?.querySelector('#dashboard-date');
+ if (home && date) {
+  const originalParent = date.parentElement;
+  const originalNext = date.nextSibling;
+  const mobile = window.matchMedia('(max-width: 767px)');
+  const moveDate = () => {
+   if (mobile.matches) home.insertBefore(date, home.firstChild);
+   else originalParent.insertBefore(date, originalNext);
+  };
+  moveDate();
+  mobile.addEventListener('change', moveDate);
+ }
  function syncMenu() {
   if (!nav) return;
   const links = [...nav.querySelectorAll('a[data-menu-key]')].filter(a => a.getAttribute('href') && a.getAttribute('href') !== '#' && new URL(a.href, location.origin).pathname !== '/home');
