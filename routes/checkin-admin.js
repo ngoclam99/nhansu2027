@@ -37,19 +37,28 @@ async function handleCheckinAdmin({ model, readSession, sendJson, readBody, url,
 
   const pathname = url.pathname;
   const day          = url.searchParams.get('day') || '';
+  const from         = url.searchParams.get('from') || day;
+  const to           = url.searchParams.get('to') || day;
   const departmentId = Number(url.searchParams.get('department') || 0);
   const groupId      = Number(url.searchParams.get('group')      || 0);
 
+  const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+    new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+  if ((from || to) && (!validDate(from) || !validDate(to) || from > to)) {
+    return sendJson(res, 400, { ok: false, message: 'Khoảng ngày không hợp lệ.' });
+  }
+
   /* GET /api/admin/checkin/stats */
   if (req.method === 'GET' && pathname === '/api/admin/checkin/stats') {
-    const stats = await model.getDayStats({ day, departmentId, groupId });
+    const stats = await model.getDayStats({ day, from, to, departmentId, groupId });
     return sendJson(res, 200, { ok: true, stats });
   }
 
   /* GET /api/admin/checkin/list?tab=checkin|checkout|not-checkin|overnight */
   if (req.method === 'GET' && pathname === '/api/admin/checkin/list') {
     const tab = url.searchParams.get('tab') || 'checkin';
-    const filters = { day, departmentId, groupId };
+    const filters = { day, from, to, departmentId, groupId };
     let rows = [];
     if (tab === 'checkin') {
       rows = (await model.getCheckinList(filters)).map(r => ({
@@ -89,7 +98,7 @@ async function handleCheckinAdmin({ model, readSession, sendJson, readBody, url,
   if (req.method === 'GET' && pathname === '/api/admin/checkin/history') {
     const userId = Number(url.searchParams.get('userid'));
     if (!userId) return sendJson(res, 400, { ok: false, message: 'Thiếu userid.' });
-    const records = (await model.getEmployeeHistory(userId, day)).map(r => ({
+    const records = (await model.getEmployeeHistory(userId, from, to)).map(r => ({
       ...r,
       start_time_fmt:   formatTs(r.start_time),
       end_time_fmt:     r.end_time ? formatTs(r.end_time) : '',
@@ -102,7 +111,7 @@ async function handleCheckinAdmin({ model, readSession, sendJson, readBody, url,
   if (req.method === 'GET' && pathname === '/api/admin/checkin/search') {
     const keyword = (url.searchParams.get('keyword') || '').trim();
     if (!keyword) return sendJson(res, 400, { ok: false, message: 'Nhập từ khóa tìm kiếm.' });
-    const rows = await model.searchEmployee(keyword, day);
+    const rows = await model.searchEmployee(keyword, from, to);
     return sendJson(res, 200, { ok: true, rows });
   }
 

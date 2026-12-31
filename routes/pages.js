@@ -78,6 +78,12 @@
         title: 'Bảng chấm công',
         description: 'Theo dõi bảng công, số giờ làm và phân loại chấm công theo tháng.'
     },
+    '/employee-payroll': {
+        key: 'employee-payroll',
+        title: 'Bảng lương nhân viên',
+        description: 'Tổng hợp công và lương nhân viên theo tháng.',
+        role: 'admin'
+    },
     '/my-leave': {
         key: 'employee-leave',
         title: 'Xin nghỉ phép',

@@ -13,7 +13,7 @@
   <div>
    <div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div>
    <h1>Quản lý chấm công</h1>
-   <p class="muted">Theo dõi, checkin/checkout và thống kê chấm công nhân viên theo ngày.</p>
+   <p class="muted">Theo dõi, checkin/checkout và thống kê chấm công nhân viên theo khoảng thời gian.</p>
   </div>
  </div>
 
@@ -21,8 +21,12 @@
  <div class="ca-filter-card">
   <div class="ca-filter-row">
    <div class="ca-filter-group">
-    <label>Ngày</label>
-    <input type="date" id="ca-filter-day" value="">
+    <label for="ca-filter-from">Từ ngày</label>
+    <input type="date" id="ca-filter-from" value="">
+   </div>
+   <div class="ca-filter-group">
+    <label for="ca-filter-to">Đến ngày</label>
+    <input type="date" id="ca-filter-to" value="">
    </div>
    <div class="ca-filter-group">
     <label>Phòng ban</label>
@@ -69,7 +73,7 @@
       <th class="text-center">Tài khoản</th>
       <th class="text-center">Phòng ban</th>
       <th class="text-center">Tổ/Nhóm</th>
-      <th class="text-center">Trạng thái hôm nay</th>
+      <th class="text-center">Trạng thái trong kỳ</th>
       <th class="text-center">Thao tác</th>
      </tr>
     </thead>
@@ -103,7 +107,7 @@
    <strong id="ca-stat-overnight">—</strong>
   </div>
   <div class="ca-stat-card ca-stat-red">
-   <small>Tổng ca hôm nay</small>
+   <small>Tổng ca trong kỳ</small>
    <strong id="ca-stat-sessions">—</strong>
   </div>
  </div>
@@ -172,7 +176,7 @@
   <!-- Tab: Chưa đi làm -->
   <div class="ca-tab-panel" id="ca-panel-not-checkin">
    <div class="ca-table-toolbar">
-    <h3>Nhân viên chưa checkin hôm nay</h3>
+    <h3>Nhân viên chưa checkin trong kỳ</h3>
     <button class="ca-btn ca-btn-success ca-btn-sm" id="ca-checkin-all-btn" type="button" style="display:none">
      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
      Checkin tất cả
@@ -341,7 +345,7 @@
 <div class="ca-modal-overlay" id="ca-modal-history">
  <div class="ca-modal ca-modal-wide">
   <div class="ca-modal-header">
-   <span class="ca-modal-title">Lịch sử chấm công trong ngày — <span id="ca-hist-name"></span></span>
+   <span class="ca-modal-title">Lịch sử chấm công trong kỳ — <span id="ca-hist-name"></span></span>
    <button class="ca-modal-close" data-close="ca-modal-history" aria-label="Đóng">✕</button>
   </div>
   <div class="ca-modal-body" style="padding:0;overflow-x:auto">
@@ -380,15 +384,16 @@
   /* ── Helpers ─────────────────────────────────────────────────── */
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function todayStr() {
+  function monthBounds() {
     const d = new Date();
     const p = n => String(n).padStart(2,'0');
-    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    const prefix = `${d.getFullYear()}-${p(d.getMonth()+1)}`;
+    return { from: `${prefix}-01`, to: `${prefix}-${p(new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())}` };
   }
 
   /* ── Trạng thái ──────────────────────────────────────────────── */
   let activeTab = 'checkin';
-  let currentDay = todayStr();
+  let { from: currentFrom, to: currentTo } = monthBounds();
   let currentDept = 0;
   let currentGroup = 0;
   let allDepts = [];
@@ -396,7 +401,8 @@
   let statsData = { total: 0, checkin: 0, checkout: 0, overnight: 0, notCheckin: 0 };
 
   /* ── Khởi tạo ngày filter ────────────────────────────────────── */
-  $('ca-filter-day').value = currentDay;
+  $('ca-filter-from').value = currentFrom;
+  $('ca-filter-to').value = currentTo;
 
   /* ── Load departments + groups ───────────────────────────────── */
   async function loadLookup() {
@@ -435,7 +441,7 @@
   /* ── Stats ───────────────────────────────────────────────────── */
   async function loadStats() {
     try {
-      const qs = new URLSearchParams({ day: currentDay, department: currentDept, group: currentGroup });
+      const qs = new URLSearchParams({ from: currentFrom, to: currentTo, department: currentDept, group: currentGroup });
       const r = await fetch('/api/admin/checkin/stats?' + qs);
       const data = await r.json();
       if (!data.ok) return;
@@ -446,7 +452,7 @@
       $('ca-stat-checkout').textContent    = s.checkout;
       $('ca-stat-not-checkin').textContent = s.notCheckin;
       $('ca-stat-overnight').textContent   = s.overnight;
-      $('ca-stat-sessions').textContent    = s.checkin + s.checkout;
+      $('ca-stat-sessions').textContent    = s.sessions;
       updateTabCounts(s);
     } catch {}
   }
@@ -464,7 +470,7 @@
     if (!tbody) return;
     tbody.innerHTML = `<tr class="ca-loading"><td colspan="10">Đang tải…</td></tr>`;
     try {
-      const qs = new URLSearchParams({ tab, day: currentDay, department: currentDept, group: currentGroup });
+      const qs = new URLSearchParams({ tab, from: currentFrom, to: currentTo, department: currentDept, group: currentGroup });
       const r = await fetch('/api/admin/checkin/list?' + qs);
       const data = await r.json();
       if (!data.ok) { tbody.innerHTML = `<tr class="ca-empty"><td colspan="10">Không tải được dữ liệu.</td></tr>`; return; }
@@ -545,7 +551,7 @@
           <td class="text-center">${esc(r.username||'')}</td>
           <td class="text-center">${esc(r.department_name||'—')}</td>
           <td class="text-center">${esc(r.group_name||'—')}</td>
-          <td class="text-center"><span class="ca-badge ca-badge-secondary">Chưa checkin hôm nay</span></td>
+          <td class="text-center"><span class="ca-badge ca-badge-secondary">Chưa checkin trong kỳ</span></td>
           <td class="text-center">
             <button class="ca-btn ca-btn-success ca-btn-sm ca-do-checkin"
               data-userid="${r.userid}" data-fullname="${esc(r.full_name)}"
@@ -603,7 +609,14 @@
 
   /* ── Lọc dữ liệu ────────────────────────────────────────────── */
   function applyFilter() {
-    currentDay   = $('ca-filter-day').value || todayStr();
+    const from = $('ca-filter-from').value;
+    const to = $('ca-filter-to').value;
+    if (!from || !to || from > to) {
+      Swal.fire('Khoảng ngày không hợp lệ', 'Vui lòng chọn ngày bắt đầu và kết thúc hợp lệ.', 'warning');
+      return;
+    }
+    currentFrom = from;
+    currentTo = to;
     currentDept  = Number($('ca-filter-dept').value || 0);
     currentGroup = Number($('ca-filter-group').value || 0);
     loadStats();
@@ -611,7 +624,9 @@
   }
   $('ca-apply-filter').addEventListener('click', applyFilter);
   $('ca-reset-filter').addEventListener('click', () => {
-    $('ca-filter-day').value = todayStr();
+    const bounds = monthBounds();
+    $('ca-filter-from').value = bounds.from;
+    $('ca-filter-to').value = bounds.to;
     $('ca-filter-dept').value = '0';
     $('ca-filter-group').value = '0';
     $('ca-search-input').value = '';
@@ -628,7 +643,7 @@
     panel.classList.add('open');
     tbody.innerHTML = '<tr class="ca-loading"><td colspan="6">Đang tìm kiếm…</td></tr>';
     try {
-      const qs = new URLSearchParams({ keyword, day: currentDay });
+      const qs = new URLSearchParams({ keyword, from: currentFrom, to: currentTo });
       const r = await fetch('/api/admin/checkin/search?' + qs);
       const data = await r.json();
       if (!data.ok || !data.rows.length) {
@@ -781,11 +796,11 @@
     $('ca-hist-body').innerHTML = '<tr class="ca-loading"><td colspan="8">Đang tải…</td></tr>';
     openModal('ca-modal-history');
     try {
-      const qs = new URLSearchParams({ userid: btn.dataset.userid, day: currentDay });
+      const qs = new URLSearchParams({ userid: btn.dataset.userid, from: currentFrom, to: currentTo });
       const r = await fetch('/api/admin/checkin/history?' + qs);
       const data = await r.json();
       if (!data.ok || !data.records.length) {
-        $('ca-hist-body').innerHTML = '<tr class="ca-empty"><td colspan="8">Chưa có dữ liệu hôm nay.</td></tr>';
+        $('ca-hist-body').innerHTML = '<tr class="ca-empty"><td colspan="8">Chưa có dữ liệu trong kỳ.</td></tr>';
         return;
       }
       let html = '';

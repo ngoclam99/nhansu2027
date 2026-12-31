@@ -6,10 +6,12 @@
 module.exports = function createCheckinAdminModel(dbPool) {
 
   /* ── Tiện ích ────────────────────────────────────────────────────── */
-  function todayTs(dayStr) {
-    const d = dayStr ? new Date(dayStr) : new Date();
-    const start = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0).getTime() / 1000);
-    const end   = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59).getTime() / 1000);
+  function todayTs(from, to) {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const start = Math.floor(new Date(`${from || today}T00:00:00`).getTime() / 1000);
+    const end = Math.floor(new Date(`${to || from || today}T23:59:59`).getTime() / 1000);
     return { start, end };
   }
 
@@ -33,8 +35,8 @@ module.exports = function createCheckinAdminModel(dbPool) {
   }
 
   /* ── Nhân viên đang làm việc (checkin hôm nay, chưa checkout) ───── */
-  async function getCheckinList({ day, departmentId, groupId } = {}) {
-    const { start, end } = todayTs(day);
+  async function getCheckinList({ day, from, to, departmentId, groupId } = {}) {
+    const { start, end } = todayTs(from || day, to || day);
     const params = [start, end];
     let where = 'f.start_time >= ? AND f.start_time <= ? AND f.end_time = 0 AND f.status != 2';
     if (departmentId > 0) { where += ' AND ep.department_id = ?'; params.push(departmentId); }
@@ -57,8 +59,8 @@ module.exports = function createCheckinAdminModel(dbPool) {
   }
 
   /* ── Nhân viên đã checkout hôm nay ──────────────────────────────── */
-  async function getCheckoutList({ day, departmentId, groupId } = {}) {
-    const { start, end } = todayTs(day);
+  async function getCheckoutList({ day, from, to, departmentId, groupId } = {}) {
+    const { start, end } = todayTs(from || day, to || day);
     const params = [start, end];
     let where = 'f.start_time >= ? AND f.start_time <= ? AND f.end_time > 0 AND f.status = 2';
     if (departmentId > 0) { where += ' AND ep.department_id = ?'; params.push(departmentId); }
@@ -87,8 +89,8 @@ module.exports = function createCheckinAdminModel(dbPool) {
   }
 
   /* ── Nhân viên chưa checkin hôm nay ─────────────────────────────── */
-  async function getNotCheckinList({ day, departmentId, groupId } = {}) {
-    const { start, end } = todayTs(day);
+  async function getNotCheckinList({ day, from, to, departmentId, groupId } = {}) {
+    const { start, end } = todayTs(from || day, to || day);
     const extraParams = [];
     let deptFilter = '';
     if (departmentId > 0) { deptFilter += ' AND ep.department_id = ?'; extraParams.push(departmentId); }
@@ -114,10 +116,13 @@ module.exports = function createCheckinAdminModel(dbPool) {
   }
 
   /* ── Làm qua đêm: checkin trước hôm nay, chưa checkout ─────────── */
-  async function getOvernightList({ day, departmentId, groupId } = {}) {
-    const { start } = todayTs(day);
-    const params = [start];
-    let where = 'f.end_time = 0 AND f.status != 2 AND f.start_time < ?';
+  async function getOvernightList({ day, from, to, departmentId, groupId } = {}) {
+    const { start, end } = todayTs(from || day, to || day);
+    const todayStart = todayTs().start;
+    const params = from && to && from !== to ? [start, end, todayStart] : [start];
+    let where = from && to && from !== to
+      ? 'f.end_time = 0 AND f.status != 2 AND f.start_time >= ? AND f.start_time <= ? AND f.start_time < ?'
+      : 'f.end_time = 0 AND f.status != 2 AND f.start_time < ?';
     if (departmentId > 0) { where += ' AND ep.department_id = ?'; params.push(departmentId); }
     if (groupId > 0)      { where += ' AND ep.group_id = ?'; params.push(groupId); }
     const [rows] = await dbPool.execute(
@@ -138,8 +143,8 @@ module.exports = function createCheckinAdminModel(dbPool) {
   }
 
   /* ── Thống kê tổng quan trong ngày ──────────────────────────────── */
-  async function getDayStats({ day, departmentId, groupId } = {}) {
-    const { start, end } = todayTs(day);
+  async function getDayStats({ day, from, to, departmentId, groupId } = {}) {
+    const { start, end } = todayTs(from || day, to || day);
 
     // Tổng nhân viên hoạt động
     const totalParams = [];
@@ -180,21 +185,37 @@ module.exports = function createCheckinAdminModel(dbPool) {
       [start, end, ...extraFilters]
     );
 
+    const rangeOvernight = from && to && from !== to;
+    const overnightCondition = rangeOvernight
+      ? 'f.start_time >= ? AND f.start_time <= ? AND f.start_time < ?'
+      : 'f.start_time < ?';
+    const overnightParams = rangeOvernight ? [start, end, todayTs().start] : [start];
     const [[{ overnight }]] = await dbPool.execute(
       `SELECT COUNT(*) AS overnight
        FROM hrm_face f ${epJoin}
-       WHERE f.end_time = 0 AND f.status != 2 AND f.start_time < ?
+       WHERE f.end_time = 0 AND f.status != 2 AND ${overnightCondition}
              ${deptCond}${groupCond}`,
-      [start, ...extraFilters]
+      [...overnightParams, ...extraFilters]
     );
 
-    const notCheckin = Math.max(0, total - checkin - checkout - overnight);
-    return { total, checkin, checkout, overnight, notCheckin };
+    const [[{ notCheckin }]] = await dbPool.execute(
+      `SELECT COUNT(*) AS notCheckin FROM hrm_users u ${totalJoin}
+       WHERE ${totalWhere} AND NOT EXISTS (
+         SELECT 1 FROM hrm_face f WHERE f.userid = u.id AND f.start_time >= ? AND f.start_time <= ?
+       )`,
+      [...totalParams, start, end]
+    );
+    const [[{ sessions }]] = await dbPool.execute(
+      `SELECT COUNT(*) AS sessions FROM hrm_face f ${epJoin}
+       WHERE f.start_time >= ? AND f.start_time <= ? ${deptCond}${groupCond}`,
+      [start, end, ...extraFilters]
+    );
+    return { total, checkin, checkout, overnight, notCheckin, sessions };
   }
 
   /* ── Lịch sử ca làm việc của một nhân viên trong ngày ───────────── */
-  async function getEmployeeHistory(userId, day) {
-    const { start, end } = todayTs(day);
+  async function getEmployeeHistory(userId, from, to) {
+    const { start, end } = todayTs(from, to);
     const [rows] = await dbPool.execute(
       `SELECT id, start_time, end_time, location, address,
               checkout_address, note, status
@@ -240,8 +261,8 @@ module.exports = function createCheckinAdminModel(dbPool) {
   }
 
   /* ── Tìm kiếm nhân viên ──────────────────────────────────────────── */
-  async function searchEmployee(keyword, day) {
-    const { start, end } = todayTs(day);
+  async function searchEmployee(keyword, from, to) {
+    const { start, end } = todayTs(from, to);
     const kw = `%${keyword}%`;
     const [rows] = await dbPool.execute(
       `SELECT u.id AS userid, u.full_name, u.username,

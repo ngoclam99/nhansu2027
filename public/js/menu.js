@@ -15,6 +15,7 @@
         attendance: '/attendance',
         'checkin-admin': '/checkin-admin',
         timesheet: '/timesheet',
+        'employee-payroll': '/employee-payroll',
         'leave-request': '/my-leave',
         'employee-leave': '/my-leave',
         leave: '/leave',
@@ -28,7 +29,7 @@
         'account-management': '/accounts'
     };
 
-    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'leave-request', 'employee-leave', 'leave']);
+    const peopleKeys = new Set(['employees', 'employee-management', 'employee-records', 'tag-mcc', 'device-management', 'department-management', 'group-management', 'classification-management', 'attendance', 'checkin-admin', 'timesheet', 'employee-payroll', 'leave-request', 'employee-leave', 'leave']);
 
     function createNavIcon(iconKey, className = 'nav-icon') {
         const paths = {

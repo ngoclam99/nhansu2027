@@ -18,6 +18,7 @@ const createDepartmentManagementModel = require('./models/department-management'
 const createClassificationManagementModel = require('./models/classification-management');
 const createLeaveManagementModel = require('./models/leave-management');
 const createTimesheetModel = require('./models/timesheet');
+const createEmployeePayrollModel = require('./models/employee-payroll');
 const createEmployeeLeaveModel = require('./models/employee-leave');
 const createDashboardModel = require('./models/dashboard');
 const createEmployeeRecordsModel = require('./models/employee-records');
@@ -37,6 +38,7 @@ const { handleDepartmentManagement } = require('./routes/department-management')
 const { handleClassificationManagement } = require('./routes/classification-management');
 const { handleLeaveManagement } = require('./routes/leave-management');
 const { handleTimesheet } = require('./routes/timesheet');
+const { handleEmployeePayroll } = require('./routes/employee-payroll');
 const { handleEmployeeLeave } = require('./routes/employee-leave');
 const { handleDashboard } = require('./routes/dashboard');
 const { handleEmployeeRecords } = require('./routes/employee-records');
@@ -70,6 +72,7 @@ const routeFragments = {
   'employee-management': 'employee-management',
   attendance: 'attendance',
   timesheet: 'timesheet',
+  'employee-payroll': 'employee-payroll',
   'employee-leave': 'employee-leave',
   leave: 'leave-management',
   payroll: 'payroll',
@@ -129,6 +132,7 @@ const departmentManagementModel = createDepartmentManagementModel(dbPool);
 const classificationManagementModel = createClassificationManagementModel(dbPool);
 const leaveManagementModel = createLeaveManagementModel(dbPool);
 const timesheetModel = createTimesheetModel(dbPool);
+const employeePayrollModel = createEmployeePayrollModel(dbPool);
 const employeeLeaveModel = createEmployeeLeaveModel(dbPool);
 const dashboardModel = createDashboardModel(dbPool);
 const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
@@ -753,6 +757,9 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
+      if (pathname === '/api/employee-payroll' || pathname.startsWith('/api/employee-payroll/')) {
+        return await handleEmployeePayroll({ model: employeePayrollModel, timesheetModel, workScheduleModel, readSession, readBody, sendJson, url, req, res });
+      }
       if (pathname.startsWith('/api/timesheet')) {
         return await handleTimesheet({
           model: timesheetModel,
@@ -1146,7 +1153,8 @@ Promise.all([
   employeeRecordsModel.ensureSchema(),
   employeeProfileModel.ensureSchema(),
   tagMccModel.ensureSchema(),
-  deviceManagementModel.ensureMenu()
+  deviceManagementModel.ensureMenu(),
+  employeePayrollModel.ensureSchema()
 ])
   .then(() => server.listen(port, host, () => {
     console.log(`${appName} đang chạy tại http://${host}:${port}`);

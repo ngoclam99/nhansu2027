@@ -1,0 +1,27 @@
+<!--layout:dashboard-->
+<!--title:Bảng lương nhân viên - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=47-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/employee-payroll.css?v=3-->
+<!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
+<!--script:/js/shared-shell.js?v=3-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=7-->
+<!--script:/js/employee-payroll.js?v=3-->
+<main class="dashboard-content route-content payroll-page" id="employee-payroll">
+ <div class="payroll-heading"><div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Bảng lương nhân viên</h1><p class="muted">Tổng hợp công và lương tạm tính theo tháng.</p></div><button class="button-base button-blue" id="payroll-grades-toggle" type="button">Quản lý cấp bậc</button></div>
+ <section class="payroll-stats" aria-label="Thống kê bảng lương" aria-live="polite">
+  <article class="payroll-stat payroll-stat-blue"><div><span>Nhân viên chấm công</span><strong id="payroll-stat-employees">—</strong><small>Trong kỳ đã chọn</small></div><span class="payroll-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 3.2a4 4 0 0 1 0 7.6M20 21v-2a4 4 0 0 0-3-3.9"/><circle cx="10" cy="7" r="4"/></svg></span></article>
+  <article class="payroll-stat payroll-stat-purple"><div><span>Ngày làm việc theo lịch</span><strong id="payroll-stat-days">—</strong><small>Công chuẩn trong tháng</small></div><span class="payroll-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6"/></svg></span></article>
+  <article class="payroll-stat payroll-stat-green"><div><span>Lương tạm tính</span><strong id="payroll-stat-salary">—</strong><small id="payroll-stat-salary-note">Theo nhân viên đã tính được</small></div><span class="payroll-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg></span></article>
+  <article class="payroll-stat payroll-stat-amber"><div><span>Chưa thiết lập cấp bậc</span><strong id="payroll-stat-unassigned">—</strong><small>Cần bổ sung để tính lương</small></div><span class="payroll-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3zM12 9v4M12 17h.01"/></svg></span></article>
+ </section>
+ <dialog class="panel payroll-grades payroll-grades-dialog" id="payroll-grades" aria-labelledby="payroll-grades-title">
+  <div class="payroll-section-heading"><div><h2 id="payroll-grades-title">Quản lý cấp bậc</h2><p class="muted payroll-grades-description">Thiết lập mức lương tháng theo từng cấp bậc.</p></div><button class="payroll-dialog-close" id="payroll-grades-close" type="button" aria-label="Đóng">×</button></div>
+  <div class="payroll-import"><div><strong>Nhập danh sách cấp bậc</strong><p>Chọn tệp .xlsx tối đa 2 MB theo mẫu. Cấp bậc đã tồn tại sẽ được bỏ qua.</p></div><div class="payroll-import-actions"><a class="button-base payroll-template" href="/api/employee-payroll/grade-template">Tải file mẫu</a><label class="button-base payroll-import-button" for="payroll-import-file">Chọn file Excel</label><input id="payroll-import-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div><p id="payroll-import-status" class="payroll-import-status" role="status"></p></div>
+  <form id="payroll-grade-form" class="payroll-grade-form"><input type="hidden" id="payroll-grade-id"><label>Tên cấp bậc<input id="payroll-grade-title" maxlength="150" required></label><label>Lương tháng (đồng)<input id="payroll-grade-salary" type="number" min="0" max="9999999999999" step="1" required></label><div class="payroll-actions"><button class="button-base button-blue" type="submit">Lưu cấp bậc</button><button class="button-base" id="payroll-grade-cancel" type="button">Làm mới</button></div></form>
+  <div class="payroll-table-wrap"><table class="payroll-table"><thead><tr><th>Cấp bậc</th><th>Lương tháng</th><th>Thao tác</th></tr></thead><tbody id="payroll-grade-list"></tbody></table></div>
+ </dialog>
+ <section class="panel payroll-filter-panel"><form id="payroll-filter" class="payroll-filter"><label>Phòng ban<select id="payroll-department"><option value="0">Tất cả phòng ban</option></select></label><label>Tổ/Nhóm<select id="payroll-group"><option value="0">Tất cả tổ/nhóm</option></select></label><label>Tháng<select id="payroll-month"></select></label><label>Năm<input id="payroll-year" type="number" min="1900" max="2100" required></label><label>Nhân viên<select id="payroll-status"><option value="1">Đang hoạt động</option><option value="0">Ngừng hoạt động</option></select></label><button class="button-base button-blue" type="submit">Tìm kiếm</button></form></section>
+ <section class="panel payroll-results"><div class="payroll-section-heading"><div><h2 id="payroll-period">Bảng lương</h2><p class="muted" id="payroll-summary"></p></div></div><p class="payroll-note">Lương tạm tính = lương tháng ÷ ngày làm việc theo lịch × số công theo chấm công. Chưa gồm phụ cấp, khấu trừ hoặc làm thêm. Cấp bậc và lương hiện tại được áp dụng cho kỳ đang xem.</p><div class="payroll-table-wrap"><table class="payroll-table"><thead><tr><th>STT</th><th>Nhân viên</th><th>Phòng ban</th><th>Tổ/Nhóm</th><th>Ngày có X</th><th>Số công</th><th>Cấp bậc</th><th>Lương tháng</th><th>Lương tạm tính</th></tr></thead><tbody id="payroll-body"><tr><td colspan="9">Đang tải dữ liệu...</td></tr></tbody></table></div></section>
+</main>

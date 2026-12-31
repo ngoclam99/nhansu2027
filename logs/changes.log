@@ -127,3 +127,7 @@
 2026-12-31 13:52:59 +07:00 - News management: support pasted and uploaded editor images and display stored images in articles.
 2026-12-31 14:06:25 +07:00 - Task editor: support pasted images for new and existing tasks with user-scoped drafts and transactional image binding.
 2026-12-31 14:10:17 +07:00 - Task editors: add percentage image sizing and preserve selected sizes in task content.
+2026-12-31 14:16:07 +07:00 - Checkin admin: default to current month date range and apply range to statistics and records.
+2026-12-31 14:20:48 +07:00 - Employee payroll: add admin menu, attendance-based monthly payroll and salary grade management.
+2026-12-31 16:23:14 +07:00 - Employee payroll: improve layout and add filtered summary cards.
+2026-12-31 16:38:52 +07:00 - Employee payroll: grade management dialog and validated Excel import with template.
