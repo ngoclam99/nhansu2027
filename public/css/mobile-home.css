@@ -89,4 +89,14 @@
  .mobile-tools .mobile-tool-icon svg,.mobile-services-grid svg,.mobile-quick-nav .employee-nav-icon svg{stroke-width:2}
 
  #employee-dashboard .employee-topbar .employee-brand .brand-name small{color:#e1efff;font-weight:500}
+
+ /* Màu theo nghiệp vụ, không phụ thuộc thứ tự menu. */
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid,.mobile-quick-nav) :is(button,a){--service-light:#89baf0;--service-main:#3e73ae;--service-deep:#315f93}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid,.mobile-quick-nav) :is([data-menu-key="task-management"],[data-mobile-task]){--service-light:#c6a2f3;--service-main:#7656bc;--service-deep:#5e459a}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid,.mobile-quick-nav) :is([data-menu-key="attendance"],[data-menu-key="timesheet"],[data-mobile-attendance]){--service-light:#83caff;--service-main:#2879c9;--service-deep:#2162a5}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid,.mobile-quick-nav) :is([data-menu-key="employee-leave"],[data-menu-key="leave-request"],a[href="/my-leave"]){--service-light:#87daca;--service-main:#268f83;--service-deep:#1c7169}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid) [data-mobile-placeholder="Phúc lợi"]{--service-light:#ffd17a;--service-main:#df8b28;--service-deep:#b16b1c}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid) [data-mobile-placeholder="Văn hóa nội bộ"]{--service-light:#f5abc2;--service-main:#c3567c;--service-deep:#9c4262}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid) [data-mobile-placeholder="Hỗ trợ"]{--service-light:#89dacc;--service-main:#268f83;--service-deep:#1c7169}
+ #employee-dashboard :is(.mobile-tools,.mobile-services-grid,.mobile-quick-nav) :is(.mobile-tool-icon,.employee-nav-icon){color:#fff;background:linear-gradient(145deg,var(--service-light),var(--service-main));box-shadow:inset 0 1px 2px #fff9,0 3px 0 var(--service-deep),0 5px 9px rgba(35,65,100,.18)}
 }

@@ -51,7 +51,7 @@ module.exports = pool => ({
     },
     async findForReader(id) {
         const [rows] = await pool.execute(
-            `SELECT id, title, description, content,
+            `SELECT id, title, description, thumbnail, content,
                     DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at
              FROM hrm_news WHERE id = ? LIMIT 1`,
             [id]

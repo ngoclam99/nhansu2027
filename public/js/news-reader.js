@@ -14,9 +14,13 @@
  function imageFor(value) {
   return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value || '') ? value : '';
  }
+ function articleUrl(article) {
+  const slug = String(article.title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120).replace(/-+$/g, '') || 'bai-viet';
+  return '/news/' + slug + '-' + encodeURIComponent(article.id);
+ }
  function itemLink(article, listView) {
   const link = document.createElement('a');
-  link.href = '/news/' + encodeURIComponent(article.id);
+  link.href = articleUrl(article);
   link.className = listView ? 'news-list-item' : 'home-news-item';
   const image = document.createElement('img');
   image.src = imageFor(article.thumbnail);
@@ -64,7 +68,7 @@
    const feature = section.querySelector('.home-news-feature');
    const featured = data.featured;
    if (featured) {
-    feature.href = '/news/' + encodeURIComponent(featured.id);
+    feature.href = articleUrl(featured);
     feature.querySelector('img').src = imageFor(featured.banner || featured.thumbnail);
     feature.querySelector('strong').textContent = featured.title;
     feature.querySelector('p').textContent = featured.description;
@@ -94,7 +98,7 @@
   } catch (error) { target.textContent = error.message; }
  }
  async function detail() {
-  const id = location.pathname.match(/^\/news\/(\d+)$/)?.[1];
+  const id = location.pathname.match(/^\/news\/(?:[a-z0-9]+(?:-[a-z0-9]+)*-)?(\d+)$/)?.[1];
   try {
    if (!id) throw new Error('Không tìm thấy bài viết.');
    const data = await request('/api/news/' + id);
@@ -102,6 +106,11 @@
    $('#news-detail-title').textContent = article.title;
    $('#news-detail-date').textContent = dateLabel(article.created_at);
    $('#news-detail-description').textContent = article.description;
+   const image = $('#news-detail-image');
+   const thumbnail = imageFor(article.thumbnail);
+   if (thumbnail) { image.src = thumbnail; image.alt = article.title; image.hidden = false; }
+   const canonicalPath = articleUrl(article);
+   if (location.pathname !== canonicalPath) history.replaceState(history.state, '', canonicalPath + location.search + location.hash);
    safeContent(article.content, $('#news-detail-content'));
    document.title = article.title + ' - HRM';
   } catch (error) { $('#news-detail-title').textContent = error.message; }

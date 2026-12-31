@@ -72,3 +72,15 @@
 2026-12-31 09:58:46 +07:00 - Reduce side spacing on the mobile employee timesheet page.
 2026-12-31 10:01:48 +07:00 - Improve contrast of mobile employee header brand subtitle.
 2026-12-31 10:02:34 +07:00 - Reduce mobile leave page margins and adjust leave cards and dialogs.
+2026-12-31 10:04:08 +07:00 - Assign mobile service icon colors by function rather than menu order.
+2026-12-31 10:08:12 +07:00 - Add shared admin mobile header, database-driven shortcuts and bottom navigation.
+2026-12-31 10:10:01 +07:00 - Fix admin mobile logo and icon dimensions; display three administrator stars.
+2026-12-31 10:10:40 +07:00 - Place admin name below the mobile role badge and leave avatar on the right.
+2026-12-31 10:12:56 +07:00 - Uppercase admin mobile role and place three stars on a separate line.
+2026-12-31 10:14:57 +07:00 - Update admin mobile role shield and display user name in uppercase.
+2026-12-31 10:16:16 +07:00 - Compact admin role badge and make its shield star clearer.
+2026-12-31 10:18:04 +07:00 - Add default user avatar icon to the admin mobile header.
+2026-12-31 10:18:42 +07:00 - Show logout directly in admin sidebar and remove account dropdown.
+2026-12-31 10:19:29 +07:00 - Add admin mobile avatar dropdown with the shared logout action.
+2026-12-31 10:21:20 +07:00 - Add title aliases with stable IDs to news links and show thumbnails on article details.
+2026-12-31 10:22:12 +07:00 - Compact avatar logout dropdown and add a pointer arrow.

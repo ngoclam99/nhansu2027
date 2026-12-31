@@ -297,8 +297,9 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const layoutSource = readPartialFile(layoutFile);
   const layout = resolveIncludes(layoutSource);
   const employeeLayout = layoutFile === 'layout-employee.html';
-  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=11'] : fragment.styles;
-  const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=5'] : fragment.scripts;
+  const adminLayout = layoutFile === 'layout-dashboard.html';
+  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=10'] : fragment.styles;
+  const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=5'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=2'] : fragment.scripts;
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
   return layout
@@ -313,6 +314,7 @@ async function personalizeHtml(html, routeUser, page, pathname) {
   const initials = escapeHtml(userInitials(routeUser.full_name));
   html = html.replace(/(<span class="user-meta"><strong>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
   html = html.replace(/(<span class="avatar avatar-admin">)[\s\S]*?(<\/span>)/g, `$1${initials}$2`);
+  html = html.replace(/(<span class="admin-mobile-name">)[\s\S]*?(<\/span>)/, `$1${displayName}$2`);
   html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
   try {
     const menus = await menuModel.listVisibleForRole(routeUser.role);
@@ -1029,7 +1031,7 @@ const server = http.createServer(async (req, res) => {
     }
     const accountEditMatch = pathname.match(/^\/(?:settings\/)?accounts\/(\d+)\/edit$/);
     const employeeProfileMatch = pathname.match(/^\/employees\/(\d+)$/);
-    const newsDetailMatch = pathname.match(/^\/news\/(\d+)$/);
+    const newsDetailMatch = pathname.match(/^\/news\/(?:[a-z0-9]+(?:-[a-z0-9]+)*-)?(\d+)$/);
     const page = routePages[pathname]
       || (newsDetailMatch ? { key: 'news-detail', title: 'Chi tiết tin tức', description: 'Nội dung bài viết.' } : null)
       || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null)

@@ -3,15 +3,24 @@
 <section aria-label="Trang quản lý nhân sự" class="dashboard-view{{ORIENTATION}}" id="dashboard-view">
 <!--include:_sidebar.html-->
    <header class="admin-mobile-header">
-    <a class="admin-mobile-brand" href="/home"><span class="brand-mark">H</span><strong>HRM</strong></a>
+    <a class="admin-mobile-brand" href="/home"><span class="brand-mark" aria-hidden="true"></span><strong>HRM</strong></a>
+    <div class="admin-mobile-identity"><span class="admin-mobile-role">Quản trị viên <span class="admin-role-shield" role="img" aria-label="Khiên có ngôi sao"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 22 4v8c0 7-4.2 11.6-10 15C6.2 23.6 2 19 2 12V4z" fill="#d9443f" stroke="#f4ba48" stroke-width="1.5"/><path d="m12 6 1.8 3.7 4.1.6-3 2.9.7 4.1-3.6-1.9-3.6 1.9.7-4.1-3-2.9 4.1-.6z" fill="#fff4b1"/></svg></span></span><span class="admin-mobile-name"></span></div>
     <div class="admin-mobile-actions">
-     <span class="avatar avatar-admin"></span>
+     <button class="admin-avatar-toggle" id="admin-avatar-toggle" type="button" aria-label="Mở menu tài khoản" aria-controls="admin-avatar-dropdown" aria-expanded="false"><span class="avatar avatar-admin"></span></button>
+     <div class="admin-avatar-dropdown" id="admin-avatar-dropdown" hidden><button type="button" id="admin-avatar-logout">↪ Đăng xuất</button></div>
      <button aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu" class="admin-menu-toggle" id="menu-toggle" type="button"><span></span><span></span><span></span></button>
     </div>
    </header>
+   <nav class="admin-mobile-quick" aria-label="Truy cập nhanh" id="admin-mobile-quick"></nav>
    <button aria-label="Đóng menu" class="sidebar-overlay" id="sidebar-overlay" type="button"></button>
    <div class="main-column">{{CONTENT}}
    </div>
+   <nav class="admin-mobile-bottom" aria-label="Điều hướng nhanh">
+    <a href="/home" data-admin-home><span aria-hidden="true">⌂</span><small>Trang chủ</small></a>
+    <button type="button" data-admin-notifications><span aria-hidden="true">♧</span><small>Thông báo</small></button>
+    <a href="/news"><span aria-hidden="true">▤</span><small>Tin tức</small></a>
+    <button type="button" data-admin-menu><span aria-hidden="true">☰</span><small>Tài khoản</small></button>
+   </nav>
   </section>
 <!--include:_toast.html-->
 {{SCRIPTS}}
