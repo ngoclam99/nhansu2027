@@ -126,3 +126,18 @@
         font-size: 14px;
     }
 }
+
+.records-filters { display: block; }
+.records-filter-primary, .records-filter-advanced { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)) auto; gap: 12px; align-items: end; }
+.records-filter-primary-actions { display: flex; gap: 8px; }
+.records-filter-advanced { margin-top: 14px; }
+.records-filter-advanced[hidden] { display: none; }
+.records-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.records-stat { box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; min-height: 84px; padding: 16px; border: 1px solid #e3eaf2; border-color: color-mix(in srgb, var(--record-stat-color) 22%, white); border-radius: 10px; background: #f6f8fb; background: color-mix(in srgb, var(--record-stat-color) 7%, white); color: #354b65; box-shadow: none; }
+.records-stat-info { min-width: 0; }
+.records-stat .records-stat-info span { display: block; color: #74869c; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.records-stat strong { display: block; margin: 6px 0 0; color: #294a73; color: color-mix(in srgb, var(--record-stat-color) 75%, #172d4a); font-size: 24px; line-height: 1.2; }
+.records-stat-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: #e9eef5; background: color-mix(in srgb, var(--record-stat-color) 16%, white); color: #294a73; color: color-mix(in srgb, var(--record-stat-color) 80%, #172d4a); }
+.records-stat-icon svg { width: 23px; height: 23px; }
+@media (max-width: 900px) { .records-filter-primary, .records-filter-advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .records-filter-primary, .records-filter-advanced { grid-template-columns: 1fr; } .records-filter-primary-actions button { flex: 1; } .records-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .records-stat { min-height: 84px; padding: 12px; } .records-stat strong { font-size: 22px; } .records-stat-icon { flex-basis: 36px; width: 36px; height: 36px; } }

@@ -39,13 +39,19 @@
  function safeContent(html, destination) {
   const template = document.createElement('template');
   template.innerHTML = html;
-  const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'FIGURE', 'FIGCAPTION']);
+  const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'FIGURE', 'FIGCAPTION', 'IMG']);
   const discard = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'TEMPLATE']);
   function copy(node, target) {
    if (node.nodeType === Node.TEXT_NODE) { target.append(document.createTextNode(node.nodeValue)); return; }
    if (node.nodeType !== Node.ELEMENT_NODE || discard.has(node.tagName)) return;
    if (!allowed.has(node.tagName)) { for (const child of node.childNodes) copy(child, target); return; }
    const element = document.createElement(node.tagName.toLowerCase());
+   if (node.tagName === 'IMG') {
+    const src = node.getAttribute('src') || '';
+    if (!/^\/api\/news\/images\/[a-f0-9]{32}\.(?:jpeg|png|webp)$/.test(src)) return;
+    element.src = src; element.alt = String(node.getAttribute('alt') || '').slice(0, 255); element.loading = 'lazy';
+   }
+   if (node.tagName === 'FIGURE' && node.classList.contains('image')) element.className = 'image';
    if (node.tagName === 'A') {
     try {
      const url = new URL(node.getAttribute('href') || '', window.location.origin);

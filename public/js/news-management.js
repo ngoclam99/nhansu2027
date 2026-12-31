@@ -123,7 +123,7 @@
   $('#news-attachment-name').textContent = file.name; $('#news-attachment-current').hidden = false;
  });
  $('#news-form').addEventListener('submit', async event => {
-  event.preventDefault(); if (state.pending.thumbnail || state.pending.banner) return notify(new Error('Vui lòng đợi ảnh tải xong.')); if (!state.editor) return notify(new Error('CKEditor chưa sẵn sàng.')); const content = state.editor.getData();
+  event.preventDefault(); if (state.pending.thumbnail || state.pending.banner) return notify(new Error('Vui lòng đợi ảnh tải xong.')); if (!state.editor) return notify(new Error('CKEditor chưa sẵn sàng.')); if (state.editor.plugins.get('PendingActions').hasAny) return notify(new Error('Vui lòng đợi ảnh tải xong.')); const content = state.editor.getData();
   if (!content.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim()) return notify(new Error('Vui lòng nhập nội dung bài viết.'));
   if (state.thumbnail === '') return notify(new Error('Vui lòng chọn ảnh đại diện.'));
   const id = $('#news-id').value, body = { title: $('#news-title').value, description: $('#news-description').value, news_type: $('#news-type').value, content, thumbnail: state.thumbnail, banner: state.banner };
@@ -157,7 +157,23 @@
    notify(error);
   } finally { $('#news-save').disabled = false; }
  });
- if (window.ClassicEditor) ClassicEditor.create($('#news-content')).then(editor => { state.editor = editor; }).catch(() => { $('#news-editor-error').hidden = false; }); else $('#news-editor-error').hidden = false;
+ function uploadContentImages(editor) {
+  editor.plugins.get('FileRepository').createUploadAdapter = loader => {
+   let controller;
+   return {
+    async upload() {
+     const file = await loader.file;
+     if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) throw new Error('Ảnh phải là JPEG, PNG hoặc WebP và không vượt quá 5 MB.');
+     const data = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Không thể đọc ảnh.')); reader.readAsDataURL(file); });
+     controller = new AbortController();
+     const result = await request('/api/admin/news-management/content-image', { method: 'POST', body: JSON.stringify({ data }), signal: controller.signal });
+     return { default: result.url };
+    },
+    abort() { controller?.abort(); }
+   };
+  };
+ }
+ if (window.ClassicEditor) ClassicEditor.create($('#news-content'), { extraPlugins: [uploadContentImages] }).then(editor => { state.editor = editor; }).catch(() => { $('#news-editor-error').hidden = false; }); else $('#news-editor-error').hidden = false;
  request('/api/admin/news-management/permissions').then(data => {
   state.permissions = data.permissions;
   $('#news-add').hidden = !state.permissions.create;

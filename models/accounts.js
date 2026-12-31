@@ -96,37 +96,14 @@ module.exports = function createAccountModel(dbPool) {
         },
 
         async update(account) {
-            if (account.passwordHash) {
-                await dbPool.execute(
-                    `UPDATE hrm_users
-                     SET username = ?, full_name = ?, password_hash = ?,
-                         role_id = ?, is_active = ?
-                     WHERE id = ?`,
-                    [
-                        account.username,
-                        account.fullName,
-                        account.passwordHash,
-                        account.roleId,
-                        account.isActive,
-                        account.accountId
-                    ]
-                );
-
-                return;
-            }
-
-            await dbPool.execute(
-                `UPDATE hrm_users
-                 SET username = ?, full_name = ?, role_id = ?, is_active = ?
-                 WHERE id = ?`,
-                [
-                    account.username,
-                    account.fullName,
-                    account.roleId,
-                    account.isActive,
-                    account.accountId
-                ]
-            );
+            const c=await dbPool.getConnection();
+            try {
+                await c.beginTransaction();
+                const [result]=await c.execute('UPDATE hrm_users SET username=?,full_name=?,role_id=?,is_active=?'+(account.passwordHash?',password_hash=?':'')+' WHERE id=?',
+                    [account.username,account.fullName,account.roleId,account.isActive,...(account.passwordHash?[account.passwordHash]:[]),account.accountId]);
+                if(result.changedRows)await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'account','Thông tin tài khoản của bạn đã được cập nhật','/home' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[account.actorId,account.accountId,account.actorId]);
+                await c.commit();
+            } catch(error) {await c.rollback();throw error;} finally {c.release();}
         },
 
         async deactivate(accountId) {

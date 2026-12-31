@@ -5,18 +5,18 @@ const crypto = require('node:crypto');
 const imageDirectory = path.join(__dirname, '..', 'storage', 'news');
 const attachmentDirectory = path.join(imageDirectory, 'attachments');
 const maxAttachmentBytes = 50 * 1024 * 1024;
-function readImage(value, required) {
+function readImage(value, required, maxBytes = 2097152) {
     if (!value && !required) return '';
     const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(value || ''));
     if (!match) throw new Error('Ảnh phải là JPEG, PNG hoặc WebP.');
     const bytes = Buffer.from(match[2], 'base64');
     const valid = match[1] === 'jpeg' ? bytes.length > 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 : match[1] === 'png' ? bytes.length > 8 && bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) : bytes.length > 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
-    if (!valid || bytes.length > 2097152) throw new Error('Ảnh không hợp lệ hoặc vượt quá 2 MB.');
+    if (!valid || bytes.length > maxBytes) throw new Error('Ảnh không hợp lệ hoặc vượt quá ' + (maxBytes / 1048576) + ' MB.');
     return value;
 }
-async function saveImage(value, required, previous) {
+async function saveImage(value, required, previous, maxBytes = 2097152) {
     if (value === null && previous) return previous;
-    const data = readImage(value, required);
+    const data = readImage(value, required, maxBytes);
     if (!data) return '';
     const match = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(data);
     await fs.mkdir(imageDirectory, { recursive: true });
@@ -104,6 +104,13 @@ async function handleNewsManagement({ model, notifications, readSession, queryUs
     if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
         const origin = req.headers.origin;
         if (!origin || new URL(origin).host !== req.headers.host || !(String(req.headers['content-type'] || '').startsWith('application/json') || (attachmentMatch && req.method === 'POST' && String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase() === 'application/octet-stream'))) return sendJson(res, 403, { ok: false, message: 'Yêu cầu không hợp lệ.' });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/admin/news-management/content-image') {
+        try {
+            const body = await readBody(req, 7500000);
+            const imageUrl = await saveImage(body.data, true, null, 5 * 1024 * 1024);
+            return sendJson(res, 201, { ok: true, url: imageUrl });
+        } catch (error) { return sendJson(res, 400, { ok: false, message: error.message || 'Không thể tải ảnh.' }); }
     }
     if (attachmentMatch && ['POST','DELETE'].includes(req.method)) {
         const id = Number(attachmentMatch[1]);

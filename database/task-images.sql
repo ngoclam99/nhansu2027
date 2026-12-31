@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS hrm_task_images (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ task_id INT NOT NULL,
+ user_id INT NOT NULL,
+ mime VARCHAR(32) NOT NULL,
+ bytes LONGBLOB NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (id),
+ KEY idx_task_images_task (task_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

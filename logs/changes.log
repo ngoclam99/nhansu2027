@@ -115,3 +115,15 @@
 2026-12-31 13:25:34 +07:00 - Task management: add colored statistic cards, label statistics and filtering, table search; remove toolbar permission and category buttons.
 2026-12-31 13:26:22 +07:00 - Task detail: display links in rich content in blue with an underline.
 2026-12-31 13:27:31 +07:00 - Task pages: use title-based URLs with task IDs and support existing links.
+2026-12-31 13:38:23 +07:00 - Notifications: add database, WebSocket and shared UI; notify news, task, leave, employee records, profile, account and schedule changes.
+2026-12-31 13:41:12 +07:00 - Task detail: allow pasting and uploading images in the editor and comments with task-scoped access.
+2026-12-31 13:42:37 +07:00 - Task table: replace category and document columns with labels, and style pagination controls.
+2026-12-31 13:44:55 +07:00 - Task management: remove category from task screens and exports while retaining existing stored categories.
+2026-12-31 13:45:47 +07:00 - Admin mobile layout: extend mobile menu below tablet width and rename account navigation to system.
+2026-12-31 13:46:37 +07:00 - Task filters: show a single keyword search and collapse advanced filters and export controls by default.
+2026-12-31 13:47:48 +07:00 - Task table: default to 20 rows, improve keyword input and use compact numbered pagination.
+2026-12-31 13:49:45 +07:00 - Task editor: replace label select with a searchable color-coded multi-select popup shared with task detail.
+2026-12-31 13:51:30 +07:00 - Employee records: use soft colored statistic cards and collapsible advanced filters.
+2026-12-31 13:52:59 +07:00 - News management: support pasted and uploaded editor images and display stored images in articles.
+2026-12-31 14:06:25 +07:00 - Task editor: support pasted images for new and existing tasks with user-scoped drafts and transactional image binding.
+2026-12-31 14:10:17 +07:00 - Task editors: add percentage image sizing and preserve selected sizes in task content.

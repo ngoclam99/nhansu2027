@@ -49,7 +49,7 @@ function normalize(body) {
     const task = {
         title: String(body.title || '').trim(), description: String(body.description || '').trim(),
         documentNumber: body.documentNumber == null ? null : String(body.documentNumber).trim(), priority: String(body.priority || 'normal'),
-        departmentId: integer(body.departmentId), categoryId: integer(body.categoryId) || null,
+        departmentId: integer(body.departmentId), categoryId: 'categoryId' in body ? integer(body.categoryId) || null : undefined,
         ownerId: integer(body.ownerId), startAt: date(body.startAt), dueAt: date(body.dueAt),
         version: integer(body.version), members: [], labelIds: [], assigneeIds: null, attachment: body.attachment ? decodeFile(body.attachment) : null
     };
@@ -79,6 +79,15 @@ function decodeFile(body) {
     if (!valid) throw bad('Nội dung tệp không khớp định dạng.');
     return { name, bytes, mime: 'application/octet-stream' };
 }
+function decodeImage(body) {
+    const match=/^data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(body.data||''));
+    if(!match)throw bad('Ảnh phải là PNG, JPEG, GIF hoặc WebP.');
+    const bytes=Buffer.from(match[2],'base64'), type=match[1];
+    if(!bytes.length||bytes.length>5*1024*1024)throw bad('Ảnh không hợp lệ hoặc lớn hơn 5 MB.');
+    const valid=type==='png'?bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')):type==='jpeg'?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:type==='gif'?['GIF87a','GIF89a'].includes(bytes.subarray(0,6).toString('ascii')):bytes.length>=12&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP';
+    if(!valid)throw bad('Nội dung ảnh không khớp định dạng.');
+    return {bytes,mime:'image/'+type};
+}
 function xml(value) { return String(value ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[<>&"']/g,c=>({ '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;' })[c]); }
 async function word(rows) {
     const zip = new JSZip();
@@ -86,7 +95,7 @@ async function word(rows) {
     zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
     const para = text => '<w:p><w:r><w:t xml:space="preserve">' + xml(text) + '</w:t></w:r></w:p>';
     const cells = values => '<w:tr>' + values.map(v => '<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr>' + para(v) + '</w:tc>').join('') + '</w:tr>';
-    const table = '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>' + cells(['Công việc','Lĩnh vực','Assignee','Hạn','Trạng thái']) + rows.map(r=>cells([r.title,r.category||'',r.owner_name||'',r.due_at||'',labels[r.status]])).join('') + '</w:tbl>';
+    const table = '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>' + cells(['Công việc','Nhãn','Assignee','Hạn','Trạng thái']) + rows.map(r=>cells([r.title,(r.labels||[]).map(label=>label.title).join(', '),r.owner_name||'',r.due_at||'',labels[r.status]])).join('') + '</w:tbl>';
     zip.file('word/document.xml','<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+para('Danh sách công việc')+table+'<w:sectPr/></w:body></w:document>');
     return zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
 }
@@ -117,8 +126,8 @@ async function handleTaskManagement({ model, notifications, notificationModel, r
             if (pathname.endsWith('/word')) { buffer=await word(data.rows); type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'; name='cong-viec.docx'; }
             else {
                 const workbook=new ExcelJS.Workbook(), sheet=workbook.addWorksheet('Công việc');
-                sheet.columns=[{header:'Công việc',key:'title',width:40},{header:'Lĩnh vực',key:'category',width:22},{header:'Assignee',key:'owner',width:25},{header:'Hạn',key:'due',width:22},{header:'Trạng thái',key:'status',width:20},{header:'Tiến độ (%)',key:'progress',width:16}];
-                data.rows.forEach(r=>sheet.addRow({title:r.title,category:r.category||'',owner:r.owner_name||'',due:r.due_at||'',status:labels[r.status],progress:r.progress}));
+                sheet.columns=[{header:'Công việc',key:'title',width:40},{header:'Nhãn',key:'tags',width:22},{header:'Assignee',key:'owner',width:25},{header:'Hạn',key:'due',width:22},{header:'Trạng thái',key:'status',width:20},{header:'Tiến độ (%)',key:'progress',width:16}];
+                data.rows.forEach(r=>sheet.addRow({title:r.title,tags:(r.labels||[]).map(label=>label.title).join(', '),owner:r.owner_name||'',due:r.due_at||'',status:labels[r.status],progress:r.progress}));
                 buffer=Buffer.from(await workbook.xlsx.writeBuffer());type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';name='cong-viec.xlsx';
             }
             res.writeHead(200,{'Content-Type':type,'Content-Disposition':'attachment; filename="'+name+'"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(buffer);
@@ -165,6 +174,24 @@ async function handleTaskManagement({ model, notifications, notificationModel, r
         if(fileMatch && req.method==='GET') {
             const file=await model.attachment(user,Number(fileMatch[1]),Number(fileMatch[2]));
             res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':"attachment; filename=\"download\"; filename*=UTF-8''"+encodeURIComponent(file.filename),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(file.bytes);
+        }
+        const draftImageMatch=pathname.match(/^\/api\/tasks\/draft-images(?:\/([a-f0-9]{32}))?$/);
+        if(draftImageMatch && req.method==='POST' && !draftImageMatch[1]) {
+            const token=await model.addDraftImage(user,decodeImage(await readBody(req,7500000)));
+            return sendJson(res,201,{ok:true,url:'/api/tasks/draft-images/'+token});
+        }
+        if(draftImageMatch && req.method==='GET' && draftImageMatch[1]) {
+            const image=await model.draftImage(user,draftImageMatch[1]);
+            res.writeHead(200,{'Content-Type':image.mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"});return res.end(image.bytes);
+        }
+        const imageMatch=pathname.match(/^\/api\/tasks\/(\d+)\/images(?:\/(\d+))?$/);
+        if(imageMatch && req.method==='POST' && !imageMatch[2]) {
+            const taskId=Number(imageMatch[1]),imageId=await model.addImage(user,taskId,decodeImage(await readBody(req,7500000)));
+            return sendJson(res,201,{ok:true,url:'/api/tasks/'+taskId+'/images/'+imageId});
+        }
+        if(imageMatch && req.method==='GET' && imageMatch[2]) {
+            const image=await model.image(user,Number(imageMatch[1]),Number(imageMatch[2]));
+            res.writeHead(200,{'Content-Type':image.mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"});return res.end(image.bytes);
         }
         const commentMatch=pathname.match(/^\/api\/tasks\/(\d+)\/updates\/(\d+)$/);
         if(commentMatch&&req.method==='DELETE'){await model.deleteComment(user,Number(commentMatch[1]),Number(commentMatch[2]));await signalTask(Number(commentMatch[1]));return sendJson(res,200,{ok:true});}

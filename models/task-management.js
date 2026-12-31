@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 module.exports = function createTaskManagementModel(pool) {
     const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
@@ -52,15 +53,17 @@ module.exports = function createTaskManagementModel(pool) {
         if (!manage && !owner && !member) throw fail('Bạn không có quyền xem công việc.', 403);
         return { task, members, assignees, manage, owner, member: member?.member_role || '' };
     }
-    async function history(connection, taskId, userId, action, detail) {
+    async function history(connection, taskId, userId, action, detail, addedAssignees = []) {
         await connection.execute('INSERT INTO hrm_task_history (task_id,user_id,action,detail) VALUES (?,?,?,?)', [taskId, userId, action, detail]);
         const verbs={create:'Bạn được giao hoặc tham gia công việc: ',edit:'Công việc được cập nhật: ',update:'Có trao đổi mới trong công việc: ',comment_delete:'Bình luận trong công việc đã được xóa: ',status:'Trạng thái công việc thay đổi: ',file:'Có tài liệu mới trong công việc: '};
+        const added=[...new Set(addedAssignees.map(Number))];
+        const message=added.length?'CASE WHEN u.id IN ('+added.map(()=>'?').join(',')+") THEN 'Bạn được giao công việc: ' ELSE ? END":'?';
         await connection.execute(`INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link)
-            SELECT DISTINCT u.id,?,'task',LEFT(CONCAT(?,t.title),255),CONCAT('/tasks/',t.id)
+            SELECT DISTINCT u.id,?,'task',LEFT(CONCAT(${message},t.title),255),CONCAT('/tasks/',t.id)
             FROM hrm_users u JOIN hrm_tasks t ON t.id=?
             WHERE u.is_active=1 AND u.id<>? AND (u.id=t.created_by OR u.id=t.owner_id
               OR EXISTS (SELECT 1 FROM hrm_task_assignees a WHERE a.task_id=t.id AND a.user_id=u.id)
-              OR EXISTS (SELECT 1 FROM hrm_task_members m WHERE m.task_id=t.id AND m.user_id=u.id))`,[userId,verbs[action]||'Công việc được cập nhật: ',taskId,userId]);
+              OR EXISTS (SELECT 1 FROM hrm_task_members m WHERE m.task_id=t.id AND m.user_id=u.id))`,[userId,...added,verbs[action]||'Công việc được cập nhật: ',taskId,userId]);
     }
     async function notifyRemoved(connection,taskId,actorId,oldIds) {
         for(const id of new Set(oldIds.map(Number))) {
@@ -120,6 +123,8 @@ module.exports = function createTaskManagementModel(pool) {
             await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-assignees.sql'), 'utf8'));
             await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-comment-replies.sql'), 'utf8'));
             await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-deleted-comments.sql'), 'utf8'));
+            await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-images.sql'), 'utf8'));
+            await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-image-drafts.sql'), 'utf8'));
             const [avatarColumns] = await pool.execute("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='hrm_employee_profiles' AND COLUMN_NAME='avatar_url'");
             if (!avatarColumns.length) {
                 try { await pool.query(fs.readFileSync(path.join(__dirname, '../database/employee-avatar.sql'), 'utf8')); }
@@ -237,6 +242,7 @@ module.exports = function createTaskManagementModel(pool) {
                 if(!task.assigneeIds)task.assigneeIds=previous&&Number(previous.owner_id)===task.ownerId?oldAssignees:[task.ownerId];
                 if(!task.assigneeIds.length)task.assigneeIds=[task.ownerId];
                 if(previous&&task.assigneeIds.includes(Number(previous.owner_id)))task.ownerId=Number(previous.owner_id);else task.ownerId=task.assigneeIds[0];
+                if (task.categoryId === undefined) task.categoryId = previous?.category_id || null;
                 await validateReferences(c, task, previous, [...oldAssignees,...oldMembers.map(row=>row.user_id)]);
                 if (task.labelIds.length) {
                     const [found] = await c.execute('SELECT id FROM hrm_task_labels WHERE id IN (' + task.labelIds.map(() => '?').join(',') + ') FOR UPDATE', task.labelIds);
@@ -253,6 +259,16 @@ module.exports = function createTaskManagementModel(pool) {
                     const [result] = await c.execute('INSERT INTO hrm_tasks (title,description,category_id,document_number,priority,department_id,owner_id,start_at,due_at,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)', [...params,user.id]);
                     id = result.insertId;
                 }
+                const draftTokens=[...new Set([...task.description.matchAll(/\/api\/tasks\/draft-images\/([a-f0-9]{32})/g)].map(match=>match[1]))];
+                if(draftTokens.length>100)throw fail('Số lượng ảnh vượt quá giới hạn.');
+                for(const token of draftTokens) {
+                    const [drafts]=await c.execute('SELECT mime,bytes FROM hrm_task_image_drafts WHERE token=? AND user_id=? FOR UPDATE',[token,user.id]);
+                    if(!drafts.length)throw fail('Ảnh chưa được tải lên hoặc không thuộc tài khoản của bạn.');
+                    const [image]=await c.execute('INSERT INTO hrm_task_images (task_id,user_id,mime,bytes) VALUES (?,?,?,?)',[id,user.id,drafts[0].mime,drafts[0].bytes]);
+                    task.description=task.description.split('/api/tasks/draft-images/'+token).join('/api/tasks/'+id+'/images/'+image.insertId);
+                    await c.execute('DELETE FROM hrm_task_image_drafts WHERE token=? AND user_id=?',[token,user.id]);
+                }
+                if(draftTokens.length)await c.execute('UPDATE hrm_tasks SET description=? WHERE id=?',[task.description,id]);
                 for (const member of task.members) await c.execute('INSERT INTO hrm_task_members (task_id,user_id,member_role) VALUES (?,?,?)', [id,member.userId,member.role]);
                 if(previous)await c.execute('DELETE FROM hrm_task_assignees WHERE task_id=?',[id]);
                 for(const assigneeId of task.assigneeIds)await c.execute('INSERT INTO hrm_task_assignees (task_id,user_id) VALUES (?,?)',[id,assigneeId]);
@@ -280,7 +296,7 @@ module.exports = function createTaskManagementModel(pool) {
                     if (task.attachment) changes.push('Đính kèm: ' + task.attachment.name);
                     audit = changes.length ? 'Cập nhật: ' + changes.join(', ') : 'Lưu công việc';
                 }
-                await history(c,id,user.id,previous ? 'edit' : 'create',audit);
+                await history(c,id,user.id,previous ? 'edit' : 'create',audit,task.assigneeIds.filter(id=>!oldAssignees.includes(Number(id))));
                 if(previous)await notifyRemoved(c,id,user.id,[...oldAssignees,...oldMembers.map(row=>row.user_id)]);
                 return id;
             });
@@ -321,7 +337,7 @@ module.exports = function createTaskManagementModel(pool) {
                 if('progress' in changes&&changes.progress!==Number(a.task.progress))audit.push('Tiến độ: '+a.task.progress+'% → '+changes.progress+'%');
                 if(changes.attachment)audit.push('Đính kèm: '+changes.attachment.name);
                 audit.push(...labelAudit);
-                await history(c,id,user.id,'edit',audit.length?audit.join('; '):'Lưu công việc');
+                await history(c,id,user.id,'edit',audit.length?audit.join('; '):'Lưu công việc',assigneeIds?assigneeIds.filter(id=>!a.assignees.some(row=>Number(row.user_id)===Number(id))):[]);
                 if(assigneeIds)await notifyRemoved(c,id,user.id,a.assignees.map(row=>row.user_id));
             });
         },
@@ -368,6 +384,35 @@ module.exports = function createTaskManagementModel(pool) {
                 await c.execute('UPDATE hrm_tasks SET status=?,progress=?,version=version+1 WHERE id=?', [target,target === 'done' ? 100 : a.task.progress,id]);
                 await history(c,id,user.id,'status','Trạng thái: '+statusNames[old]+' → '+statusNames[target]+(note ? '; Lý do: '+note : ''));
             });
+        },
+        async addDraftImage(user,image) {
+            if(user.role!=='admin') {
+                const [grants]=await pool.execute('SELECT 1 FROM hrm_task_permissions WHERE user_id=? LIMIT 1',[user.id]);
+                if(!grants.length)throw fail('Không có quyền tạo công việc.',403);
+            }
+            const token=crypto.randomBytes(16).toString('hex');
+            await pool.execute('INSERT INTO hrm_task_image_drafts (token,user_id,mime,bytes) VALUES (?,?,?,?)',[token,user.id,image.mime,image.bytes]);
+            return token;
+        },
+        async draftImage(user,token) {
+            const [rows]=await pool.execute('SELECT mime,bytes FROM hrm_task_image_drafts WHERE token=? AND user_id=?',[token,user.id]);
+            if(!rows.length)throw fail('Không tìm thấy ảnh.',404);
+            return rows[0];
+        },
+        async addImage(user,id,image) {
+            return transaction(async c=>{
+                const a=await access(c,user,id,true);
+                if (!(a.manage || a.owner || a.member)) throw fail('Không có quyền tải ảnh.',403);
+                if (['done','cancelled'].includes(a.task.status)) throw fail('Công việc đã kết thúc.');
+                const [result]=await c.execute('INSERT INTO hrm_task_images (task_id,user_id,mime,bytes) VALUES (?,?,?,?)',[id,user.id,image.mime,image.bytes]);
+                return result.insertId;
+            });
+        },
+        async image(user,taskId,imageId) {
+            await access(pool,user,taskId);
+            const [rows]=await pool.execute('SELECT mime,bytes FROM hrm_task_images WHERE id=? AND task_id=?',[imageId,taskId]);
+            if(!rows.length)throw fail('Không tìm thấy ảnh.',404);
+            return rows[0];
         },
         async addAttachment(user,id,file) {
             return transaction(async c => {

@@ -303,7 +303,7 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const layout = resolveIncludes(layoutSource);
   const employeeLayout = layoutFile === 'layout-employee.html';
   const adminLayout = layoutFile === 'layout-dashboard.html';
-  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=11'] : fragment.styles;
+  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=12'] : fragment.styles;
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=6'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=3'] : fragment.scripts;
   if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=1'); scripts.push('/js/notifications.js?v=1'); }
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
@@ -362,7 +362,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
   try {
     if (pathname.startsWith('/api/')) {
-      if (pathname === '/api/notifications' || pathname.startsWith('/api/notifications/')) return await handleNotifications({model:notificationModel,readSession,queryUser,sendJson,req,res,url});
+      if (pathname === '/api/notifications' || pathname.startsWith('/api/notifications/')) return await handleNotifications({model:notificationModel,notifications,readSession,queryUser,sendJson,req,res,url});
       if (req.method === 'POST' && pathname === '/api/login') {
         const body = await readBody(req);
         if (typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username.trim() || !body.password) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập tên đăng nhập và mật khẩu.' });
@@ -501,7 +501,8 @@ const server = http.createServer(async (req, res) => {
           }
           if (!await accountModel.roleExists(roleId)) return sendJson(res, 400, { ok: false, message: 'Vai trò không hợp lệ.' });
           if (await accountModel.usernameExists(username, accountId)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã được sử dụng.' });
-          await accountModel.update({ accountId, username, fullName, passwordHash: password ? bcrypt.hashSync(password, 12) : null, roleId, isActive: body.is_active === false ? 0 : 1 });
+          await accountModel.update({ accountId, username, fullName, passwordHash: password ? bcrypt.hashSync(password, 12) : null, roleId, isActive: body.is_active === false ? 0 : 1, actorId: Number(user.id) });
+          notifications.notify([accountId]);
           return sendJson(res, 200, { ok: true });
         }
         if (req.method === 'DELETE' && accountIdMatch) {

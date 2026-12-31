@@ -3,13 +3,13 @@
 <!--style:/css/styles.css?v=44-->
 <!--style:/css/responsive.css?v=1-->
 <!--style:/css/employee-records.css?v=1-->
-<!--style:/css/employee-records-enhanced.css?v=1-->
+<!--style:/css/employee-records-enhanced.css?v=2-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=3-->
 <!--script:/js/menu.js?v=7-->
 <!--script:/js/app.js?v=58-->
-<!--script:/js/employee-records.js?v=1-->
+<!--script:/js/employee-records.js?v=2-->
 <main class="dashboard-content route-content" id="route-page">
  <div class="welcome-row records-heading">
   <div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Khen thưởng - kỷ luật</h1><p class="muted">Quản lý các quyết định khen thưởng và kỷ luật của nhân viên.</p></div>
@@ -17,12 +17,17 @@
  </div>
  <section class="panel records-panel">
   <form class="records-filters" id="records-filter">
+   <div class="records-filter-primary">
    <label>Từ khóa<input name="keyword" placeholder="Nội dung, hình thức xử lý..."></label>
    <label>Phòng ban<select name="department_id" id="filter-department"><option value="">Tất cả phòng ban</option></select></label>
    <label>Nhân viên<select name="userid" id="filter-employee"><option value="">Tất cả nhân viên</option></select></label>
+   <div class="records-filter-primary-actions"><button class="button-base button-blue" type="submit">Tìm kiếm</button><button class="button-base button-neutral" id="records-filter-toggle" type="button" aria-controls="records-filter-advanced" aria-expanded="false">Nâng cao</button></div>
+   </div>
+   <div class="records-filter-advanced" id="records-filter-advanced" hidden>
    <label>Phân loại<select name="category_id" id="filter-category"><option value="">Tất cả phân loại</option></select></label>
    <label>Từ ngày<input name="start_date" type="date"></label><label>Đến ngày<input name="end_date" type="date"></label>
-   <button class="button-base button-info" type="submit">Tìm kiếm</button><button class="button-base button-neutral" id="filter-reset" type="button">Xóa lọc</button>
+   <button class="button-base button-neutral" id="filter-reset" type="button">Xóa lọc</button>
+   </div>
   </form>
  </section>
  <div class="records-stats" id="records-stats"></div>

@@ -3,6 +3,7 @@ const { WebSocketServer, WebSocket } = require('ws');
 module.exports = function createNotificationSocket(server,readSession,queryUser) {
  const wss=new WebSocketServer({noServer:true,maxPayload:1024});
  server.on('upgrade',async(req,socket,head)=>{
+  socket.on('error',()=>{});
   try {
    if(new URL(req.url,'http://localhost').pathname!=='/api/notifications/socket'){socket.destroy();return;}
    const origin=new URL(req.headers.origin);
