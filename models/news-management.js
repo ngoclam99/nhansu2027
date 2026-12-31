@@ -15,14 +15,17 @@ module.exports = pool => ({
         const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
         const [[total]] = await pool.execute('SELECT COUNT(*) AS count FROM hrm_news');
         const [[filtered]] = await pool.execute('SELECT COUNT(*) AS count FROM hrm_news n' + where, values);
-        const columns = { 1: 'n.title', 2: 'n.news_type', 3: 'u.full_name', 4: 'n.created_at' };
+        const columns = { 1: 'n.title', 2: 'n.news_type', 3: 'u.full_name', 4: 'editor.full_name', 5: 'n.created_at' };
         const column = columns[sort] || 'n.created_at';
         const order = direction === 'asc' ? 'ASC' : 'DESC';
         const [records] = await pool.execute(
             `SELECT n.id, n.title, n.description, n.thumbnail, n.news_type,
                     COALESCE(NULLIF(u.full_name, ''), NULLIF(u.username, ''), '') AS author,
+                    COALESCE(NULLIF(editor.full_name, ''), NULLIF(editor.username, ''), '') AS editor,
+                    n.created_by, n.updated_by,
                     DATE_FORMAT(n.created_at, '%Y-%m-%d %H:%i:%s') AS created_at
-             FROM hrm_news n LEFT JOIN hrm_users u ON u.id = n.created_by${where}
+             FROM hrm_news n LEFT JOIN hrm_users u ON u.id = n.created_by
+             LEFT JOIN hrm_users editor ON editor.id = n.updated_by${where}
              ORDER BY ${column} ${order}, n.id DESC LIMIT ? OFFSET ?`,
             [...values, length, start]
         );
@@ -52,14 +55,20 @@ module.exports = pool => ({
     async findForReader(id) {
         const [rows] = await pool.execute(
             `SELECT id, title, description, thumbnail, content,
+                    (SELECT filename FROM hrm_news_attachments WHERE news_id = hrm_news.id) AS attachment_name,
                     DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at
              FROM hrm_news WHERE id = ? LIMIT 1`,
             [id]
         );
         return rows[0] || null;
     },
+    async attachmentInfo(id) { const [rows] = await pool.execute('SELECT filename,mime,size FROM hrm_news_attachments WHERE news_id=?', [id]); return rows[0] || null; },
+    async attachment(id) { const [rows] = await pool.execute('SELECT filename,mime,bytes,size,storage_name FROM hrm_news_attachments WHERE news_id=?', [id]); return rows[0] || null; },
+    async putAttachment(id, file) { await pool.execute('INSERT INTO hrm_news_attachments (news_id,filename,mime,bytes,size,storage_name) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE filename=VALUES(filename),mime=VALUES(mime),bytes=VALUES(bytes),size=VALUES(size),storage_name=VALUES(storage_name)', [id,file.name,file.mime,Buffer.alloc(0),file.size,file.storageName]); },
+    async removeAttachment(id) { await pool.execute('DELETE FROM hrm_news_attachments WHERE news_id=?', [id]); },
     async find(id) { const [rows] = await pool.execute('SELECT * FROM hrm_news WHERE id = ?', [id]); return rows[0] || null; },
     async create(item, userId) { const [result] = await pool.execute('INSERT INTO hrm_news (title, description, thumbnail, banner, content, news_type, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)', [item.title, item.description, item.thumbnail, item.banner, item.content, item.newsType, userId]); return result.insertId; },
-    async update(id, item) { await pool.execute('UPDATE hrm_news SET title = ?, description = ?, thumbnail = ?, banner = ?, content = ?, news_type = ? WHERE id = ?', [item.title, item.description, item.thumbnail, item.banner, item.content, item.newsType, id]); },
+    async update(id, item, userId) { await pool.execute('UPDATE hrm_news SET title = ?, description = ?, thumbnail = ?, banner = ?, content = ?, news_type = ?, updated_by = ? WHERE id = ?', [item.title, item.description, item.thumbnail, item.banner, item.content, item.newsType, userId, id]); },
+    async markUpdated(id, userId) { await pool.execute('UPDATE hrm_news SET updated_by = ? WHERE id = ?', [userId, id]); },
     async delete(id) { await pool.execute('DELETE FROM hrm_news WHERE id = ?', [id]); }
 });

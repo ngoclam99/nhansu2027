@@ -32,12 +32,15 @@ function filters(url) {
 function normalize(body) {
     const task = {
         title: String(body.title || '').trim(), description: String(body.description || '').trim(),
-        documentNumber: String(body.documentNumber || '').trim(), priority: String(body.priority || 'normal'),
+        documentNumber: body.documentNumber == null ? null : String(body.documentNumber).trim(), priority: String(body.priority || 'normal'),
         departmentId: integer(body.departmentId), categoryId: integer(body.categoryId) || null,
         ownerId: integer(body.ownerId), startAt: date(body.startAt), dueAt: date(body.dueAt),
-        version: integer(body.version), members: []
+        version: integer(body.version), members: [], labelIds: [], attachment: body.attachment ? decodeFile(body.attachment) : null
     };
-    if (!task.title || task.title.length > 255 || task.description.length > 20000 || task.documentNumber.length > 100 || !priorities.includes(task.priority) || !task.departmentId || !task.ownerId) throw bad('Vui lòng nhập đầy đủ thông tin hợp lệ.');
+    if (!task.title || task.title.length > 255 || task.description.length > 20000 || (task.documentNumber && task.documentNumber.length > 100) || !priorities.includes(task.priority) || !task.departmentId || !task.ownerId) throw bad('Vui lòng nhập đầy đủ thông tin hợp lệ.');
+    if (!Array.isArray(body.labelIds) || body.labelIds.length > 100) throw bad('Danh sách nhãn không hợp lệ.');
+    task.labelIds = body.labelIds.map(integer);
+    if (task.labelIds.some(id => !id) || new Set(task.labelIds).size !== task.labelIds.length) throw bad('Danh sách nhãn không hợp lệ.');
     if (task.startAt && task.dueAt && task.startAt > task.dueAt) throw bad('Thời hạn phải sau thời gian bắt đầu.');
     if (!Array.isArray(body.members) || body.members.length > 100) throw bad('Danh sách người tham gia không hợp lệ.');
     if (body.members.some(m => !m || typeof m !== 'object')) throw bad('Người tham gia không hợp lệ.');
@@ -102,6 +105,18 @@ async function handleTaskManagement({ model, readSession, queryUser, sendJson, r
             }
             res.writeHead(200,{'Content-Type':type,'Content-Disposition':'attachment; filename="'+name+'"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(buffer);
         }
+        if (pathname === '/api/tasks/labels' || /^\/api\/tasks\/labels\/\d+$/.test(pathname)) {
+            if (user.role !== 'admin') throw bad('Chỉ quản trị viên được quản lý nhãn.',403);
+            const match = pathname.match(/^\/api\/tasks\/labels\/(\d+)$/);
+            if (!match && req.method === 'GET') return sendJson(res,200,{ok:true,labels:await model.labels()});
+            if (match && req.method === 'DELETE') { await model.deleteLabel(Number(match[1])); return sendJson(res,200,{ok:true}); }
+            if ((!match && req.method === 'POST') || (match && req.method === 'PUT')) {
+                const body = await readBody(req), title = String(body.title || '').trim(), color = String(body.color || '').toLowerCase();
+                if (!title || title.length > 150 || (color && !/^#[0-9a-f]{6}$/.test(color)) || (match && !color)) throw bad('Tên hoặc màu nhãn không hợp lệ.');
+                if (match) await model.editLabel(Number(match[1]),title,color); else await model.addLabel(title,color);
+                return sendJson(res,match ? 200 : 201,{ok:true});
+            }
+        }
         if (pathname === '/api/tasks/categories' && req.method === 'GET') return sendJson(res,200,{ok:true,categories:await model.categories()});
         if (pathname === '/api/tasks/categories' && req.method === 'POST') {
             if(user.role!=='admin')throw bad('Chỉ quản trị viên được quản lý lĩnh vực.',403);
@@ -126,7 +141,7 @@ async function handleTaskManagement({ model, readSession, queryUser, sendJson, r
             await model.setPermission(user,userId,dept,b.enabled);return sendJson(res,200,{ok:true});
         }
         if (pathname === '/api/tasks' && req.method === 'POST') {
-            const id=await model.save(user,normalize(await readBody(req,100000)),0);return sendJson(res,201,{ok:true,id});
+            const id=await model.save(user,normalize(await readBody(req,7500000)),0);return sendJson(res,201,{ok:true,id});
         }
         const fileMatch=pathname.match(/^\/api\/tasks\/(\d+)\/attachments\/(\d+)$/);
         if(fileMatch && req.method==='GET') {
@@ -137,7 +152,7 @@ async function handleTaskManagement({ model, readSession, queryUser, sendJson, r
         if(match) {
             const id=Number(match[1]),action=match[2]||'';
             if(req.method==='GET'&&!action)return sendJson(res,200,{ok:true,...await model.detail(user,id)});
-            if(req.method==='PUT'&&!action){await model.save(user,normalize(await readBody(req,100000)),id);return sendJson(res,200,{ok:true});}
+            if(req.method==='PUT'&&!action){await model.save(user,normalize(await readBody(req,7500000)),id);return sendJson(res,200,{ok:true});}
             if(req.method==='POST'&&action==='updates') {
                 const b=await readBody(req),message=String(b.message||'').trim(),progress=b.progress==null||b.progress===''?null:Number(b.progress);
                 if(!message||message.length>5000||(progress!==null&&(!Number.isInteger(progress)||progress<0||progress>100)))throw bad('Nội dung hoặc tiến độ không hợp lệ.');

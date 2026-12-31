@@ -12,15 +12,11 @@
   return match ? match[3] + '/' + match[2] + '/' + match[1] : '';
  }
  function imageFor(value) {
-  return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value || '') ? value : '';
- }
- function articleUrl(article) {
-  const slug = String(article.title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120).replace(/-+$/g, '') || 'bai-viet';
-  return '/news/' + slug + '-' + encodeURIComponent(article.id);
+  return (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value || '') || /^\/api\/news\/images\/[a-f0-9]{32}\.(jpeg|png|webp)$/.test(value || '')) ? value : '';
  }
  function itemLink(article, listView) {
   const link = document.createElement('a');
-  link.href = articleUrl(article);
+  link.href = window.HRMNewsUrl(article);
   link.className = listView ? 'news-list-item' : 'home-news-item';
   const image = document.createElement('img');
   image.src = imageFor(article.thumbnail);
@@ -68,7 +64,7 @@
    const feature = section.querySelector('.home-news-feature');
    const featured = data.featured;
    if (featured) {
-    feature.href = articleUrl(featured);
+    feature.href = window.HRMNewsUrl(featured);
     feature.querySelector('img').src = imageFor(featured.banner || featured.thumbnail);
     feature.querySelector('strong').textContent = featured.title;
     feature.querySelector('p').textContent = featured.description;
@@ -109,9 +105,14 @@
    const image = $('#news-detail-image');
    const thumbnail = imageFor(article.thumbnail);
    if (thumbnail) { image.src = thumbnail; image.alt = article.title; image.hidden = false; }
-   const canonicalPath = articleUrl(article);
+   const canonicalPath = window.HRMNewsUrl(article);
    if (location.pathname !== canonicalPath) history.replaceState(history.state, '', canonicalPath + location.search + location.hash);
    safeContent(article.content, $('#news-detail-content'));
+   if (article.attachment_name) {
+    const section = $('#news-detail-attachment'), link = $('#news-detail-attachment-link'), frame = $('#news-detail-attachment-pdf');
+    link.href = '/api/news/' + id + '/attachment'; link.textContent = article.attachment_name; section.hidden = false;
+    if (/\.pdf$/i.test(article.attachment_name)) { frame.src = link.href; frame.hidden = false; }
+   }
    document.title = article.title + ' - HRM';
   } catch (error) { $('#news-detail-title').textContent = error.message; }
  }

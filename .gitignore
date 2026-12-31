@@ -30,3 +30,6 @@ public/uploads/checkin/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local news images
+storage/news/

@@ -14,3 +14,13 @@
 .task-form-grid .select2-container--default.select2-container--focus .select2-selection--multiple{border-color:#76a4e6}
 .task-modal .select2-container--open{z-index:1010}
 .flatpickr-calendar{z-index:1100!important}
+
+.task-form-grid > label{align-content:start;min-width:0}
+.task-modal .select2-container--default .select2-selection--multiple{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 6px}
+.task-modal .select2-selection--multiple .select2-selection__rendered{display:contents}
+.task-modal .select2-container--default .select2-selection--multiple .select2-selection__choice{float:none;position:relative;margin:0;padding:3px 8px 3px 24px;border:1px solid #cfdef0;border-radius:6px;background:#edf4ff;color:#294a73;line-height:1.4}
+.task-modal .select2-container--default .select2-selection--multiple .select2-selection__choice__remove{height:100%;width:20px;border-right:1px solid #cfdef0;color:#617891}
+.task-modal .select2-selection--multiple .select2-search--inline{flex:1 0 120px;min-width:0}
+.task-modal .select2-container .select2-search--inline .select2-search__field{display:block;box-sizing:border-box;width:100% !important;min-height:26px;height:26px;margin:0;padding:2px 0;border:0;border-radius:0;outline:0;background:transparent;resize:none;line-height:22px}
+.task-label-form{display:grid;gap:12px;margin:18px 0}.task-label-color,.task-label-actions,.task-label-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.task-modal .task-label-color label{display:flex;align-items:center;gap:6px}.task-modal .task-label-color input[type=checkbox]{width:auto;min-height:0;margin:0}.task-modal .task-label-color input[type=color]{width:42px;height:34px;min-height:0;padding:2px;cursor:pointer}.task-label-swatch{width:16px;height:16px;border-radius:50%;flex:none}.task-label-actions{flex:none}.task-label-name{min-width:0;overflow-wrap:anywhere}
+#task-editor .task-modal-card{width:min(1100px,100%)}.task-description-field{min-width:0}.task-description-field>label{margin-bottom:6px}.task-description-field .ck-editor__editable_inline{min-height:180px;color:#263b52}.task-description-field .ck-content{font-weight:400}.task-rich-content{overflow-wrap:anywhere}.task-rich-content p{margin:0 0 8px}.task-tag-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.task-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid #dce5ef;border-radius:12px;font-size:12px}.task-tag .task-label-swatch{width:10px;height:10px}

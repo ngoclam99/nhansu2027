@@ -298,7 +298,7 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const layout = resolveIncludes(layoutSource);
   const employeeLayout = layoutFile === 'layout-employee.html';
   const adminLayout = layoutFile === 'layout-dashboard.html';
-  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=10'] : fragment.styles;
+  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=11'] : fragment.styles;
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=5'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=2'] : fragment.scripts;
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
@@ -649,7 +649,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/api/admin/news-management' || pathname.startsWith('/api/admin/news-management/')) {
-        return await handleNewsManagement({ model: newsManagementModel, readSession, sendJson, readBody, url, req, res });
+        return await handleNewsManagement({ model: newsManagementModel, readSession, queryUser, sendJson, readBody, url, req, res });
       }
 
       if (pathname.startsWith('/api/admin/employee-records')) {
@@ -1122,6 +1122,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 Promise.all([
+  taskManagementModel.ensureLabelsSchema(),
   employeeRecordsModel.ensureSchema(),
   employeeProfileModel.ensureSchema(),
   tagMccModel.ensureSchema(),

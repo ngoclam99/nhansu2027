@@ -84,3 +84,11 @@
  #dashboard-view .admin-avatar-dropdown::before{content:"";position:absolute;right:10px;top:-7px;width:12px;height:12px;transform:rotate(45deg);background:#fff;border-top:1px solid #e2eaf2;border-left:1px solid #e2eaf2}
  #dashboard-view .admin-avatar-dropdown button{position:relative;min-height:34px;padding:6px 9px;font-size:12px}
 }
+
+/* Menu tài khoản của thanh ngang trên máy tính. */
+@media(min-width:801px){
+ #dashboard-view.menu-horizontal .sidebar .user-account{position:relative}
+ #dashboard-view.menu-horizontal .sidebar .account-logout{position:absolute;z-index:80;right:0;top:100%;width:150px;margin:0;padding:10px 12px;border:1px solid #e2eaf2;border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(20,40,65,.16);visibility:hidden;opacity:0;pointer-events:none}
+ #dashboard-view.menu-horizontal .sidebar .user-account:hover .account-logout,#dashboard-view.menu-horizontal .sidebar .user-account:focus-within .account-logout{visibility:visible;opacity:1;pointer-events:auto}
+ #dashboard-view.menu-horizontal .sidebar .account-logout:hover{background:#fff3f3}
+}

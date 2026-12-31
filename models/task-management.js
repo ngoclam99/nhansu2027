@@ -1,5 +1,8 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
+
 module.exports = function createTaskManagementModel(pool) {
     const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
     const scope = user => user.role === 'admin' ? { sql: '1=1', values: [] } : {
@@ -62,18 +65,63 @@ module.exports = function createTaskManagementModel(pool) {
         FROM hrm_tasks t LEFT JOIN hrm_task_categories c ON c.id=t.category_id
         LEFT JOIN hrm_users u ON u.id=t.owner_id LEFT JOIN hrm_department d ON d.id=t.department_id`;
     return {
+        async ensureLabelsSchema() {
+            await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-labels.sql'), 'utf8'));
+            await pool.query(fs.readFileSync(path.join(__dirname, '../database/task-label-assignments.sql'), 'utf8'));
+        },
+        async labels() {
+            const [rows] = await pool.execute('SELECT id,title,color FROM hrm_task_labels ORDER BY title,id');
+            return rows;
+        },
+        async addLabel(title, color) {
+            const c = await pool.getConnection();
+            let locked = false;
+            try {
+                const [[lock]] = await c.query("SELECT GET_LOCK('hrm_task_labels_color', 10) AS acquired");
+                if (!lock.acquired) throw fail('Không thể tạo nhãn lúc này. Vui lòng thử lại.', 503);
+                locked = true;
+                if (!color) {
+                    const [rows] = await c.execute('SELECT color FROM hrm_task_labels');
+                    const used = new Set(rows.map(row => row.color.toLowerCase()));
+                    const palette = ['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#db2777','#4f46e5','#65a30d','#b45309'];
+                    color = palette.find(value => !used.has(value));
+                    for (let i = 0; !color && i < 0x1000000; i++) {
+                        const candidate = '#' + ((i * 2654435761 >>> 0) & 0xffffff).toString(16).padStart(6, '0');
+                        if (!used.has(candidate)) color = candidate;
+                    }
+                    if (!color) throw fail('Không còn màu tự động khả dụng.');
+                }
+                await c.execute('INSERT INTO hrm_task_labels (title,color) VALUES (?,?)', [title,color]);
+            } finally {
+                try { if (locked) await c.query("SELECT RELEASE_LOCK('hrm_task_labels_color')"); }
+                finally { c.release(); }
+            }
+        },
+        async editLabel(id, title, color) {
+            const [result] = await pool.execute('UPDATE hrm_task_labels SET title=?,color=? WHERE id=?', [title,color,id]);
+            if (!result.affectedRows) throw fail('Không tìm thấy nhãn.', 404);
+        },
+        async deleteLabel(id) {
+            const [result] = await pool.execute('DELETE FROM hrm_task_labels WHERE id=?', [id]);
+            if (!result.affectedRows) throw fail('Không tìm thấy nhãn.', 404);
+        },
         async mayManage(user, departmentId) { return manager(user, departmentId); },
         async options(user) {
             const [departments] = await pool.execute('SELECT id,title FROM hrm_department ORDER BY weight,title');
             const [categories] = await pool.execute('SELECT id,title FROM hrm_task_categories WHERE active=1 ORDER BY title');
             const [users] = await pool.execute('SELECT u.id,u.full_name,u.username,p.department_id FROM hrm_users u LEFT JOIN hrm_employee_profiles p ON p.user_id=u.id WHERE u.is_active=1 ORDER BY u.full_name,u.username');
             const [grants] = user.role === 'admin' ? [[]] : await pool.execute('SELECT department_id FROM hrm_task_permissions WHERE user_id=?', [user.id]);
-            return { departments, categories, users, grants: grants.map(row => Number(row.department_id)), isAdmin: user.role === 'admin' };
+            const [taskLabels] = await pool.execute('SELECT id,title,color FROM hrm_task_labels ORDER BY title,id');
+            return { departments, categories, users, taskLabels, grants: grants.map(row => Number(row.department_id)), isAdmin: user.role === 'admin' };
         },
         async list(user, filters, start = 0, limit = 10) {
             const q = conditions(user, filters);
             const [[count]] = await pool.execute('SELECT COUNT(*) AS total FROM hrm_tasks t WHERE ' + q.clause, q.values);
             const [rows] = await pool.execute(select + ' WHERE ' + q.clause + ' ORDER BY t.created_at DESC,t.id DESC LIMIT ? OFFSET ?', [...q.values, limit, start]);
+            if (rows.length) {
+                const [assigned] = await pool.execute('SELECT a.task_id,l.id,l.title,l.color FROM hrm_task_label_assignments a JOIN hrm_task_labels l ON l.id=a.label_id WHERE a.task_id IN (' + rows.map(() => '?').join(',') + ') ORDER BY l.title', rows.map(row => row.id));
+                for (const row of rows) row.labels = assigned.filter(label => Number(label.task_id) === Number(row.id));
+            }
             const [status] = await pool.execute('SELECT t.status,COUNT(*) AS total FROM hrm_tasks t WHERE ' + q.clause + ' GROUP BY t.status', q.values);
             const [[overdue]] = await pool.execute("SELECT COUNT(*) AS total FROM hrm_tasks t WHERE " + q.clause + " AND t.due_at < NOW() AND t.status NOT IN ('done','cancelled')", q.values);
             const [owners] = await pool.execute('SELECT u.full_name AS name,COUNT(*) AS total FROM hrm_tasks t LEFT JOIN hrm_users u ON u.id=t.owner_id WHERE ' + q.clause + ' GROUP BY t.owner_id,u.full_name ORDER BY total DESC LIMIT 8', q.values);
@@ -85,21 +133,30 @@ module.exports = function createTaskManagementModel(pool) {
             const [rows] = await pool.execute(select + ' WHERE t.id=?', [id]);
             const [updates] = await pool.execute('SELECT x.id,x.user_id,x.message,x.progress,x.created_at,u.full_name FROM hrm_task_updates x LEFT JOIN hrm_users u ON u.id=x.user_id WHERE x.task_id=? ORDER BY x.id DESC', [id]);
             const [files] = await pool.execute('SELECT id,update_id,filename,mime,size,created_at FROM hrm_task_attachments WHERE task_id=? ORDER BY id DESC', [id]);
+            const [taskLabels] = await pool.execute('SELECT l.id,l.title,l.color FROM hrm_task_label_assignments a JOIN hrm_task_labels l ON l.id=a.label_id WHERE a.task_id=? ORDER BY l.title', [id]);
             const [historyRows] = await pool.execute('SELECT h.action,h.detail,h.created_at,u.full_name FROM hrm_task_history h LEFT JOIN hrm_users u ON u.id=h.user_id WHERE h.task_id=? ORDER BY h.id DESC LIMIT 100', [id]);
-            return { task: rows[0], members: allowed.members, updates, files, history: historyRows, canManage: allowed.manage, canUpdate: allowed.manage || allowed.owner || allowed.member === 'collaborator', canSubmit: allowed.owner };
+            return { task: rows[0], members: allowed.members, labels: taskLabels, updates, files, history: historyRows, canManage: allowed.manage, canUpdate: allowed.manage || allowed.owner || allowed.member === 'collaborator', canSubmit: allowed.owner };
         },
         async save(user, task, id) {
             return transaction(async c => {
-                let previous, oldMembers = [];
+                let previous, oldMembers = [], oldLabels = [];
                 if (id) {
                     const allowed = await access(c, user, id, true);
                     if (!allowed.manage) throw fail('Bạn không có quyền sửa công việc.', 403);
                     previous = allowed.task;
                     oldMembers = allowed.members;
+                    const [assigned] = await c.execute('SELECT label_id FROM hrm_task_label_assignments WHERE task_id=?', [id]);
+                    oldLabels = assigned.map(row => Number(row.label_id));
+                    if (task.attachment && ['done','cancelled'].includes(previous.status)) throw fail('Công việc đã kết thúc.');
                     if (Number(previous.version) !== task.version) throw fail('Công việc đã thay đổi, vui lòng tải lại.', 409);
                     if (!(await manager(user, task.departmentId, c)) && (user.role !== 'admin' && Number(previous.created_by) !== Number(user.id) || Number(previous.department_id) !== task.departmentId)) throw fail('Bạn không có quyền chuyển sang phòng ban này.', 403);
                 } else if (!await manager(user, task.departmentId, c)) throw fail('Bạn không có quyền giao việc cho phòng ban này.', 403);
                 await validateReferences(c, task, previous);
+                if (task.labelIds.length) {
+                    const [found] = await c.execute('SELECT id FROM hrm_task_labels WHERE id IN (' + task.labelIds.map(() => '?').join(',') + ') FOR UPDATE', task.labelIds);
+                    if (found.length !== task.labelIds.length) throw fail('Nhãn công việc không hợp lệ.');
+                }
+                if (task.documentNumber === null) task.documentNumber = previous?.document_number || '';
                 const params = [task.title,task.description,task.categoryId,task.documentNumber,task.priority,task.departmentId,task.ownerId,task.startAt,task.dueAt];
                 if (id) {
                     await c.execute('UPDATE hrm_tasks SET title=?,description=?,category_id=?,document_number=?,priority=?,department_id=?,owner_id=?,start_at=?,due_at=?,version=version+1 WHERE id=?', [...params,id]);
@@ -109,6 +166,9 @@ module.exports = function createTaskManagementModel(pool) {
                     id = result.insertId;
                 }
                 for (const member of task.members) await c.execute('INSERT INTO hrm_task_members (task_id,user_id,member_role) VALUES (?,?,?)', [id,member.userId,member.role]);
+                if (id && previous) await c.execute('DELETE FROM hrm_task_label_assignments WHERE task_id=?', [id]);
+                for (const labelId of task.labelIds) await c.execute('INSERT INTO hrm_task_label_assignments (task_id,label_id) VALUES (?,?)', [id,labelId]);
+                if (task.attachment) await c.execute('INSERT INTO hrm_task_attachments (task_id,user_id,filename,mime,bytes,size) VALUES (?,?,?,?,?,?)', [id,user.id,task.attachment.name,task.attachment.mime,task.attachment.bytes,task.attachment.bytes.length]);
                 let audit = 'Tạo công việc';
                 if (previous) {
                     const changes = [];
@@ -125,6 +185,8 @@ module.exports = function createTaskManagementModel(pool) {
                     const before = oldMembers.map(m => m.user_id + ':' + m.member_role).sort().join(',');
                     const after = task.members.map(m => m.userId + ':' + m.role).sort().join(',');
                     if (before !== after) changes.push('Người tham gia: ' + (before || '(trống)') + ' → ' + (after || '(trống)'));
+                    if (oldLabels.slice().sort((a,b)=>a-b).join(',') !== task.labelIds.slice().sort((a,b)=>a-b).join(',')) changes.push('Cập nhật nhãn');
+                    if (task.attachment) changes.push('Đính kèm: ' + task.attachment.name);
                     audit = changes.length ? 'Cập nhật: ' + changes.join(', ') : 'Lưu công việc';
                 }
                 await history(c,id,user.id,previous ? 'edit' : 'create',audit);

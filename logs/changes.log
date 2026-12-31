@@ -84,3 +84,11 @@
 2026-12-31 10:19:29 +07:00 - Add admin mobile avatar dropdown with the shared logout action.
 2026-12-31 10:21:20 +07:00 - Add title aliases with stable IDs to news links and show thumbnails on article details.
 2026-12-31 10:22:12 +07:00 - Compact avatar logout dropdown and add a pointer arrow.
+2026-12-31 10:30:57 +07:00 - Store news images locally, remove requested image credit, and add authenticated PDF and document attachments.
+2026-12-31 10:32:09 +07:00 - Show logout dropdown on hover or keyboard focus in desktop horizontal admin menu.
+2026-12-31 10:35:37 +07:00 - Link news titles and record/display creator and last editor IDs, including attachment updates.
+2026-12-31 10:42:35 +07:00 - Raise news attachment limit to 50 MB with streamed local storage and legacy attachment support.
+2026-12-31 10:46:35 +07:00 - Improve PDF signature validation and enforce current admin permissions for news operations.
+2026-12-31 10:55:52 +07:00 - Task management: adjust multiple member selection layout and set date-time minute increments to one.
+2026-12-31 10:59:00 +07:00 - Task labels: add administrator CRUD, color selection and automatic unique colors.
+2026-12-31 11:02:28 +07:00 - Task editor: expand modal, add rich content, attachments and label assignments; preserve existing document numbers.

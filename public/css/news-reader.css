@@ -3,3 +3,5 @@
 .news-detail-image{display:block;width:100%;max-height:520px;margin:20px 0;border-radius:12px;object-fit:contain;background:#f4f7fb}
 .news-detail-image[hidden]{display:none}
 @media(max-width:560px){.news-detail-image{max-height:300px;margin:16px 0;border-radius:9px}}
+
+.news-attachment{margin-top:28px;padding-top:20px;border-top:1px solid #e5ecf3}.news-attachment[hidden],.news-attachment iframe[hidden]{display:none}.news-attachment h2{font-size:17px;color:#263a53}.news-attachment a{display:inline-block;color:#2673d8;font-weight:600;overflow-wrap:anywhere}.news-attachment iframe{display:block;width:100%;height:70vh;min-height:400px;margin-top:12px;border:1px solid #dce5ef;border-radius:8px;background:#f4f7fb}@media(max-width:600px){.news-attachment iframe{height:55vh;min-height:320px}}
