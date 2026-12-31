@@ -297,7 +297,7 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const layoutSource = readPartialFile(layoutFile);
   const layout = resolveIncludes(layoutSource);
   const employeeLayout = layoutFile === 'layout-employee.html';
-  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=9'] : fragment.styles;
+  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=11'] : fragment.styles;
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=5'] : fragment.scripts;
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');

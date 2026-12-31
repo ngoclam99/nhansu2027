@@ -68,3 +68,7 @@
 2026-12-31 09:40:28 +07:00 - Share employee mobile header and navigation across pages; improve mobile timesheet layout.
 2026-12-31 09:49:09 +07:00 - Show employee identity in mobile header and open all services from the home shortcut.
 2026-12-31 09:51:40 +07:00 - Hide mobile header menu button and align employee badge and identity in shared header.
+2026-12-31 09:55:01 +07:00 - Add employee badge star and colorful raised mobile service icons.
+2026-12-31 09:58:46 +07:00 - Reduce side spacing on the mobile employee timesheet page.
+2026-12-31 10:01:48 +07:00 - Improve contrast of mobile employee header brand subtitle.
+2026-12-31 10:02:34 +07:00 - Reduce mobile leave page margins and adjust leave cards and dialogs.
