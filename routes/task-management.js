@@ -18,6 +18,22 @@ function date(value) {
     return text.slice(0,10) + ' ' + (text.length > 10 ? text.slice(11,16) : '00:00') + ':00';
 }
 function integer(value) { const n = Number(value); return Number.isSafeInteger(n) && n > 0 ? n : 0; }
+function taskFields(body) {
+    const version=integer(body.version), changes=body.changes;
+    if (!version || !changes || typeof changes!=='object' || Array.isArray(changes)) throw bad('Dữ liệu cập nhật không hợp lệ.');
+    const fields=Object.keys(changes), allowed=['title','description','ownerId','assigneeIds','labelIds','startAt','dueAt','progress','attachment'];
+    if (!fields.length || fields.some(key=>!allowed.includes(key))) throw bad('Trường cập nhật không hợp lệ.');
+    const result={};
+    if ('title' in changes) {result.title=String(changes.title||'').trim();if(!result.title||result.title.length>255)throw bad('Tên công việc không hợp lệ.');}
+    if ('description' in changes) {result.description=String(changes.description||'').trim();if(result.description.length>20000)throw bad('Nội dung quá dài.');}
+    if ('ownerId' in changes) {result.ownerId=integer(changes.ownerId);if(!result.ownerId)throw bad('Người chủ trì không hợp lệ.');}
+    if ('assigneeIds' in changes) {if(!Array.isArray(changes.assigneeIds)||!changes.assigneeIds.length||changes.assigneeIds.length>100)throw bad('Vui lòng chọn ít nhất một Assignee.');result.assigneeIds=changes.assigneeIds.map(integer);if(result.assigneeIds.some(id=>!id)||new Set(result.assigneeIds).size!==result.assigneeIds.length||'ownerId' in changes)throw bad('Danh sách Assignee không hợp lệ.');}
+    if ('labelIds' in changes) {if(!Array.isArray(changes.labelIds)||changes.labelIds.length>100)throw bad('Danh sách nhãn không hợp lệ.');result.labelIds=changes.labelIds.map(integer);if(result.labelIds.some(id=>!id)||new Set(result.labelIds).size!==result.labelIds.length)throw bad('Danh sách nhãn không hợp lệ.');}
+    if ('progress' in changes) {if(typeof changes.progress!=='number'||!Number.isInteger(changes.progress)||changes.progress<0||changes.progress>100)throw bad('Tiến độ không hợp lệ.');result.progress=changes.progress;}
+    if ('attachment' in changes) result.attachment=decodeFile(changes.attachment);
+    for(const field of ['startAt','dueAt'])if(field in changes)result[field]=date(changes[field]);
+    return {version,changes:result};
+}
 function filters(url) {
     const s = url.searchParams;
     const status = String(s.get('status') || ''), priority = String(s.get('priority') || '');
@@ -27,7 +43,7 @@ function filters(url) {
     if (from && (from.length !== 10 || !date(from))) throw bad('Ngày không hợp lệ.');
     if (to && (to.length !== 10 || !date(to))) throw bad('Ngày không hợp lệ.');
     if (from && to && from > to) throw bad('Khoảng ngày không hợp lệ.');
-    return { keyword: String(s.get('keyword') || '').trim().slice(0,200), status, priority, ownerId: integer(s.get('owner')), categoryId: integer(s.get('category')), departmentId: integer(s.get('department')), from, to };
+    return { keyword: String(s.get('keyword') || '').trim().slice(0,200), tableSearch: String(s.get('tableSearch') || '').trim().slice(0,200), status, priority, ownerId: integer(s.get('owner')), categoryId: integer(s.get('category')), departmentId: integer(s.get('department')), labelId: integer(s.get('label')), from, to };
 }
 function normalize(body) {
     const task = {
@@ -35,8 +51,9 @@ function normalize(body) {
         documentNumber: body.documentNumber == null ? null : String(body.documentNumber).trim(), priority: String(body.priority || 'normal'),
         departmentId: integer(body.departmentId), categoryId: integer(body.categoryId) || null,
         ownerId: integer(body.ownerId), startAt: date(body.startAt), dueAt: date(body.dueAt),
-        version: integer(body.version), members: [], labelIds: [], attachment: body.attachment ? decodeFile(body.attachment) : null
+        version: integer(body.version), members: [], labelIds: [], assigneeIds: null, attachment: body.attachment ? decodeFile(body.attachment) : null
     };
+    if ('assigneeIds' in body) {if(!Array.isArray(body.assigneeIds)||!body.assigneeIds.length||body.assigneeIds.length>100)throw bad('Vui lòng chọn ít nhất một Assignee.');task.assigneeIds=body.assigneeIds.map(integer);if(task.assigneeIds.some(id=>!id)||new Set(task.assigneeIds).size!==task.assigneeIds.length)throw bad('Danh sách Assignee không hợp lệ.');task.ownerId=task.assigneeIds[0];}
     if (!task.title || task.title.length > 255 || task.description.length > 20000 || (task.documentNumber && task.documentNumber.length > 100) || !priorities.includes(task.priority) || !task.departmentId || !task.ownerId) throw bad('Vui lòng nhập đầy đủ thông tin hợp lệ.');
     if (!Array.isArray(body.labelIds) || body.labelIds.length > 100) throw bad('Danh sách nhãn không hợp lệ.');
     task.labelIds = body.labelIds.map(integer);
@@ -69,11 +86,11 @@ async function word(rows) {
     zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
     const para = text => '<w:p><w:r><w:t xml:space="preserve">' + xml(text) + '</w:t></w:r></w:p>';
     const cells = values => '<w:tr>' + values.map(v => '<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr>' + para(v) + '</w:tc>').join('') + '</w:tr>';
-    const table = '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>' + cells(['Công việc','Lĩnh vực','Người chủ trì','Hạn','Trạng thái']) + rows.map(r=>cells([r.title,r.category||'',r.owner_name||'',r.due_at||'',labels[r.status]])).join('') + '</w:tbl>';
+    const table = '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>' + cells(['Công việc','Lĩnh vực','Assignee','Hạn','Trạng thái']) + rows.map(r=>cells([r.title,r.category||'',r.owner_name||'',r.due_at||'',labels[r.status]])).join('') + '</w:tbl>';
     zip.file('word/document.xml','<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+para('Danh sách công việc')+table+'<w:sectPr/></w:body></w:document>');
     return zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
 }
-async function handleTaskManagement({ model, readSession, queryUser, sendJson, readBody, req, res, url }) {
+async function handleTaskManagement({ model, notifications, notificationModel, readSession, queryUser, sendJson, readBody, req, res, url }) {
     try {
         const session = readSession(req);
         if (!session) return sendJson(res,401,{ok:false,message:'Vui lòng đăng nhập.'});
@@ -82,7 +99,8 @@ async function handleTaskManagement({ model, readSession, queryUser, sendJson, r
         const user = { id: Number(current.id), role: current.role };
         if (!['admin','employee'].includes(user.role)) throw bad('Không có quyền truy cập.',403);
         const pathname = url.pathname;
-        if (['POST','PUT','DELETE'].includes(req.method)) {
+        const signalTask = async id => { try { notifications.notify(await notificationModel.taskRecipients(id)); } catch (error) { console.error('[Notification delivery]',error.message); } };
+        if (['POST','PUT','PATCH','DELETE'].includes(req.method)) {
             const origin = req.headers.origin;
             if (!origin || new URL(origin).host !== req.headers.host || !String(req.headers['content-type']||'').startsWith('application/json')) throw bad('Yêu cầu không hợp lệ.',403);
         }
@@ -99,7 +117,7 @@ async function handleTaskManagement({ model, readSession, queryUser, sendJson, r
             if (pathname.endsWith('/word')) { buffer=await word(data.rows); type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'; name='cong-viec.docx'; }
             else {
                 const workbook=new ExcelJS.Workbook(), sheet=workbook.addWorksheet('Công việc');
-                sheet.columns=[{header:'Công việc',key:'title',width:40},{header:'Lĩnh vực',key:'category',width:22},{header:'Người chủ trì',key:'owner',width:25},{header:'Hạn',key:'due',width:22},{header:'Trạng thái',key:'status',width:20},{header:'Tiến độ (%)',key:'progress',width:16}];
+                sheet.columns=[{header:'Công việc',key:'title',width:40},{header:'Lĩnh vực',key:'category',width:22},{header:'Assignee',key:'owner',width:25},{header:'Hạn',key:'due',width:22},{header:'Trạng thái',key:'status',width:20},{header:'Tiến độ (%)',key:'progress',width:16}];
                 data.rows.forEach(r=>sheet.addRow({title:r.title,category:r.category||'',owner:r.owner_name||'',due:r.due_at||'',status:labels[r.status],progress:r.progress}));
                 buffer=Buffer.from(await workbook.xlsx.writeBuffer());type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';name='cong-viec.xlsx';
             }
@@ -141,30 +159,34 @@ async function handleTaskManagement({ model, readSession, queryUser, sendJson, r
             await model.setPermission(user,userId,dept,b.enabled);return sendJson(res,200,{ok:true});
         }
         if (pathname === '/api/tasks' && req.method === 'POST') {
-            const id=await model.save(user,normalize(await readBody(req,7500000)),0);return sendJson(res,201,{ok:true,id});
+            const id=await model.save(user,normalize(await readBody(req,7500000)),0);await signalTask(id);return sendJson(res,201,{ok:true,id});
         }
         const fileMatch=pathname.match(/^\/api\/tasks\/(\d+)\/attachments\/(\d+)$/);
         if(fileMatch && req.method==='GET') {
             const file=await model.attachment(user,Number(fileMatch[1]),Number(fileMatch[2]));
             res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':"attachment; filename=\"download\"; filename*=UTF-8''"+encodeURIComponent(file.filename),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(file.bytes);
         }
-        const match=pathname.match(/^\/api\/tasks\/(\d+)(?:\/(updates|status|attachments))?$/);
+        const commentMatch=pathname.match(/^\/api\/tasks\/(\d+)\/updates\/(\d+)$/);
+        if(commentMatch&&req.method==='DELETE'){await model.deleteComment(user,Number(commentMatch[1]),Number(commentMatch[2]));await signalTask(Number(commentMatch[1]));return sendJson(res,200,{ok:true});}
+        const match=pathname.match(/^\/api\/tasks\/(\d+)(?:\/(updates|status|attachments|views|fields))?$/);
         if(match) {
             const id=Number(match[1]),action=match[2]||'';
+            if(req.method==='PATCH'&&action==='fields'){const update=taskFields(await readBody(req,7500000));const before=await notificationModel.taskRecipients(id);await model.updateFields(user,id,update);notifications.notify(before);await signalTask(id);return sendJson(res,200,{ok:true});}
+            if(req.method==='POST'&&action==='views'){await model.recordView(user,id);return sendJson(res,200,{ok:true});}
             if(req.method==='GET'&&!action)return sendJson(res,200,{ok:true,...await model.detail(user,id)});
-            if(req.method==='PUT'&&!action){await model.save(user,normalize(await readBody(req,7500000)),id);return sendJson(res,200,{ok:true});}
+            if(req.method==='PUT'&&!action){const body=normalize(await readBody(req,7500000)),before=await notificationModel.taskRecipients(id);await model.save(user,body,id);notifications.notify(before);await signalTask(id);return sendJson(res,200,{ok:true});}
             if(req.method==='POST'&&action==='updates') {
-                const b=await readBody(req),message=String(b.message||'').trim(),progress=b.progress==null||b.progress===''?null:Number(b.progress);
-                if(!message||message.length>5000||(progress!==null&&(!Number.isInteger(progress)||progress<0||progress>100)))throw bad('Nội dung hoặc tiến độ không hợp lệ.');
-                await model.update(user,id,{message,progress});return sendJson(res,201,{ok:true});
+                const b=await readBody(req),message=String(b.message||'').trim(),progress=b.progress==null||b.progress===''?null:Number(b.progress),parentId=b.parentId==null?null:integer(b.parentId);
+                if(!message||message.length>5000||(b.parentId!=null&&!parentId)||(progress!==null&&(!Number.isInteger(progress)||progress<0||progress>100)))throw bad('Nội dung hoặc tiến độ không hợp lệ.');
+                await model.update(user,id,{message,progress,parentId});await signalTask(id);return sendJson(res,201,{ok:true});
             }
             if(req.method==='POST'&&action==='status') {
                 const b=await readBody(req),target=String(b.status||''),note=String(b.note||'').trim();
                 if(!statuses.includes(target)||note.length>1000)throw bad('Trạng thái hoặc ghi chú không hợp lệ.');
-                await model.transition(user,id,target,note);return sendJson(res,200,{ok:true});
+                await model.transition(user,id,target,note);await signalTask(id);return sendJson(res,200,{ok:true});
             }
             if(req.method==='POST'&&action==='attachments') {
-                const b=await readBody(req,7500000);await model.addAttachment(user,id,decodeFile(b));return sendJson(res,201,{ok:true});
+                const b=await readBody(req,7500000);await model.addAttachment(user,id,decodeFile(b));await signalTask(id);return sendJson(res,201,{ok:true});
             }
         }
         return sendJson(res,404,{ok:false,message:'Không tìm thấy thao tác.'});

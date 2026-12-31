@@ -168,4 +168,10 @@
     }
 };
 
-module.exports = { routePages };
+function taskDetailPage(pathname) {
+    return /^\/tasks\/(?:[a-z0-9]+(?:-[a-z0-9]+)*-)?\d+$/.test(pathname)
+        ? { key: 'task-detail', title: 'Chi tiết công việc', description: 'Thông tin công việc.' }
+        : null;
+}
+
+module.exports = { routePages, taskDetailPage };

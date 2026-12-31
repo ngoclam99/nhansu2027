@@ -167,6 +167,7 @@ module.exports = function createLeaveManagementModel(dbPool) {
                             dates.length]
                     );
                     ids.push(result.insertId);
+                    await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'leave','Bạn có đơn nghỉ phép được tạo và duyệt','/my-leave' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[requestData.adminUserId,employeeId,requestData.adminUserId]);
                     for (const date of dates) {
                         await connection.execute(
                             `INSERT INTO hrm_day_off_request
@@ -221,6 +222,7 @@ module.exports = function createLeaveManagementModel(dbPool) {
                             requestData.classificationId]
                     );
                 }
+                await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'leave','Đơn nghỉ phép của bạn đã được cập nhật','/my-leave' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[requestData.adminUserId,requestData.employeeId,requestData.adminUserId]);
                 await connection.commit();
             } catch (error) {
                 await connection.rollback();
@@ -246,6 +248,7 @@ module.exports = function createLeaveManagementModel(dbPool) {
                      WHERE leave_request_id = ?`,
                     [status, adminUserId, adminNote, history, timestamp, requestId]
                 );
+                await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT u.id,?,'leave',?,'/my-leave' FROM hrm_leave_request r JOIN hrm_users u ON u.id=r.userid WHERE r.id=? AND u.is_active=1 AND u.id<>?",[adminUserId,status===1?'Đơn nghỉ phép của bạn đã được duyệt':'Đơn nghỉ phép của bạn đã bị từ chối',requestId,adminUserId]);
                 await connection.commit();
             } catch (error) {
                 await connection.rollback();
@@ -255,10 +258,11 @@ module.exports = function createLeaveManagementModel(dbPool) {
             }
         },
 
-        async delete(requestId) {
+        async delete(requestId, adminUserId) {
             const connection = await dbPool.getConnection();
             try {
                 await connection.beginTransaction();
+                await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT u.id,?,'leave','Đơn nghỉ phép của bạn đã bị xóa','/my-leave' FROM hrm_leave_request r JOIN hrm_users u ON u.id=r.userid WHERE r.id=? AND u.is_active=1 AND u.id<>?",[adminUserId,requestId,adminUserId]);
                 await connection.execute('DELETE FROM hrm_day_off_request WHERE leave_request_id = ?', [requestId]);
                 const [result] = await connection.execute('DELETE FROM hrm_leave_request WHERE id = ?', [requestId]);
                 await connection.commit();

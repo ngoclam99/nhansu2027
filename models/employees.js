@@ -204,7 +204,7 @@ module.exports = function createEmployeeModel(dbPool) {
       }
     },
 
-    async update(employee) {
+    async update(employee, actorId) {
       const connection = await dbPool.getConnection();
       try {
         await connection.beginTransaction();
@@ -246,6 +246,7 @@ module.exports = function createEmployeeModel(dbPool) {
             employee.syncToMcc, JSON.stringify(employee.mccDeviceIds)
           ]
         );
+        await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'profile','Hồ sơ nhân viên của bạn đã được cập nhật','/home' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[actorId,employee.userId,actorId]);
         await connection.commit();
       } catch (error) {
         await connection.rollback();

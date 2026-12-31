@@ -19,7 +19,7 @@ function validate(record) {
     return '';
 }
 
-async function handleEmployeeRecords({ model, readSession, sendJson, readBody, url, req, res }) {
+async function handleEmployeeRecords({ model, notifications, readSession, sendJson, readBody, url, req, res }) {
     const user = readSession(req);
     if (!user) return sendJson(res, 401, { ok: false });
     if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý khen thưởng - kỷ luật.' });
@@ -79,21 +79,26 @@ async function handleEmployeeRecords({ model, readSession, sendJson, readBody, u
         if (error) return sendJson(res, 400, { ok: false, message: error });
         if (!await model.employeeExists(record.userId) || !await model.categoryExists(record.categoryId)) return sendJson(res, 400, { ok: false, message: 'Nhân viên hoặc phân loại không hợp lệ.' });
         const result = await model.create(record);
+        notifications.notify([record.userId]);
         return sendJson(res, 201, { ok: true, id: result.insertId });
     }
     if (req.method === 'PUT' && match) {
         const id = Number(match[1]);
-        if (!await model.find(id)) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy quyết định.' });
+        const previous=await model.find(id);
+        if (!previous) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy quyết định.' });
         const record = normalize(await readBody(req), id, Number(user.id));
         const error = validate(record);
         if (error) return sendJson(res, 400, { ok: false, message: error });
         if (!await model.employeeExists(record.userId) || !await model.categoryExists(record.categoryId)) return sendJson(res, 400, { ok: false, message: 'Nhân viên hoặc phân loại không hợp lệ.' });
         await model.update(record);
+        notifications.notify([previous.userid,record.userId]);
         return sendJson(res, 200, { ok: true });
     }
     if (req.method === 'DELETE' && match) {
-        if (!await model.find(Number(match[1]))) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy quyết định.' });
-        await model.delete(Number(match[1]));
+        const previous=await model.find(Number(match[1]));
+        if (!previous) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy quyết định.' });
+        await model.delete(Number(match[1]),Number(user.id));
+        notifications.notify([previous.userid]);
         return sendJson(res, 200, { ok: true });
     }
     return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác.' });

@@ -92,3 +92,26 @@
 2026-12-31 10:55:52 +07:00 - Task management: adjust multiple member selection layout and set date-time minute increments to one.
 2026-12-31 10:59:00 +07:00 - Task labels: add administrator CRUD, color selection and automatic unique colors.
 2026-12-31 11:02:28 +07:00 - Task editor: expand modal, add rich content, attachments and label assignments; preserve existing document numbers.
+2026-12-31 11:28:03 +07:00 - Task detail: add dedicated page with progress bars, comments, attachments and newest-first history timeline.
+2026-12-31 11:29:33 +07:00 - Task detail: record authorized viewers and display distinct viewed or assigned participants.
+2026-12-31 11:30:39 +07:00 - Task list: add permission-aware edit action and open existing task editor.
+2026-12-31 11:39:29 +07:00 - Task detail: add permission-checked inline editing for content, assignee, labels and dates; use CKEditor for comments.
+2026-12-31 12:35:17 +07:00 - Task detail: restrict progress editing and history to administrators; streamline comments and attachments.
+2026-12-31 12:38:05 +07:00 - Task detail: open label selector on focus, save label changes immediately and use date-time pickers.
+2026-12-31 13:00:43 +07:00 - Task labels: add searchable dropdown with selected items, clear action and admin label management links.
+2026-12-31 13:01:33 +07:00 - Task detail: remove focus frame around progress slider while preserving keyboard focus indicator.
+2026-12-31 13:02:11 +07:00 - Task detail: add calendar icons beside start and due dates.
+2026-12-31 13:03:23 +07:00 - Task detail: show default user avatars beside participants.
+2026-12-31 13:04:30 +07:00 - Task labels: seed four default labels once without replacing existing labels.
+2026-12-31 13:08:13 +07:00 - Task detail: add threaded comment replies and employee avatar support with default fallback.
+2026-12-31 13:10:03 +07:00 - Task history: record detailed comments, label changes and localized status transitions.
+2026-12-31 13:12:08 +07:00 - Task comments: allow authors to delete their comments while preserving reply threads.
+2026-12-31 13:12:59 +07:00 - Task detail: show progress controls only when administrators select Edit.
+2026-12-31 13:13:51 +07:00 - Task list: link titles to detail, remove view action and highlight edit button.
+2026-12-31 13:14:23 +07:00 - Task list: add permission-aware Close action requiring a cancellation reason.
+2026-12-31 13:20:52 +07:00 - Task assignees: support multiple assigned employees, migrate existing owners and update permissions, filters and task views.
+2026-12-31 13:21:32 +07:00 - Task detail: restore left border and spacing for quoted content.
+2026-12-31 13:22:13 +07:00 - Task detail: reduce reply form indentation and add a subtle background.
+2026-12-31 13:25:34 +07:00 - Task management: add colored statistic cards, label statistics and filtering, table search; remove toolbar permission and category buttons.
+2026-12-31 13:26:22 +07:00 - Task detail: display links in rich content in blue with an underline.
+2026-12-31 13:27:31 +07:00 - Task pages: use title-based URLs with task IDs and support existing links.

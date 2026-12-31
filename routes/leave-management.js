@@ -48,7 +48,7 @@ function validateRequest(data) {
     return '';
 }
 
-async function handleLeaveManagement({ model, readSession, sendJson, readBody, url, req, res }) {
+async function handleLeaveManagement({ model, notifications, readSession, sendJson, readBody, url, req, res }) {
     const user = readSession(req);
     if (!user) return sendJson(res, 401, { ok: false });
     if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền quản lý nghỉ phép.' });
@@ -91,6 +91,7 @@ async function handleLeaveManagement({ model, readSession, sendJson, readBody, u
         const timestamp = Math.floor(Date.now() / 1000);
         const history = appendHistory('', 'Tạo và duyệt đơn', user, data.adminNote);
         const ids = await model.createMany({ ...data, timestamp, adminUserId: Number(user.id), history }, employeeIds, dateParts(data.startDate, data.endDate));
+        notifications.notify(employeeIds);
         return sendJson(res, 201, { ok: true, ids, total: ids.length });
     }
     if (req.method === 'PUT' && requestMatch) {
@@ -107,6 +108,7 @@ async function handleLeaveManagement({ model, readSession, sendJson, readBody, u
         const timestamp = Math.floor(Date.now() / 1000);
         const history = appendHistory(current.history, 'Cập nhật đơn', user, data.adminNote);
         await model.update(requestId, { ...data, employeeId: Number(current.userid), status: Number(current.status), addtime: Number(current.addtime), timestamp, adminUserId: Number(user.id), history }, dateParts(data.startDate, data.endDate));
+        notifications.notify([current.userid]);
         return sendJson(res, 200, { ok: true });
     }
     if (req.method === 'PUT' && statusMatch) {
@@ -120,12 +122,15 @@ async function handleLeaveManagement({ model, readSession, sendJson, readBody, u
         if (status === 3 && !note) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập lý do từ chối.' });
         const history = appendHistory(current.history, status === 1 ? 'Duyệt đơn' : 'Từ chối đơn', user, note);
         await model.setStatus(requestId, status, Number(user.id), note, history, Math.floor(Date.now() / 1000));
+        notifications.notify([current.userid]);
         return sendJson(res, 200, { ok: true });
     }
     if (req.method === 'DELETE' && requestMatch) {
         const requestId = Number(requestMatch[1]);
-        if (!await model.find(requestId)) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy đơn nghỉ phép.' });
-        await model.delete(requestId);
+        const current = await model.find(requestId);
+        if (!current) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy đơn nghỉ phép.' });
+        await model.delete(requestId, Number(user.id));
+        notifications.notify([current.userid]);
         return sendJson(res, 200, { ok: true });
     }
     return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác nghỉ phép.' });

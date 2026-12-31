@@ -67,7 +67,15 @@ module.exports = pool => ({
     async putAttachment(id, file) { await pool.execute('INSERT INTO hrm_news_attachments (news_id,filename,mime,bytes,size,storage_name) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE filename=VALUES(filename),mime=VALUES(mime),bytes=VALUES(bytes),size=VALUES(size),storage_name=VALUES(storage_name)', [id,file.name,file.mime,Buffer.alloc(0),file.size,file.storageName]); },
     async removeAttachment(id) { await pool.execute('DELETE FROM hrm_news_attachments WHERE news_id=?', [id]); },
     async find(id) { const [rows] = await pool.execute('SELECT * FROM hrm_news WHERE id = ?', [id]); return rows[0] || null; },
-    async create(item, userId) { const [result] = await pool.execute('INSERT INTO hrm_news (title, description, thumbnail, banner, content, news_type, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)', [item.title, item.description, item.thumbnail, item.banner, item.content, item.newsType, userId]); return result.insertId; },
+    async create(item, userId) {
+        const c=await pool.getConnection();
+        try {
+            await c.beginTransaction();
+            const [result]=await c.execute('INSERT INTO hrm_news (title, description, thumbnail, banner, content, news_type, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)', [item.title, item.description, item.thumbnail, item.banner, item.content, item.newsType, userId]);
+            await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'news',LEFT(CONCAT('Tin tức mới: ',?),255),? FROM hrm_users WHERE is_active=1 AND id<>?",[userId,item.title,'/news/'+result.insertId,userId]);
+            await c.commit();return result.insertId;
+        } catch(error) { await c.rollback();throw error; } finally { c.release(); }
+    },
     async update(id, item, userId) { await pool.execute('UPDATE hrm_news SET title = ?, description = ?, thumbnail = ?, banner = ?, content = ?, news_type = ?, updated_by = ? WHERE id = ?', [item.title, item.description, item.thumbnail, item.banner, item.content, item.newsType, userId, id]); },
     async markUpdated(id, userId) { await pool.execute('UPDATE hrm_news SET updated_by = ? WHERE id = ?', [userId, id]); },
     async delete(id) { await pool.execute('DELETE FROM hrm_news WHERE id = ?', [id]); }

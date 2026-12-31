@@ -36,9 +36,12 @@ module.exports = function createEmployeeProfileModel(dbPool) {
                 group_name: groupResult[0][0]?.title || 'Chưa phân tổ/nhóm'
             };
         },
-        async updateWorkHistory(userId, workHistory) {
-            const [result] = await dbPool.execute('UPDATE hrm_employee_profiles SET work_history = ? WHERE user_id = ?', [workHistory, userId]);
-            return result;
+        async updateWorkHistory(userId, workHistory, actorId) {
+            const c=await dbPool.getConnection();
+            try { await c.beginTransaction();const [result]=await c.execute('UPDATE hrm_employee_profiles SET work_history = ? WHERE user_id = ?', [workHistory,userId]);
+                if(result.changedRows)await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'profile','Thông tin quá trình làm việc của bạn đã được cập nhật','/home' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[actorId,userId,actorId]);
+                await c.commit();return result;
+            } catch(error) {await c.rollback();throw error;} finally {c.release();}
         }
     };
 };

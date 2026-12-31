@@ -80,7 +80,7 @@
       const workDays = days.filter(day => day.working).length;
       return { days, weekend, stats: { totalDays: days.length, workDays, offDays: days.length - workDays } };
     },
-    async saveSchedule(config, weekend) {
+    async saveSchedule(config, weekend, actorId) {
       const connection = await dbPool.getConnection();
       try {
         await connection.beginTransaction();
@@ -88,18 +88,24 @@
         for (const item of weekend) {
           await connection.execute('INSERT INTO hrm_work_calendar_override (work_date, is_working) VALUES (?, ?) ON DUPLICATE KEY UPDATE is_working = VALUES(is_working)', [item.date, item.working ? 1 : 0]);
         }
+        await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'schedule','Lịch làm việc đã được cập nhật','/home' FROM hrm_users WHERE is_active=1 AND id<>?",[actorId,actorId]);
         await connection.commit();
       } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
     },
-    async addDayOff({ day, month, year, title }) {
-      const [result] = await dbPool.execute('INSERT INTO hrm_day_off (day, month, year, title) VALUES (?, ?, ?, ?)', [day, month, year, title || '']);
-      return result.insertId;
+    async addDayOff({ day, month, year, title },actorId) {
+      const c=await dbPool.getConnection();try{await c.beginTransaction();const [result]=await c.execute('INSERT INTO hrm_day_off (day, month, year, title) VALUES (?, ?, ?, ?)', [day, month, year, title || '']);
+        await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'schedule','Lịch nghỉ chung đã được cập nhật','/home' FROM hrm_users WHERE is_active=1 AND id<>?",[actorId,actorId]);await c.commit();return result.insertId;
+      }catch(error){await c.rollback();throw error;}finally{c.release();}
     },
-    async updateDayOff({ id, day, month, year, title }) {
-      await dbPool.execute('UPDATE hrm_day_off SET day=?, month=?, year=?, title=? WHERE id=?', [day, month, year, title || '', id]);
+    async updateDayOff({ id, day, month, year, title },actorId) {
+      const c=await dbPool.getConnection();try{await c.beginTransaction();const [result]=await c.execute('UPDATE hrm_day_off SET day=?, month=?, year=?, title=? WHERE id=?', [day, month, year, title || '', id]);
+        if(result.changedRows)await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'schedule','Lịch nghỉ chung đã được cập nhật','/home' FROM hrm_users WHERE is_active=1 AND id<>?",[actorId,actorId]);await c.commit();
+      }catch(error){await c.rollback();throw error;}finally{c.release();}
     },
-    async deleteDayOff(id) {
-      await dbPool.execute('DELETE FROM hrm_day_off WHERE id=?', [id]);
+    async deleteDayOff(id,actorId) {
+      const c=await dbPool.getConnection();try{await c.beginTransaction();const [result]=await c.execute('DELETE FROM hrm_day_off WHERE id=?', [id]);
+        if(result.affectedRows)await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'schedule','Lịch nghỉ chung đã được cập nhật','/home' FROM hrm_users WHERE is_active=1 AND id<>?",[actorId,actorId]);await c.commit();
+      }catch(error){await c.rollback();throw error;}finally{c.release();}
     },
     async getMonthStats(year, month) {
       const daysInMonth = new Date(year, month, 0).getDate();

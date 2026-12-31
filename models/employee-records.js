@@ -178,18 +178,29 @@ module.exports = function createEmployeeRecordsModel(dbPool) {
         },
         async create(record) {
             const now = Math.floor(Date.now() / 1000);
-            const [result] = await dbPool.execute(`INSERT INTO hrm_employee_records
+            const c=await dbPool.getConnection();
+            try { await c.beginTransaction();const [result] = await c.execute(`INSERT INTO hrm_employee_records
                 (userid, category_id, title, content, note, record_time, status, created_by, approved_by, addtime, updatetime)
                 VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
                 [record.userId, record.categoryId, record.title, record.content, record.note, record.recordTime, record.adminId, record.adminId, now, now]);
-            return result;
+                await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'record','Bạn có quyết định nhân sự mới','/home' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[record.adminId,record.userId,record.adminId]);
+                await c.commit();return result;
+            } catch(error) {await c.rollback();throw error;} finally {c.release();}
         },
         async update(record) {
-            return dbPool.execute(`UPDATE hrm_employee_records SET userid = ?, category_id = ?, title = ?, content = ?, note = ?, record_time = ?, updatetime = ? WHERE id = ? AND status = 1`,
+            const c=await dbPool.getConnection();
+            try {await c.beginTransaction();const [previous]=await c.execute('SELECT userid FROM hrm_employee_records WHERE id=? AND status=1 FOR UPDATE',[record.id]);
+                const result=await c.execute(`UPDATE hrm_employee_records SET userid = ?, category_id = ?, title = ?, content = ?, note = ?, record_time = ?, updatetime = ? WHERE id = ? AND status = 1`,
                 [record.userId, record.categoryId, record.title, record.content, record.note, record.recordTime, Math.floor(Date.now() / 1000), record.id]);
+                if(previous.length)for(const id of new Set([Number(previous[0].userid),record.userId]))await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'record','Quyết định nhân sự liên quan đến bạn đã được cập nhật','/home' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[record.adminId,id,record.adminId]);
+                await c.commit();return result;
+            } catch(error) {await c.rollback();throw error;} finally {c.release();}
         },
-        async delete(id) {
-            return dbPool.execute('UPDATE hrm_employee_records SET status = 0, updatetime = ? WHERE id = ?', [Math.floor(Date.now() / 1000), id]);
+        async delete(id,actorId) {
+            const c=await dbPool.getConnection();
+            try {await c.beginTransaction();await c.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT u.id,?,'record','Quyết định nhân sự liên quan đến bạn đã bị xóa','/home' FROM hrm_employee_records r JOIN hrm_users u ON u.id=r.userid WHERE r.id=? AND r.status=1 AND u.is_active=1 AND u.id<>?",[actorId,id,actorId]);
+                const result=await c.execute('UPDATE hrm_employee_records SET status = 0, updatetime = ? WHERE id = ?', [Math.floor(Date.now() / 1000), id]);await c.commit();return result;
+            } catch(error) {await c.rollback();throw error;} finally {c.release();}
         }
     };
 };

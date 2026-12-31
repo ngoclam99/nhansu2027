@@ -85,6 +85,7 @@ module.exports = function createEmployeeLeaveModel(dbPool) {
                         data.totalDays]
                 );
                 await insertDays(connection, result.insertId, userId, data, dates, 0, data.timestamp);
+                await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT u.id,?,'leave','Có đơn xin nghỉ phép mới cần duyệt','/leave' FROM hrm_users u JOIN hrm_roles r ON r.id=u.role_id WHERE r.role_key='admin' AND u.is_active=1 AND u.id<>?",[userId,userId]);
                 await connection.commit();
                 return Number(result.insertId);
             } catch (error) {
@@ -117,6 +118,7 @@ module.exports = function createEmployeeLeaveModel(dbPool) {
                     [requestId, userId]
                 );
                 await insertDays(connection, requestId, userId, data, dates, 0, addtime);
+                await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT u.id,?,'leave','Đơn xin nghỉ phép đã được nhân viên cập nhật','/leave' FROM hrm_users u JOIN hrm_roles r ON r.id=u.role_id WHERE r.role_key='admin' AND u.is_active=1 AND u.id<>?",[userId,userId]);
                 await connection.commit();
                 return true;
             } catch (error) {
@@ -147,6 +149,7 @@ module.exports = function createEmployeeLeaveModel(dbPool) {
                     'DELETE FROM hrm_leave_request WHERE id = ? AND userid = ? AND status = 0',
                     [requestId, userId]
                 );
+                await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT u.id,?,'leave','Nhân viên đã hủy đơn nghỉ phép đang chờ','/leave' FROM hrm_users u JOIN hrm_roles r ON r.id=u.role_id WHERE r.role_key='admin' AND u.is_active=1 AND u.id<>?",[userId,userId]);
                 await connection.commit();
                 return true;
             } catch (error) {

@@ -23,9 +23,5 @@
  document.addEventListener('click', event => { if (!event.target.closest('.admin-mobile-actions')) setAvatarMenu(false); });
  document.addEventListener('keydown', event => { if (event.key === 'Escape' && avatarDropdown && !avatarDropdown.hidden) { setAvatarMenu(false); avatarToggle.focus(); } });
  dashboard.querySelectorAll('[data-admin-menu]').forEach(button => button.addEventListener('click', () => dashboard.querySelector('#menu-toggle')?.click()));
- dashboard.querySelector('[data-admin-notifications]')?.addEventListener('click', () => {
-  if (window.Swal) window.Swal.fire({title:'Thông báo',text:'Chức năng đang được phát triển.',icon:'info',confirmButtonText:'Đã hiểu'});
-  else window.alert('Chức năng thông báo đang được phát triển.');
- });
  if (location.pathname === '/home') dashboard.querySelector('[data-admin-home]')?.setAttribute('aria-current','page');
 })();

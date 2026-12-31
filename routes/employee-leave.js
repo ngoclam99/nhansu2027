@@ -47,7 +47,7 @@ function historyEntry(action, user) {
     }]);
 }
 
-async function handleEmployeeLeave({ model, readSession, sendJson, readBody, url, req, res }) {
+async function handleEmployeeLeave({ model, notifications, readSession, sendJson, readBody, url, req, res }) {
     const user = readSession(req);
     if (!user) return sendJson(res, 401, { ok: false, message: 'Phiên đăng nhập đã hết hạn.' });
     if (user.role !== 'employee') {
@@ -85,6 +85,7 @@ async function handleEmployeeLeave({ model, readSession, sendJson, readBody, url
             totalDays,
             history: historyEntry('Nhân viên tạo đơn', user)
         }, dates);
+        notifications.notify();
         return sendJson(res, 201, { ok: true, id });
     }
 
@@ -110,6 +111,7 @@ async function handleEmployeeLeave({ model, readSession, sendJson, readBody, url
             totalDays,
             history: historyEntry('Nhân viên cập nhật đơn', user)
         }, dates, Number(current.addtime));
+        if(updated)notifications.notify();
         return updated
             ? sendJson(res, 200, { ok: true })
             : sendJson(res, 409, { ok: false, message: 'Đơn đã được xử lý và không thể sửa.' });
@@ -117,6 +119,7 @@ async function handleEmployeeLeave({ model, readSession, sendJson, readBody, url
 
     if (req.method === 'DELETE' && requestMatch) {
         const deleted = await model.deletePending(Number(requestMatch[1]), userId);
+        if(deleted)notifications.notify();
         return deleted
             ? sendJson(res, 200, { ok: true })
             : sendJson(res, 409, { ok: false, message: 'Chỉ có thể hủy đơn đang chờ duyệt.' });

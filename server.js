@@ -23,6 +23,9 @@ const createDashboardModel = require('./models/dashboard');
 const createEmployeeRecordsModel = require('./models/employee-records');
 const createNewsManagementModel = require('./models/news-management');
 const createTaskManagementModel = require('./models/task-management');
+const createNotificationModel = require('./models/notifications');
+const createNotificationSocket = require('./services/notification-socket');
+const { handleNotifications } = require('./routes/notifications');
 const createEmployeeProfileModel = require('./models/employee-profile');
 const createTagMccModel = require('./models/tag-mcc');
 const createDeviceManagementModel = require('./models/device-management');
@@ -44,7 +47,7 @@ const { handleEmployeeProfile } = require('./routes/employee-profile');
 const { handleTagMcc } = require('./routes/tag-mcc');
 const { handleDeviceManagement } = require('./routes/device-management');
 const { handleZktecoControl } = require('./routes/zkteco-control');
-const { routePages } = require('./routes/pages');
+const { routePages, taskDetailPage } = require('./routes/pages');
 const { renderMenuNavigation, renderEmployeeNavigation } = require('./routes/menuNavigation');
 const root = __dirname;
 const publicRoot = path.join(root, 'public');
@@ -86,6 +89,7 @@ const routeFragments = {
   'employee-records': 'employee-records',
   'news-management': 'news-management',
   'task-management': 'task-management',
+  'task-detail': 'task-detail',
   'news-list': 'news-list',
   'news-detail': 'news-detail',
   'employee-profile': 'employee-profile',
@@ -130,6 +134,7 @@ const dashboardModel = createDashboardModel(dbPool);
 const employeeRecordsModel = createEmployeeRecordsModel(dbPool);
 const newsManagementModel = createNewsManagementModel(dbPool);
 const taskManagementModel = createTaskManagementModel(dbPool);
+const notificationModel = createNotificationModel(dbPool);
 const employeeProfileModel = createEmployeeProfileModel(dbPool);
 const tagMccModel = createTagMccModel(dbPool);
 const deviceManagementModel = createDeviceManagementModel(dbPool);
@@ -299,7 +304,8 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const employeeLayout = layoutFile === 'layout-employee.html';
   const adminLayout = layoutFile === 'layout-dashboard.html';
   const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=11'] : fragment.styles;
-  const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=5'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=2'] : fragment.scripts;
+  const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=6'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=3'] : fragment.scripts;
+  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=1'); scripts.push('/js/notifications.js?v=1'); }
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
   return layout
@@ -356,6 +362,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
   try {
     if (pathname.startsWith('/api/')) {
+      if (pathname === '/api/notifications' || pathname.startsWith('/api/notifications/')) return await handleNotifications({model:notificationModel,readSession,queryUser,sendJson,req,res,url});
       if (req.method === 'POST' && pathname === '/api/login') {
         const body = await readBody(req);
         if (typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username.trim() || !body.password) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập tên đăng nhập và mật khẩu.' });
@@ -599,7 +606,8 @@ const server = http.createServer(async (req, res) => {
           if (employee.username && await employeeModel.usernameExists(employee.username, employee.userId)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã tồn tại.' });
           if (!await employeeModel.find(employee.userId)) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy nhân viên.' });
           try {
-            await employeeModel.update(employee);
+            await employeeModel.update(employee, Number(user.id));
+            notifications.notify([employee.userId]);
             return sendJson(res, 200, { ok: true });
           } catch (error) {
             if (error.code === 'ER_DUP_ENTRY') return sendJson(res, 409, { ok: false, message: 'Mã nhân viên hoặc email đã được sử dụng.' });
@@ -649,12 +657,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/api/admin/news-management' || pathname.startsWith('/api/admin/news-management/')) {
-        return await handleNewsManagement({ model: newsManagementModel, readSession, queryUser, sendJson, readBody, url, req, res });
+        return await handleNewsManagement({ model: newsManagementModel, notifications, readSession, queryUser, sendJson, readBody, url, req, res });
       }
 
       if (pathname.startsWith('/api/admin/employee-records')) {
         return await handleEmployeeRecords({
           model: employeeRecordsModel,
+          notifications,
           readSession,
           sendJson,
           readBody,
@@ -707,6 +716,7 @@ const server = http.createServer(async (req, res) => {
         return await handleEmployeeProfile({
           model: employeeProfileModel,
           recordsModel: employeeRecordsModel,
+          notifications,
           readSession,
           sendJson,
           readBody,
@@ -719,6 +729,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/admin/leave-requests')) {
         return await handleLeaveManagement({
           model: leaveManagementModel,
+          notifications,
           readSession,
           sendJson,
           readBody,
@@ -731,6 +742,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname.startsWith('/api/employee/leave-requests')) {
         return await handleEmployeeLeave({
           model: employeeLeaveModel,
+          notifications,
           readSession,
           sendJson,
           readBody,
@@ -954,7 +966,8 @@ const server = http.createServer(async (req, res) => {
             overnight:        body.overnight ? 1 : 0,
             dailyCheckinLimit: body.dailyCheckinLimit,
             overtimeStart, overtimeEnd
-          }, body.weekend);
+          }, body.weekend, Number(user.id));
+          notifications.notify();
           return sendJson(res, 200, { ok: true });
         }
 
@@ -964,19 +977,22 @@ const server = http.createServer(async (req, res) => {
           if (!day || !month || !year || day < 1 || day > 31 || month < 1 || month > 12) {
             return sendJson(res, 400, { ok: false, message: 'Ngay thang nam khong hop le.' });
           }
-          const id = await workScheduleModel.addDayOff({ day, month, year, title: String(body.title || '').slice(0, 100) });
+          const id = await workScheduleModel.addDayOff({ day, month, year, title: String(body.title || '').slice(0, 100) }, Number(user.id));
+          notifications.notify();
           return sendJson(res, 201, { ok: true, id });
         }
 
         if (req.method === 'PUT' && dayOffIdMatch) {
           const body = await readBody(req);
           const day = Number(body.day), month = Number(body.month), year = Number(body.year);
-          await workScheduleModel.updateDayOff({ id: Number(dayOffIdMatch[1]), day, month, year, title: String(body.title || '').slice(0, 100) });
+          await workScheduleModel.updateDayOff({ id: Number(dayOffIdMatch[1]), day, month, year, title: String(body.title || '').slice(0, 100) }, Number(user.id));
+          notifications.notify();
           return sendJson(res, 200, { ok: true });
         }
 
         if (req.method === 'DELETE' && dayOffIdMatch) {
-          await workScheduleModel.deleteDayOff(Number(dayOffIdMatch[1]));
+          await workScheduleModel.deleteDayOff(Number(dayOffIdMatch[1]), Number(user.id));
+          notifications.notify();
           return sendJson(res, 200, { ok: true });
         }
 
@@ -991,7 +1007,7 @@ const server = http.createServer(async (req, res) => {
       // ── End Checkin Admin APIs ───────────────────────────────────────
 
       if (pathname === '/api/tasks' || pathname.startsWith('/api/tasks/')) {
-        return await handleTaskManagement({ model: taskManagementModel, readSession, queryUser, sendJson, readBody, req, res, url });
+        return await handleTaskManagement({ model: taskManagementModel, notifications, notificationModel, readSession, queryUser, sendJson, readBody, req, res, url });
       }
 
       if (pathname === '/api/news' || pathname.startsWith('/api/news/')) {
@@ -1033,6 +1049,7 @@ const server = http.createServer(async (req, res) => {
     const employeeProfileMatch = pathname.match(/^\/employees\/(\d+)$/);
     const newsDetailMatch = pathname.match(/^\/news\/(?:[a-z0-9]+(?:-[a-z0-9]+)*-)?(\d+)$/);
     const page = routePages[pathname]
+      || taskDetailPage(pathname)
       || (newsDetailMatch ? { key: 'news-detail', title: 'Chi tiết tin tức', description: 'Nội dung bài viết.' } : null)
       || (accountEditMatch ? { key: 'account-editor', title: 'Sửa tài khoản', description: 'Cập nhật thông tin và quyền truy cập.', role: 'admin', settingsSection: 'account-editor' } : null)
       || (employeeProfileMatch ? { key: 'employee-profile', title: 'Hồ sơ nhân viên', description: 'Thông tin và quá trình làm việc của nhân viên.', role: 'admin' } : null);
@@ -1121,7 +1138,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+const notifications = createNotificationSocket(server, readSession, queryUser);
 Promise.all([
+  notificationModel.ensureSchema(),
   taskManagementModel.ensureLabelsSchema(),
   employeeRecordsModel.ensureSchema(),
   employeeProfileModel.ensureSchema(),

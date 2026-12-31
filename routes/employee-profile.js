@@ -1,6 +1,6 @@
 'use strict';
 
-async function handleEmployeeProfile({ model, recordsModel, readSession, sendJson, readBody, url, req, res }) {
+async function handleEmployeeProfile({ model, recordsModel, notifications, readSession, sendJson, readBody, url, req, res }) {
     const user = readSession(req);
     if (!user) return sendJson(res, 401, { ok: false });
     if (user.role !== 'admin') return sendJson(res, 403, { ok: false, message: 'Bạn không có quyền xem hồ sơ nhân viên.' });
@@ -21,7 +21,8 @@ async function handleEmployeeProfile({ model, recordsModel, readSession, sendJso
         const body = await readBody(req);
         const workHistory = String(body.work_history || '').trim();
         if (workHistory.length > 20000) return sendJson(res, 400, { ok: false, message: 'Quá trình làm việc không được vượt quá 20.000 ký tự.' });
-        await model.updateWorkHistory(userId, workHistory);
+        const result=await model.updateWorkHistory(userId, workHistory, Number(user.id));
+        if(result.changedRows)notifications.notify([userId]);
         return sendJson(res, 200, { ok: true });
     }
     return sendJson(res, 405, { ok: false, message: 'Phương thức không được hỗ trợ.' });

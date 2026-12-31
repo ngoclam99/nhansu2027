@@ -70,7 +70,7 @@ async function saveLegacyAttachment(req, readBody) {
     await fs.writeFile(path.join(attachmentDirectory, storageName), file.bytes, { flag: 'wx' });
     return { name: file.name, mime: file.mime, size: file.bytes.length, storageName };
 }
-async function handleNewsManagement({ model, readSession, queryUser, sendJson, readBody, url, req, res }) {
+async function handleNewsManagement({ model, notifications, readSession, queryUser, sendJson, readBody, url, req, res }) {
     const session = readSession(req);
     if (!session) return sendJson(res, 401, { ok: false, message: 'Vui lòng đăng nhập.' });
     const user = await queryUser(session.username);
@@ -131,7 +131,7 @@ async function handleNewsManagement({ model, readSession, queryUser, sendJson, r
         const item = { title: String(body.title || '').trim(), description: String(body.description || '').trim(), content: String(body.content || '').trim(), newsType: String(body.news_type || '') };
         if (!item.title || item.title.length > 255 || !item.description || item.description.length > 2000 || !item.content || item.content.length > 500000 || !['main', 'list'].includes(item.newsType)) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập đầy đủ thông tin hợp lệ.' });
         try { item.thumbnail = await saveImage(body.thumbnail, true, previous?.thumbnail); item.banner = await saveImage(body.banner, false, previous?.banner); } catch (error) { return sendJson(res, 400, { ok: false, message: error.message }); }
-        if (id) await model.update(id, item, Number(user.id)); else item.id = await model.create(item, Number(user.id));
+        if (id) await model.update(id, item, Number(user.id)); else { item.id = await model.create(item, Number(user.id)); notifications.notify(); }
         return sendJson(res, id ? 200 : 201, { ok: true, id: id || item.id });
     }
     return sendJson(res, 404, { ok: false, message: 'Không tìm thấy thao tác.' });

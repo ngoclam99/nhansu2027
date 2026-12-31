@@ -5,7 +5,7 @@
 <!--style:/vendor/datatables/dataTables.dataTables.min.css-->
 <!--style:/vendor/select2/select2.min.css-->
 <!--style:/vendor/flatpickr/flatpickr.min.css-->
-<!--style:/css/task-management.css?v=5-->
+<!--style:/css/task-management.css?v=9-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/vendor/jquery/jquery.min.js-->
 <!--script:/vendor/select2/select2.min.js-->
@@ -18,38 +18,40 @@
 <!--script:/js/permissions.js?v=3-->
 <!--script:/js/menu.js?v=7-->
 <!--script:/js/app.js?v=62-->
-<!--script:/js/task-management.js?v=5-->
+<!--script:/js/task-content.js?v=2-->
+<!--script:/js/task-management.js?v=12-->
 <main class="dashboard-content route-content task-page" id="route-page">
  <div class="welcome-row task-heading"><div><h1>Quản lý công việc</h1><p class="muted">Theo dõi tiến độ, trách nhiệm và thời hạn công việc.</p></div>
-  <div class="task-toolbar"><button type="button" class="button-base button-neutral" id="task-permissions" hidden>Phân quyền</button><button type="button" class="button-base button-neutral" id="task-categories" hidden>Lĩnh vực</button><button type="button" class="button-base button-neutral" id="task-labels" hidden>Quản lý nhãn</button><button type="button" class="button-base button-blue" id="task-add" hidden>＋ Thêm công việc</button></div>
+  <div class="task-toolbar"><button type="button" class="button-base button-neutral" id="task-labels" hidden>Quản lý nhãn</button><button type="button" class="button-base button-blue" id="task-add" hidden>＋ Thêm công việc</button></div>
  </div>
- <section class="task-stats" aria-label="Thống kê công việc"><div><span>Tổng số việc</span><strong id="task-total">0</strong></div><div><span>Đã hoàn thành</span><strong id="task-done">0</strong></div><div><span>Đang thực hiện</span><strong id="task-doing">0</strong></div><div><span>Quá hạn</span><strong id="task-overdue">0</strong></div></section>
- <section class="task-charts" aria-label="Biểu đồ công việc"><article class="panel"><h2>Trạng thái công việc</h2><div id="task-chart-status" class="task-chart"></div></article><article class="panel"><h2>Người chủ trì</h2><div id="task-chart-owner" class="task-chart"></div></article><article class="panel"><h2>Công việc theo lĩnh vực</h2><div id="task-chart-category" class="task-chart"></div></article></section>
+ <section class="task-stats" aria-label="Thống kê công việc">
+  <div class="task-stat task-stat-total"><div><span>Tổng số việc</span><strong id="task-total">0</strong></div><span class="task-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span></div>
+  <div class="task-stat task-stat-done"><div><span>Đã hoàn thành</span><strong id="task-done">0</strong></div><span class="task-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span></div>
+  <div class="task-stat task-stat-doing"><div><span>Đang thực hiện</span><strong id="task-doing">0</strong></div><span class="task-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+  <div class="task-stat task-stat-overdue"><div><span>Quá hạn</span><strong id="task-overdue">0</strong></div><span class="task-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v5m0 2v1"/></svg></span></div>
+ </section>
+ <section class="task-charts" aria-label="Biểu đồ công việc"><article class="panel"><h2>Trạng thái công việc</h2><div id="task-chart-status" class="task-chart"></div></article><article class="panel"><h2>Assignee</h2><div id="task-chart-owner" class="task-chart"></div></article><article class="panel"><h2>Công việc theo lĩnh vực</h2><div id="task-chart-category" class="task-chart"></div></article><article class="panel"><h2>Công việc theo nhãn</h2><div id="task-chart-label" class="task-chart"></div></article></section>
  <section class="panel task-list-panel"><form id="task-filters" class="task-filters">
   <label>Từ khóa<input name="keyword" maxlength="200" placeholder="Tên, mô tả, số văn bản"></label>
   <label>Trạng thái<select name="status"><option value="">Tất cả</option><option value="new">Chưa thực hiện</option><option value="doing">Đang thực hiện</option><option value="review">Chờ duyệt</option><option value="done">Hoàn thành</option><option value="rework">Yêu cầu làm lại</option><option value="paused">Tạm dừng</option><option value="cancelled">Đã hủy</option><option value="overdue">Quá hạn</option></select></label>
   <label>Ưu tiên<select name="priority"><option value="">Tất cả</option><option value="low">Thấp</option><option value="normal">Bình thường</option><option value="high">Cao</option><option value="urgent">Khẩn cấp</option></select></label>
-  <label>Người chủ trì<select name="owner" id="task-filter-owner"><option value="">Tất cả</option></select></label>
+  <label>Assignee<select name="owner" id="task-filter-owner"><option value="">Tất cả</option></select></label>
   <label>Lĩnh vực<select name="category" id="task-filter-category"><option value="">Tất cả</option></select></label>
   <label>Phòng ban<select name="department" id="task-filter-department"><option value="">Tất cả</option></select></label>
+  <label>Nhãn<select name="label" id="task-filter-label"><option value="">Tất cả</option></select></label>
   <label>Hạn từ ngày<input type="text" name="from" placeholder="Chọn ngày"></label><label>Đến ngày<input type="text" name="to" placeholder="Chọn ngày"></label>
   <div class="task-filter-actions"><button class="button-base button-blue" type="submit">Lọc kết quả</button><button class="button-base button-neutral" id="task-filter-reset" type="button">Làm mới</button><button class="button-base button-neutral" data-export="excel" type="button">Xuất Excel</button><button class="button-base button-neutral" data-export="word" type="button">Xuất Word</button></div>
- </form><div class="task-table-wrap"><table id="task-table" class="task-table"><thead><tr><th>Lĩnh vực</th><th>Số văn bản</th><th>Tên công việc</th><th>Người chủ trì</th><th>Hạn hoàn thành</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div></section>
+ </form><div class="task-table-wrap"><table id="task-table" class="task-table"><thead><tr><th>Lĩnh vực</th><th>Số văn bản</th><th>Tên công việc</th><th>Assignee</th><th>Hạn hoàn thành</th><th>Tiến độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody></tbody></table></div></section>
 </main>
 <div class="task-modal hidden" id="task-editor" role="dialog" aria-modal="true" aria-labelledby="task-editor-title"><div class="task-modal-card"><header><h2 id="task-editor-title">Thêm công việc</h2><button type="button" data-task-close aria-label="Đóng">×</button></header>
  <form id="task-form"><input type="hidden" id="task-id"><input type="hidden" id="task-version"><div class="task-form-grid">
   <label class="wide">Tên công việc *<input id="task-title" required maxlength="255"></label><div class="wide task-description-field"><label for="task-description">Nội dung</label><textarea id="task-description" rows="6" maxlength="20000"></textarea><small id="task-editor-error" hidden>Không tải được CKEditor, bạn vẫn có thể nhập nội dung văn bản.</small></div>
   <label>Phòng ban *<select id="task-department" required></select></label><label>Lĩnh vực<select id="task-category"></select></label>
   <label>Mức ưu tiên<select id="task-priority"><option value="low">Thấp</option><option value="normal" selected>Bình thường</option><option value="high">Cao</option><option value="urgent">Khẩn cấp</option></select></label>
-  <label>Người chủ trì *<select id="task-owner" required></select></label><label>Bắt đầu<input id="task-start" type="text" placeholder="Chọn ngày và giờ"></label><label>Hạn hoàn thành<input id="task-due" type="text" placeholder="Chọn ngày và giờ"></label>
+  <label>Assignee *<select id="task-owner" multiple size="5"></select></label><label>Bắt đầu<input id="task-start" type="text" placeholder="Chọn ngày và giờ"></label><label>Hạn hoàn thành<input id="task-due" type="text" placeholder="Chọn ngày và giờ"></label>
   <label>Người phối hợp <small>Chọn nhiều nếu cần</small><select id="task-collaborators" multiple size="5"></select></label><label>Người theo dõi <small>Chọn nhiều nếu cần</small><select id="task-viewers" multiple size="5"></select></label>
   <label>Nhãn <small>Chọn nhiều nếu cần</small><select id="task-assigned-labels" multiple></select></label><label>Đính kèm tài liệu <small>PDF, PNG, JPG, DOCX hoặc XLSX; tối đa 5 MB</small><input id="task-new-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"></label>
  </div><footer><button class="button-base button-neutral" data-task-close type="button">Hủy</button><button class="button-base button-blue" type="submit">Lưu công việc</button></footer></form></div></div>
-<div class="task-modal hidden" id="task-detail" role="dialog" aria-modal="true" aria-labelledby="task-detail-title"><div class="task-modal-card"><header><h2 id="task-detail-title">Chi tiết công việc</h2><button type="button" data-task-close aria-label="Đóng">×</button></header>
- <div id="task-detail-info"></div><div id="task-status-actions" class="task-action-row"></div>
- <section><h3>Trao đổi và tiến độ</h3><form id="task-update-form"><label>Nội dung<textarea id="task-update-message" required maxlength="5000" rows="3"></textarea></label><label id="task-progress-wrap">Tiến độ (%)<input id="task-progress" type="number" min="0" max="100"></label><button class="button-base button-blue" type="submit">Gửi cập nhật</button></form><div id="task-updates"></div></section>
- <section><h3>Tệp đính kèm</h3><form id="task-file-form"><input id="task-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" required><button class="button-base button-neutral" type="submit">Tải lên</button><small>PDF, PNG, JPG, DOCX hoặc XLSX; tối đa 5 MB</small></form><div id="task-files"></div></section>
- <section><h3>Lịch sử thay đổi</h3><div id="task-history"></div></section><footer><button class="button-base button-neutral" data-task-close type="button">Đóng</button></footer></div></div>
 <div class="task-modal hidden" id="task-permission-modal" role="dialog" aria-modal="true" aria-labelledby="task-permission-title"><div class="task-modal-card"><header><h2 id="task-permission-title">Phân quyền quản lý công việc</h2><button type="button" data-task-close aria-label="Đóng">×</button></header>
  <p>Quyền quản lý cho phép giao, sửa và duyệt công việc trong phạm vi được cấp.</p><form id="task-permission-form" class="task-form-grid"><label>Người dùng<select id="task-grant-user" required></select></label><label>Phạm vi<select id="task-grant-department"><option value="0">Toàn bộ</option></select></label><button class="button-base button-blue" type="submit">Cấp quyền</button></form><div id="task-permission-list"></div></div></div>
 <div class="task-modal hidden" id="task-category-modal" role="dialog" aria-modal="true" aria-labelledby="task-category-title"><div class="task-modal-card"><header><h2 id="task-category-title">Lĩnh vực công việc</h2><button type="button" data-task-close aria-label="Đóng">×</button></header><form id="task-category-form" class="task-filter-actions"><label>Tên lĩnh vực<input id="task-category-title" maxlength="150" required></label><button class="button-base button-blue" type="submit">Thêm</button></form><div id="task-category-list"></div></div></div>
