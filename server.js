@@ -309,7 +309,7 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const adminLayout = layoutFile === 'layout-dashboard.html';
   const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=13'] : fragment.styles;
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=6'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=4'] : fragment.scripts;
-  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=2'); scripts.push('/js/notifications.js?v=1'); }
+  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=3'); scripts.push('/js/notifications.js?v=2'); }
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
   return layout

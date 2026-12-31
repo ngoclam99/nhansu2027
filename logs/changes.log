@@ -138,3 +138,4 @@
 2026-12-31 16:48:29 +07:00 - Accounts: fix mobile layout overflow and align DataTables controls.
 2026-12-31 20:45:47 +07:00 - Admin mobile home: move the current date above news.
 2026-12-31 20:50:47 +07:00 - Employee header: place notifications bell in account actions to prevent overlap.
+2026-12-31 20:52:32 +07:00 - Notifications: align popover pointer with bell across screen sizes.

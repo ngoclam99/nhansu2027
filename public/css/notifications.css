@@ -3,3 +3,8 @@
 #employee-dashboard .employee-top-actions .notifications-widget{position:relative;top:auto;right:auto;flex:none}
 #employee-dashboard .employee-top-actions .employee-name{min-width:0}
 @media(max-width:600px){#employee-dashboard .employee-top-actions .notifications-panel{position:fixed;top:60px;right:12px}}
+
+.notifications-panel{overflow:visible}
+.notifications-panel::before{content:"";position:absolute;top:-7px;left:var(--notifications-arrow-left,calc(100% - 19px));width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:#fff;border-top:1px solid #dce5ef;border-left:1px solid #dce5ef;pointer-events:none}
+.notifications-panel header{position:relative;border-radius:12px 12px 0 0;background:#fff}
+.notifications-list{border-radius:0 0 12px 12px}
