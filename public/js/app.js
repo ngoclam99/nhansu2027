@@ -444,7 +444,7 @@ function enterDashboard(user) {
     const accountDropdownRole = document.querySelector('.account-dropdown-role'); if (accountDropdownRole) accountDropdownRole.textContent = 'Quản trị viên';
     const profileName = document.querySelector('.profile-copy strong');
     if (profileName) profileName.textContent = user.full_name;
-    document.querySelectorAll('.avatar-admin').forEach(element => element.textContent = initials(user.full_name));
+    document.querySelectorAll('.avatar-admin').forEach(element => { if (!element.querySelector('img')) element.textContent = initials(user.full_name); });
     document.querySelector('.user-meta small').textContent = 'Quản trị viên';
     const welcomeGreeting = document.querySelector('#home .welcome-greeting');
     if (welcomeGreeting) welcomeGreeting.textContent = `Chào mừng, ${user.full_name}`;
@@ -452,7 +452,7 @@ function enterDashboard(user) {
     const employeeName = document.querySelector('.employee-name');
     if (employeeName) employeeName.textContent = user.full_name;
     const employeeAvatar = document.querySelector('.employee-avatar');
-    if (employeeAvatar) employeeAvatar.textContent = initials(user.full_name);
+    if (employeeAvatar && !employeeAvatar.querySelector('img')) employeeAvatar.textContent = initials(user.full_name);
     const welcomeH1 = document.querySelector('.employee-welcome h1');
     if (welcomeH1) welcomeH1.innerHTML = `Xin chào, ${user.full_name} <span>✦</span>`;
     renderEmployeeNav();
@@ -465,7 +465,8 @@ function enterDashboard(user) {
       document.title = 'Cài đặt cá nhân — HRM Quản lý nhân sự';
     }
   }
-  const routeTitle = document.querySelector('#route-page h1')?.textContent || document.querySelector('[data-settings-panel]:not(.hidden) .settings-section-heading h2')?.textContent || 'Tổng quan';
+  const pageHeading = document.querySelector('#route-page h1')?.textContent;
+  const routeTitle = pageHeading && pageHeading !== 'Đang tải...' ? pageHeading : (document.querySelector('[data-settings-panel]:not(.hidden) .settings-section-heading h2')?.textContent || (document.querySelector('#profile-name') ? 'Hồ sơ nhân viên' : 'Tổng quan'));
   document.title = `${routeTitle} — HRM Quản lý nhân sự`;
   window.HRMMenu?.loadMenus(user.role);
   const homePage = document.querySelector('#home');
@@ -544,7 +545,7 @@ document.querySelector('#login-form')?.addEventListener('submit', async event =>
     await window.Swal?.fire({
       toast: true, position: 'top-end', icon: 'success',
       title: 'Đăng nhập thành công!',
-      html: '<span style="font-size:13px;color:#3d5a73">Chào mừng, <strong>' + _name + '</strong></span>',
+      html: '<span style="font-size:13px;color:#3d5a73">Chào mừng, <strong>' + escapeMenuText(_name) + '</strong></span>',
       showConfirmButton: false, timer: 1800, timerProgressBar: true
     });
     window.location.assign('/home');

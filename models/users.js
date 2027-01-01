@@ -1,9 +1,10 @@
 module.exports = function createUserModel(dbPool) {
     const selectUser = `SELECT u.id, u.username, u.full_name, u.password_hash,
-                               r.role_key AS role,
+                               r.role_key AS role, p.avatar_url,
                                COALESCE(s.setting_value, 'vertical') AS menu_orientation
                         FROM hrm_users AS u
                         INNER JOIN hrm_roles AS r ON r.id = u.role_id
+                        LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
                         LEFT JOIN hrm_settings AS s
                            ON s.user_id = u.id
                            AND s.setting_key = 'menu_orientation'`;

@@ -68,6 +68,8 @@
 .employee-modal-actions button{min-height:42px;padding-inline:16px;font-size:14px}
 .employee-management-panel .text-button{font-size:14px}
 .employee-modal-card{overscroll-behavior:contain}
+.employee-modal-header .icon-button{display:grid;place-items:center;flex:none;padding:0}
+.employee-modal-header .icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.employee-table th{font-size:12px}.employee-table td{font-size:12px}.employee-actions button{min-height:38px;padding:0 10px}.employee-modal-header{gap:10px}.employee-modal-card{width:100%;max-height:calc(100dvh - 16px);padding:14px}}
 .employee-management-heading>.button-base{min-height:44px;padding:0 18px;font-size:14px;font-weight:500}.employee-management-heading>.button-base svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -89,6 +91,10 @@
   letter-spacing: .4px;
   flex: none;
 }
+.emp-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;position:absolute;inset:0}
+.emp-avatar{position:relative;overflow:hidden}
+.employee-avatar-preview{display:grid;place-items:center;width:72px;height:72px;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#4e94d6,#42b59d);color:#fff;font-size:20px;font-weight:700}
+.employee-avatar-preview img{width:100%;height:100%;object-fit:cover}
 
 /* Mã */
 .emp-code-cell { font-size: 12px; color: #596a80; white-space: nowrap; }

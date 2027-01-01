@@ -73,6 +73,7 @@ const routeFragments = {
   attendance: 'attendance',
   timesheet: 'timesheet',
   'employee-payroll': 'employee-payroll',
+  'my-payroll': 'my-payroll',
   'employee-leave': 'employee-leave',
   leave: 'leave-management',
   payroll: 'payroll',
@@ -233,7 +234,7 @@ async function queryUser(username) {
   return userModel.findActiveByUsername(username);
 }
 function publicUser(row) {
-  return { id: Number(row.id), username: row.username, full_name: row.full_name, role: row.role, menu_orientation: row.menu_orientation === 'horizontal' ? 'horizontal' : 'vertical' };
+  return { id: Number(row.id), username: row.username, full_name: row.full_name, role: row.role, avatar_url: row.avatar_url || '', menu_orientation: row.menu_orientation === 'horizontal' ? 'horizontal' : 'vertical' };
 }
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -311,7 +312,7 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=6'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=4'] : fragment.scripts;
   if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=3'); scripts.push('/js/notifications.js?v=2'); }
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
-  const scriptLines = scripts.map(src => `  <script src="${src}">\n  </script>`).join('\n');
+  const scriptLines = scripts.map(src => `  <script src="${src.startsWith('/js/app.js?') ? '/js/app.js?v=62' : src}">\n  </script>`).join('\n');
   return layout
     .split('{{TITLE}}').join(fragment.title)
     .split('{{STYLES}}').join(styleLines)
@@ -322,8 +323,11 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
 async function personalizeHtml(html, routeUser, page, pathname) {
   const displayName = escapeHtml(routeUser.full_name);
   const initials = escapeHtml(userInitials(routeUser.full_name));
+  const avatarUrl = String(routeUser.avatar_url || '');
+  const adminAvatar = /^\/uploads\/avatars\/[a-f0-9]{40}\.(?:png|jpg|webp)$/.test(avatarUrl) ? `<img src="${escapeHtml(avatarUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : initials;
+  html = html.replace('id="dashboard-view"', `id="dashboard-view" data-current-user-id="${Number(routeUser.id)}"`);
   html = html.replace(/(<span class="user-meta"><strong>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
-  html = html.replace(/(<span class="avatar avatar-admin">)[\s\S]*?(<\/span>)/g, `$1${initials}$2`);
+  html = html.replace(/(<span class="avatar avatar-admin">)[\s\S]*?(<\/span>)/g, (match, start, end) => `${start}${adminAvatar}${end}`);
   html = html.replace(/(<span class="admin-mobile-name">)[\s\S]*?(<\/span>)/, `$1${displayName}$2`);
   html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
   try {
@@ -349,9 +353,9 @@ async function personalizeHtml(html, routeUser, page, pathname) {
   } else {
     // Thay tên và avatar trong layout-employee (trang con employee)
     html = html.replace(/(<span class="employee-name">)[\s\S]*?(<\/span>)/, `$1${displayName}$2`);
-    html = html.replace(/(<span class="avatar employee-avatar">)[\s\S]*?(<\/span>)/, `$1${initials}$2`);
+    html = html.replace(/(<span class="avatar employee-avatar">)[\s\S]*?(<\/span>)/, (match, start, end) => `${start}${adminAvatar}${end}`);
     // Checkin page: avatar + tên trong sidebar
-    html = html.replace(/(<div class="ci-avatar"[^>]*>)[\s\S]*?(<\/div>)/, `$1${initials}$2`);
+    html = html.replace(/(<div class="ci-avatar"[^>]*>)[\s\S]*?(<\/div>)/, (match, start, end) => `${start}${adminAvatar}${end}`);
     html = html.replace(/(<strong class="ci-username"[^>]*>)[\s\S]*?(<\/strong>)/, `$1${displayName}$2`);
     // home-user.html SPA: bỏ hidden
     html = html.replace('id="employee-dashboard" class="employee-dashboard hidden"', 'id="employee-dashboard" class="employee-dashboard"');
@@ -605,7 +609,9 @@ const server = http.createServer(async (req, res) => {
           }
         }
         if (req.method === 'PUT' && employeeIdMatch) {
-          const employee = normalizeEmployeeInput(await readBody(req), Number(employeeIdMatch[1]));
+          const body = await readBody(req);
+          const employee = normalizeEmployeeInput(body, Number(employeeIdMatch[1]));
+          if (body.password && String(body.password).length < 8) return sendJson(res, 400, { ok: false, message: 'Mật khẩu cần có ít nhất 8 ký tự.' });
           if (!employee.employeeCode || !employee.fullName || !employee.email) return sendJson(res, 400, { ok: false, message: 'Vui lòng nhập mã nhân viên, họ tên và email.' });
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employee.email)) return sendJson(res, 400, { ok: false, message: 'Email không hợp lệ.' });
           if (employee.username && await employeeModel.usernameExists(employee.username, employee.userId)) return sendJson(res, 409, { ok: false, message: 'Tên đăng nhập đã tồn tại.' });
@@ -789,6 +795,11 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'GET' && pathname === '/api/checkin/history') {
           const history = await checkinModel.getHistory(user.id, 30);
           return sendJson(res, 200, { ok: true, history });
+        }
+
+        if (req.method === 'GET' && pathname === '/api/checkin/departments') {
+          const departments = await checkinModel.getWorkingDepartments();
+          return sendJson(res, 200, { ok: true, departments });
         }
 
         if (req.method === 'POST' && pathname === '/api/checkin/in') {

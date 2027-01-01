@@ -1,20 +1,20 @@
 <!--layout:dashboard-->
 <!--title:Quản lý nhân viên — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=41-->
-<!--style:/css/employee-management.css?v=5-->
+<!--style:/css/employee-management.css?v=8-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=3-->
 <!--script:/js/menu.js?v=6-->
-<!--script:/js/app.js?v=54-->
-<!--script:/js/employee-management.js?v=6-->
+<!--script:/js/app.js?v=60-->
+<!--script:/js/employee-management.js?v=12-->
 <main class="dashboard-content route-content" id="route-page">
       <div class="welcome-row employee-management-heading">
        <div><div class="eyebrow eyebrow-blue">QUẢN TRỊ NHÂN SỰ</div><h1>Quản lý nhân viên</h1><p class="muted">Quản lý hồ sơ, tài khoản, phòng ban và thông tin chấm công.</p></div>
        <button class="button-base button-blue" id="employee-add-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Thêm nhân viên</span></button>
       </div>
       <section class="panel employee-management-panel">
-       <form class="employee-filters" id="employee-filter-form">
+       <form class="employee-filters" id="employee-filter-form" action="/employees" method="get">
         <label>Tìm kiếm<input name="keyword" placeholder="Tên, mã, tài khoản hoặc email" type="search"/></label>
         <label>Phòng ban<select id="employee-filter-department" name="department_id"><option value="">Tất cả phòng ban</option></select></label>
         <label>Tổ / Nhóm<select id="employee-filter-group" name="group_id"><option value="">Tất cả tổ / nhóm</option></select></label>
@@ -69,6 +69,7 @@
       <input id="employee-edit-id" type="hidden"/>
       <fieldset class="employee-form-section"><legend>Thông tin tài khoản</legend>
        <div class="employee-form-grid">
+        <label>Ảnh đại diện <span class="employee-avatar-preview" id="employee-avatar-preview" aria-label="Ảnh đại diện hiện tại">NV</span><input id="employee-edit-avatar" type="file" accept="image/jpeg,image/png,image/webp"/><small>JPG, PNG hoặc WebP, tối đa 2 MB. Để trống nếu không đổi ảnh.</small></label>
         <label>Mã nhân viên <span class="required-mark">*</span><input autocomplete="off" id="employee-edit-code" maxlength="100" name="employee_code" required/></label>
         <label>Họ và tên <span class="required-mark">*</span><input autocomplete="name" id="employee-edit-name" maxlength="255" name="full_name" required/></label>
         <label>Tên đăng nhập <span class="required-mark">*</span><input autocomplete="username" id="employee-edit-username" maxlength="80" minlength="3" name="username" pattern="[A-Za-z0-9_.-]+" required/></label>

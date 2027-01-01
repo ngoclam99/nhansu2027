@@ -161,6 +161,21 @@
 
 /* ── Main content ──────────────────────────────────────────────── */
 .ci-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ci-departments { min-width: 0; padding: 18px 20px; border: 1px solid #e3eaf2; border-radius: 14px; background: #fff; }
+.ci-departments-heading h2 { margin: 0; color: #263b56; font-size: 16px; }
+.ci-departments-heading { margin-bottom: 14px; }
+.ci-departments-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; color: #64748b; font-size: 13px; }
+.ci-department-group { min-width: 0; border: 1px solid #e6edf5; border-radius: 9px; overflow: hidden; }
+.ci-department-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: #f6f9fd; }
+.ci-department-group-heading h3 { min-width: 0; margin: 0; color: #344b67; font-size: 13px; overflow-wrap: anywhere; }
+.ci-department-group-heading strong { flex: none; color: #2563b8; font-size: 12px; white-space: nowrap; }
+.ci-department-people { display: grid; gap: 9px; margin: 0; padding: 12px; list-style: none; }
+.ci-department-people li { display: flex; align-items: baseline; gap: 8px; min-width: 0; color: #334861; line-height: 1.4; overflow-wrap: anywhere; }
+.ci-department-online { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2fa86d; }
+@media (max-width: 600px) {
+  #employee-dashboard .employee-home-page .ci-departments { align-self: stretch; width: auto; margin: 12px; padding: 16px; }
+  #employee-dashboard .employee-home-page .ci-departments-list { grid-template-columns: minmax(0, 1fr); max-height: 280px; }
+}
 
 /* Stats row */
 .ci-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }

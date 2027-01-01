@@ -56,6 +56,69 @@
   let capturedImage = '';
   let cameraResolver = null;
   let cameraTrigger = null;
+  let departmentsLoading = false;
+
+  const departmentsBlock = document.querySelector('.ci-departments');
+  const sidebar = document.querySelector('.ci-sidebar');
+  const historyCard = document.querySelector('.ci-history-card');
+  const desktopLayout = window.matchMedia('(min-width: 761px)');
+  function positionDepartments() {
+    if (!departmentsBlock || !sidebar || !historyCard) return;
+    if (desktopLayout.matches) sidebar.append(departmentsBlock);
+    else historyCard.before(departmentsBlock);
+  }
+  positionDepartments();
+  desktopLayout.addEventListener('change', positionDepartments);
+
+  async function loadDepartmentCounts() {
+    const list = $('ci-departments-list');
+    if (!list || departmentsLoading) return;
+    departmentsLoading = true;
+    try {
+      const response = await fetch('/api/checkin/departments', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Không tải được thống kê phòng ban.');
+      const data = await response.json();
+      if (!data.ok || !Array.isArray(data.departments)) throw new Error('Không tải được thống kê phòng ban.');
+      const scrollTop = list.scrollTop;
+      list.replaceChildren();
+      if (!data.departments.length) { list.textContent = 'Hiện không có nhân viên đang làm việc.'; return; }
+      data.departments.forEach(department => {
+        const section = document.createElement('section');
+        section.className = 'ci-department-group';
+        const header = document.createElement('div');
+        header.className = 'ci-department-group-heading';
+        const name = document.createElement('h3');
+        name.textContent = department.title;
+        const count = document.createElement('strong');
+        const employees = Array.isArray(department.employees) ? department.employees : [];
+        count.textContent = `${employees.length} người`;
+        header.append(name, count);
+        const people = document.createElement('ul');
+        people.className = 'ci-department-people';
+        employees.forEach(employee => {
+          const person = document.createElement('li');
+          const indicator = document.createElement('span');
+          indicator.className = 'ci-department-online';
+          indicator.setAttribute('aria-hidden', 'true');
+          const label = document.createElement('span');
+          label.textContent = employee.username ? `${employee.full_name} (${employee.username})` : employee.full_name;
+          person.append(indicator, label);
+          people.append(person);
+        });
+        section.append(header, people);
+        list.append(section);
+      });
+      list.scrollTop = scrollTop;
+    } catch {
+      list.textContent = 'Không tải được thống kê phòng ban.';
+    } finally {
+      departmentsLoading = false;
+    }
+  }
+
+  loadDepartmentCounts();
+  window.setInterval(() => { if (!document.hidden) loadDepartmentCounts(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadDepartmentCounts(); });
 
   function stopCamera() {
     cameraStream?.getTracks().forEach(track => track.stop());
@@ -519,6 +582,7 @@
 
       // Reload trạng thái + lịch sử
       await loadInitial();
+      loadDepartmentCounts();
       requestGeo();
     } catch (err) {
       window.Swal?.fire({ icon: 'error', title: 'Thao tác thất bại', text: err.message, confirmButtonText: 'Đóng', showCloseButton: true });

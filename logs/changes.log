@@ -139,3 +139,23 @@
 2026-12-31 20:45:47 +07:00 - Admin mobile home: move the current date above news.
 2026-12-31 20:50:47 +07:00 - Employee header: place notifications bell in account actions to prevent overlap.
 2026-12-31 20:52:32 +07:00 - Notifications: align popover pointer with bell across screen sizes.
+2026-12-31 21:32:37 +07:00 - Navigation: render consistent SVG icons in server-side admin menu.
+2027-01-01 08:19:11 +07:00 - Employee payroll: import salary spreadsheet by employee code and display separate allowances.
+2027-01-01 10:31:27 +07:00 - Employee management: fix modal close icon styling and refresh stylesheet version.
+2027-01-01 10:35:40 +07:00 - Employee profiles: add CKEditor for work history and per-employee avatar upload and display.
+2027-01-01 10:38:51 +07:00 - Employee profiles: correct browser title, support pasted editor images and initialize work-history templates.
+2027-01-01 10:42:34 +07:00 - Employee management: show administrator accounts with account management link.
+2027-01-01 10:44:44 +07:00 - Employee management: allow administrator profile editing and avatar upload while retaining administrator status.
+2027-01-01 10:45:52 +07:00 - Employee management: preserve search filters and pagination in GET URL and browser history.
+2027-01-01 10:46:37 +07:00 - Employee management: show current and selected avatar in edit form.
+2027-01-01 10:49:31 +07:00 - Shared administrator shell: display saved avatar and refresh it after profile image changes.
+2027-01-01 10:50:35 +07:00 - Shared administrator shell: constrain avatar image within circular frame.
+2027-01-01 10:55:39 +07:00 - Shared interface: compact SweetAlert toasts and show employee profile avatars.
+2027-01-01 10:59:25 +07:00 - Check-in administration: show saved employee avatars in attendance lists and search.
+2027-01-01 11:01:16 +07:00 - Employee check-in: show daily check-in counts by department with automatic refresh.
+2027-01-01 11:04:41 +07:00 - Employee check-in: show working staff by department and fix mobile layout.
+2027-01-01 11:05:39 +07:00 - Employee check-in: move working staff list to desktop sidebar and retain mobile placement.
+2027-01-01 11:06:26 +07:00 - Employee check-in: limit working-staff list height and preserve scroll position during refresh.
+2027-01-01 11:06:54 +07:00 - Employee check-in: remove working-staff description and retain heading spacing.
+2027-01-01 11:12:01 +07:00 - Employee menu: add personal payroll page and restyle leave summary cards.
+2027-01-01 11:19:02 +07:00 - work-schedule: add 2.0 attendance coefficient option and validation.

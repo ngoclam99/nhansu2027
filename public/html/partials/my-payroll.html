@@ -1,0 +1,20 @@
+<!--layout:dashboard-->
+<!--title:Bảng lương cá nhân - HRM Quản lý nhân sự-->
+<!--style:/css/styles.css?v=49-->
+<!--style:/css/responsive.css?v=1-->
+<!--style:/css/employee-payroll.css?v=4-->
+<!--script:/js/shared-shell.js?v=3-->
+<!--script:/js/permissions.js?v=1-->
+<!--script:/js/menu.js?v=5-->
+<!--script:/js/my-payroll.js?v=1-->
+<main class="dashboard-content route-content payroll-page" id="my-payroll-page">
+ <div class="payroll-heading"><div><div class="eyebrow eyebrow-blue">LƯƠNG CÁ NHÂN</div><h1>Bảng lương</h1><p class="muted">Theo dõi ngày công và lương tạm tính của bạn.</p></div></div>
+ <section class="panel payroll-filter-panel"><form class="payroll-filter" id="my-payroll-filter"><label>Tháng<select id="my-payroll-month"></select></label><label>Năm<input id="my-payroll-year" type="number" min="1900" max="2100" required></label><button class="button-base button-blue" type="submit">Xem bảng lương</button></form></section>
+ <section class="payroll-stats" aria-label="Thống kê lương cá nhân" aria-live="polite">
+  <article class="payroll-stat payroll-stat-blue"><div><span>Lương cơ bản</span><strong id="my-payroll-salary">—</strong><small>Áp dụng hiện tại</small></div></article>
+  <article class="payroll-stat payroll-stat-purple"><div><span>Ngày làm việc theo lịch</span><strong id="my-payroll-standard">—</strong><small>Công chuẩn trong tháng</small></div></article>
+  <article class="payroll-stat payroll-stat-amber"><div><span>Số công</span><strong id="my-payroll-days">—</strong><small>Theo chấm công</small></div></article>
+  <article class="payroll-stat payroll-stat-green"><div><span>Lương tạm tính</span><strong id="my-payroll-total">—</strong><small>Chưa cộng các khoản khác</small></div></article>
+ </section>
+ <section class="panel payroll-results"><div class="payroll-section-heading"><div><h2 id="my-payroll-period">Thông tin lương</h2><p id="my-payroll-grade"></p></div></div><p class="payroll-note">Lương tạm tính = lương cơ bản ÷ ngày làm việc theo lịch × số công. Các khoản phụ cấp và thưởng bên dưới chưa được cộng. Lương hiện tại được áp dụng cho kỳ đang xem.</p><div class="payroll-table-wrap"><table class="payroll-table"><thead><tr><th>Khoản thông tin</th><th>Giá trị</th></tr></thead><tbody id="my-payroll-details"><tr><td colspan="2">Đang tải dữ liệu...</td></tr></tbody></table></div></section>
+</main>

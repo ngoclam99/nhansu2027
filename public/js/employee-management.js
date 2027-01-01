@@ -47,6 +47,19 @@
   let totalPages  = 1;
   let totalCount  = 0;
   let returnFocus = null;
+  let previewUrl = null;
+  let previewName = '';
+
+  function showAvatarPreview(src, name) {
+    const preview = document.querySelector('#employee-avatar-preview');
+    preview.textContent = initials(name);
+    if (!src) return;
+    const image = document.createElement('img');
+    image.alt = 'Ảnh đại diện';
+    image.onerror = () => { preview.textContent = initials(name); };
+    image.src = src;
+    preview.replaceChildren(image);
+  }
 
   /* ── Helpers ──────────────────────────────────────────────────── */
   function notify(msg, icon = 'success') {
@@ -76,6 +89,40 @@
     addOpts(sel, list, '-- Chọn tổ / nhóm --', selected);
   }
 
+  function restoreFiltersFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    filterForm.reset();
+    for (const control of filterForm.elements) {
+      if (!control.name || !params.has(control.name)) continue;
+      const value = params.get(control.name);
+      if (['department_id', 'group_id'].includes(control.name) && /^\d+$/.test(value) && ![...control.options].some(option => option.value === value)) {
+        control.add(new Option(value, value));
+      }
+      control.value = value;
+    }
+    const page = Number(params.get('page'));
+    currentPage = Number.isSafeInteger(page) && page > 0 ? page : 1;
+    const advanced = filterForm.querySelector('.employee-advanced-filters');
+    advanced.open = ['phone', 'position', 'mcc_id', 'birthday', 'starting_date', 'notes'].some(key => Boolean(params.get(key)));
+  }
+
+  function filterParams() {
+    const params = new URLSearchParams();
+    new FormData(filterForm).forEach((value, key) => {
+      const text = String(value).trim();
+      if (!text || (key === 'birthday_type' && !filterForm.elements.birthday.value.trim()) || (key === 'starting_date_type' && !filterForm.elements.starting_date.value.trim())) return;
+      params.set(key, text);
+    });
+    if (currentPage > 1) params.set('page', String(currentPage));
+    return params;
+  }
+
+  function updateFilterUrl() {
+    const query = filterParams().toString();
+    const url = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+    if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.pushState(null, '', url);
+  }
+
   function initials(name) {
     return (name || '').trim().split(/\s+/).slice(-2).map(p => p[0] || '').join('').toUpperCase() || '?';
   }
@@ -83,7 +130,7 @@
   /* ── Render bảng ──────────────────────────────────────────────── */
   function renderRows() {
     rows.replaceChildren();
-    countEl.textContent = `${totalCount} nhân viên`;
+    countEl.textContent = `${totalCount} tài khoản`;
     empty.classList.toggle('hidden', employees.length > 0);
 
     if (!employees.length) {
@@ -101,6 +148,13 @@
       const av = document.createElement('div');
       av.className = 'emp-avatar' + (Number(emp.is_active) ? '' : ' emp-avatar-inactive');
       av.textContent = initials(emp.full_name);
+      if (/^\/uploads\/avatars\/[a-f0-9]{40}\.(?:png|jpg|webp)$/.test(String(emp.avatar_url || ''))) {
+        const image = document.createElement('img');
+        image.src = emp.avatar_url;
+        image.alt = '';
+        image.onerror = () => image.remove();
+        av.append(image);
+      }
       avTd.append(av);
       tr.append(avTd);
 
@@ -120,9 +174,24 @@
       // Thêm username nhỏ bên dưới
       const sub = document.createElement('small');
       sub.className = 'emp-name-sub';
-      sub.textContent = emp.username;
+      sub.textContent = emp.role_key === 'admin' ? `${emp.username} · Quản trị viên` : emp.username;
       nameTd.append(document.createElement('br'), sub);
       tr.append(nameTd);
+
+      if (emp.role_key === 'admin') {
+        tr.append(td(emp.position || 'Quản trị viên'), td(emp.mcc_id || '—'), td(emp.department_name || '—'), td(emp.group_name || '—'), td(Number(emp.is_active) ? 'Đang hoạt động' : 'Đã ngưng'));
+        const accountCell = document.createElement('td');
+        accountCell.className = 'emp-actions-cell';
+        const editAdmin = iconBtn('blue', 'Sửa hồ sơ quản trị viên', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>');
+        editAdmin.addEventListener('click', () => openEditor(emp));
+        const accountLink = document.createElement('a');
+        accountLink.href = '/settings/accounts';
+        accountLink.textContent = 'Quản lý tài khoản';
+        accountCell.append(editAdmin, accountLink);
+        tr.append(accountCell);
+        rows.append(tr);
+        return;
+      }
 
       /* Chức vụ */
       tr.append(td(emp.position || '—'));
@@ -343,8 +412,7 @@
   /* ── Tải dữ liệu ──────────────────────────────────────────────── */
   async function loadEmployees(resetPage = false) {
     if (resetPage) currentPage = 1;
-    const params = new URLSearchParams();
-    new FormData(filterForm).forEach((v, k) => { if (String(v).trim()) params.set(k, v); });
+    const params = filterParams();
     params.set('page', currentPage);
     params.set('limit', LIMIT);
     try {
@@ -384,12 +452,17 @@
     modal.classList.toggle('hidden', !open);
     modal.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('modal-open', open);
+    if (!open && previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
     if (open) { fields.code.focus(); }
     else if (returnFocus instanceof HTMLElement) { returnFocus.focus(); returnFocus = null; }
   }
 
   function openEditor(emp = null) {
     form.reset();
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    previewName = emp?.full_name || '';
+    const avatarPath = String(emp?.avatar_url || '');
+    showAvatarPreview(/^\/uploads\/avatars\/[a-f0-9]{40}\.(?:png|jpg|webp)$/.test(avatarPath) ? avatarPath : '', previewName);
     fields.id.value       = emp?.user_id || '';
     fields.code.value     = emp?.employee_code || '';
     fields.name.value     = emp?.full_name || '';
@@ -400,7 +473,7 @@
     fields.password.required = !emp;
     document.querySelector('#employee-password-required').classList.toggle('hidden', Boolean(emp));
     document.querySelector('#employee-password-note').textContent = emp ? 'Để trống nếu không đổi mật khẩu.' : 'Ít nhất 8 ký tự.';
-    document.querySelector('#employee-active-field').classList.toggle('hidden', !emp);
+    document.querySelector('#employee-active-field').classList.toggle('hidden', !emp || emp.role_key === 'admin');
     fields.active.checked = emp ? Boolean(Number(emp.is_active)) : true;
     fields.birthday.value = emp?.birthday || '';
     addOpts(fields.department, lookups.departments, '-- Chọn phòng ban --', emp?.department_id);
@@ -421,13 +494,18 @@
     document.querySelector('#employee-sync-mcc-field').classList.toggle('hidden', !emp);
     [...fields.devices.options].forEach(o => { o.selected = (emp?.mcc_device_ids || []).map(Number).includes(Number(o.value)); });
     fields.devicePicker.classList.toggle('hidden', !fields.addDevices.checked);
-    document.querySelector('#employee-editor-title').textContent = emp ? 'Sửa thông tin nhân viên' : 'Thêm nhân viên mới';
+    document.querySelector('#employee-editor-title').textContent = emp?.role_key === 'admin' ? 'Sửa thông tin quản trị viên' : emp ? 'Sửa thông tin nhân viên' : 'Thêm nhân viên mới';
     setModalOpen(true);
   }
 
   async function saveEmployee(e) {
     e.preventDefault();
     if (!form.reportValidity()) return;
+    const avatar = document.querySelector('#employee-edit-avatar').files[0];
+    if (avatar && (!['image/jpeg', 'image/png', 'image/webp'].includes(avatar.type) || !avatar.size || avatar.size > 2 * 1024 * 1024)) {
+      window.Swal?.fire({ icon: 'error', title: 'Ảnh không hợp lệ', text: 'Chọn ảnh JPG, PNG hoặc WebP tối đa 2 MB.' });
+      return;
+    }
     const payload = {
       employee_code: fields.code.value.trim(),
       full_name:     fields.name.value.trim(),
@@ -450,13 +528,26 @@
     };
     const id = fields.id.value;
     try {
-      await apiFetch(id ? `${endpoint}/${id}` : endpoint, {
+      const result = await apiFetch(id ? `${endpoint}/${id}` : endpoint, {
         method: id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       setModalOpen(false);
-      notify(id ? 'Đã cập nhật hồ sơ nhân viên.' : 'Đã thêm nhân viên mới.');
+      if (avatar) {
+        try {
+          const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Không đọc được ảnh.')); reader.readAsDataURL(avatar); });
+          const uploaded = await apiFetch(`/api/admin/employee-profiles/${id || result.id}/avatar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: String(data).split(',')[1] }) });
+          if (String(id || result.id) === document.querySelector('#dashboard-view')?.dataset.currentUserId && /^\/uploads\/avatars\/[a-f0-9]{40}\.(?:png|jpg|webp)$/.test(uploaded.avatar_url)) {
+            document.querySelectorAll('.avatar-admin').forEach(element => { const image = document.createElement('img'); image.src = uploaded.avatar_url; image.alt = ''; image.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; element.replaceChildren(image); });
+          }
+        } catch (error) {
+          await loadEmployees();
+          window.Swal?.fire({ icon: 'warning', title: 'Đã lưu hồ sơ', text: `Chưa cập nhật được ảnh: ${error.message}` });
+          return;
+        }
+      }
+      notify(id ? 'Đã cập nhật hồ sơ.' : 'Đã thêm nhân viên mới.');
       await loadEmployees();
     } catch (err) {
       window.Swal?.fire({ icon: 'error', title: 'Không lưu được', text: err.message, confirmButtonText: 'Đóng' });
@@ -464,11 +555,25 @@
   }
 
   /* ── Event listeners ──────────────────────────────────────────── */
-  filterForm.addEventListener('submit', e => { e.preventDefault(); loadEmployees(true); });
-  document.querySelector('#employee-filter-reset').addEventListener('click', () => { filterForm.reset(); loadEmployees(true); });
+  document.querySelector('#employee-edit-avatar').addEventListener('change', event => {
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    const file = event.target.files[0];
+    if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+      const employee = employees.find(item => String(item.user_id) === fields.id.value);
+      const path = String(employee?.avatar_url || '');
+      showAvatarPreview(/^\/uploads\/avatars\/[a-f0-9]{40}\.(?:png|jpg|webp)$/.test(path) ? path : '', previewName);
+      return;
+    }
+    previewUrl = URL.createObjectURL(file);
+    showAvatarPreview(previewUrl, previewName);
+  });
+  filterForm.addEventListener('submit', e => { e.preventDefault(); currentPage = 1; updateFilterUrl(); loadEmployees(); });
+  document.querySelector('#employee-filter-reset').addEventListener('click', () => { filterForm.reset(); filterGroups(document.querySelector('#employee-filter-group')); currentPage = 1; updateFilterUrl(); loadEmployees(); });
   document.querySelector('#employee-filter-department').addEventListener('change', e => {
     filterGroups(document.querySelector('#employee-filter-group'), e.target.value);
-    loadEmployees(true);
+    currentPage = 1;
+    updateFilterUrl();
+    loadEmployees();
   });
   fields.department.addEventListener('change', () => filterGroups(fields.group, fields.department.value));
   fields.addDevices.addEventListener('change', () => fields.devicePicker.classList.toggle('hidden', !fields.addDevices.checked));
@@ -477,10 +582,11 @@
   modal.addEventListener('click', e => { if (e.target === modal) setModalOpen(false); });
 
   /* Phân trang */
-  firstBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage = 1; loadEmployees(); } });
-  prevBtn.addEventListener('click',  () => { if (currentPage > 1) { currentPage--; loadEmployees(); } });
-  nextBtn.addEventListener('click',  () => { if (currentPage < totalPages) { currentPage++; loadEmployees(); } });
-  lastBtn.addEventListener('click',  () => { if (currentPage < totalPages) { currentPage = totalPages; loadEmployees(); } });
+  firstBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage = 1; updateFilterUrl(); loadEmployees(); } });
+  prevBtn.addEventListener('click',  () => { if (currentPage > 1) { currentPage--; updateFilterUrl(); loadEmployees(); } });
+  nextBtn.addEventListener('click',  () => { if (currentPage < totalPages) { currentPage++; updateFilterUrl(); loadEmployees(); } });
+  lastBtn.addEventListener('click',  () => { if (currentPage < totalPages) { currentPage = totalPages; updateFilterUrl(); loadEmployees(); } });
+  window.addEventListener('popstate', () => { restoreFiltersFromUrl(); loadEmployees(); });
 
   /* Trap focus trong modal */
   document.addEventListener('keydown', e => {
@@ -507,5 +613,6 @@
     }
   });
 
+  restoreFiltersFromUrl();
   loadEmployees();
 })();

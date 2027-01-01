@@ -1,9 +1,9 @@
 ﻿<!--layout:dashboard-->
 <!--title:Chấm công — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=49-->
-<!--style:/css/checkin.css?v=12-->
+<!--style:/css/checkin.css?v=16-->
 <!--style:/css/news-reader.css?v=3-->
-<!--style:/css/employee-home-desktop.css?v=1-->
+<!--style:/css/employee-home-desktop.css?v=3-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=3-->
 <!--script:/js/permissions.js?v=1-->
@@ -11,7 +11,7 @@
 <!--script:/js/app.js?v=62-->
 <!--script:/js/news-links.js?v=1-->
 <!--script:/js/news-reader.js?v=5-->
-<!--script:/js/checkin.js?v=15-->
+<!--script:/js/checkin.js?v=19-->
  <main class="ci-layout employee-home-page">
 
   <!-- ── Cột trái: Clock + nút checkin ── -->
@@ -44,6 +44,11 @@
        </div>
       </section>
 <!--include:_checkin_stats.html-->
+
+  <section class="ci-departments" aria-labelledby="ci-departments-title">
+   <div class="ci-departments-heading"><div><h2 id="ci-departments-title">Nhân sự đang làm việc</h2></div></div>
+   <div id="ci-departments-list" class="ci-departments-list" aria-live="polite" tabindex="0" aria-label="Danh sách nhân sự đang làm việc">Đang tải dữ liệu...</div>
+  </section>
 
   <!--include:_checkin_history.html-->
 

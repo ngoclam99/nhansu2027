@@ -43,7 +43,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
     if (groupId > 0)      { where += ' AND ep.group_id = ?'; params.push(groupId); }
     const [rows] = await dbPool.execute(
       `SELECT f.id, f.userid, f.start_time, f.location, f.address, f.note,
-              u.full_name,
+              u.full_name, ep.avatar_url,
               dep.title AS department_name,
               grp.title AS group_name
        FROM hrm_face f
@@ -72,7 +72,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
          MAX(f.end_time)   AS last_checkout,
          SUM(f.end_time - f.start_time) AS total_seconds,
          COUNT(*) AS total_sessions,
-         u.full_name,
+         u.full_name, ep.avatar_url,
          dep.title AS department_name,
          grp.title AS group_name
        FROM hrm_face f
@@ -81,7 +81,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
        LEFT JOIN hrm_department dep ON dep.id = ep.department_id
        LEFT JOIN hrm_group grp ON grp.id = ep.group_id
        WHERE ${where}
-       GROUP BY f.userid, u.full_name, dep.title, grp.title
+       GROUP BY f.userid, u.full_name, ep.avatar_url, dep.title, grp.title
        ORDER BY last_checkout DESC`,
       params
     );
@@ -97,7 +97,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
     if (groupId > 0)      { deptFilter += ' AND ep.group_id = ?'; extraParams.push(groupId); }
     const [rows] = await dbPool.execute(
       `SELECT u.id AS userid, u.full_name, u.username,
-              ep.email,
+              ep.email, ep.avatar_url,
               dep.title AS department_name,
               grp.title AS group_name
        FROM hrm_users u
@@ -127,7 +127,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
     if (groupId > 0)      { where += ' AND ep.group_id = ?'; params.push(groupId); }
     const [rows] = await dbPool.execute(
       `SELECT f.id, f.userid, f.start_time, f.location, f.address, f.note,
-              u.full_name,
+              u.full_name, ep.avatar_url,
               dep.title AS department_name,
               grp.title AS group_name
        FROM hrm_face f
@@ -265,7 +265,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
     const { start, end } = todayTs(from, to);
     const kw = `%${keyword}%`;
     const [rows] = await dbPool.execute(
-      `SELECT u.id AS userid, u.full_name, u.username,
+      `SELECT u.id AS userid, u.full_name, u.username, ep.avatar_url,
               dep.title AS department_name,
               grp.title AS group_name,
               (SELECT COUNT(*) FROM hrm_face f2

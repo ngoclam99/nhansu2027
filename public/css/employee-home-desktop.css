@@ -96,9 +96,17 @@
         margin-top: 3px;
     }
 
-    #employee-dashboard .ci-history-card {
+    #employee-dashboard .ci-departments {
         order: 2;
     }
+
+    #employee-dashboard .ci-sidebar .ci-departments-list {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    #employee-dashboard .ci-history-card { order: 3; }
 
     #employee-dashboard .ci-shift-row {
         gap: 12px;

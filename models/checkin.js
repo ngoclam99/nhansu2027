@@ -14,6 +14,24 @@ module.exports = function createCheckinModel(dbPool) {
   };
 
   return {
+    async getWorkingDepartments() {
+      const [rows] = await dbPool.execute(
+        `SELECT u.id, u.full_name, u.username, d.id AS department_id, d.title AS department_title, d.weight
+         FROM hrm_users u
+         JOIN hrm_roles r ON r.id = u.role_id AND r.role_key = 'employee'
+         LEFT JOIN hrm_employee_profiles p ON p.user_id = u.id
+         LEFT JOIN hrm_department d ON d.id = p.department_id
+         WHERE u.is_active = 1 AND EXISTS (SELECT 1 FROM hrm_face f WHERE f.userid = u.id AND f.end_time = 0 AND f.status != 2)
+         ORDER BY d.id IS NULL, d.weight, d.title, d.id, u.full_name, u.id`
+      );
+      const departments = new Map();
+      for (const row of rows) {
+        const id = Number(row.department_id || 0);
+        if (!departments.has(id)) departments.set(id, { id, title: row.department_title || 'Chưa phân phòng ban', employees: [] });
+        departments.get(id).employees.push({ id: Number(row.id), full_name: row.full_name, username: row.username });
+      }
+      return [...departments.values()];
+    },
     /** Lịch làm việc hiện tại (tháng này) */
     async getWorkSchedule() {
       const now = new Date();

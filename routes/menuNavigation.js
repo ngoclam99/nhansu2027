@@ -40,16 +40,6 @@ const routeByKey = {
     'work-schedule': '/work-schedule'
 };
 
-const glyphs = {
-    grid: '⌂',
-    users: '♙',
-    clock: '◷',
-    calendar: '▣',
-    wallet: '$',
-    chart: '▤',
-    settings: '⚙'
-};
-
 const employeeIconPaths = {
     grid: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -59,6 +49,14 @@ const employeeIconPaths = {
     chart: '<path d="M3 3v18h18M7 14l4-4 4 3 6-7"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h5v2l2 1 2-1 2 4-2 1z"/>'
 };
+
+function renderNavIcon(iconKey) {
+    const path = employeeIconPaths[iconKey] || employeeIconPaths.grid;
+    return '<span class="nav-icon" aria-hidden="true">'
+        + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+        + `${path}</svg></span>`;
+}
 
 const chevron = [
     '<span class="nav-chevron" aria-hidden="true">',
@@ -82,8 +80,7 @@ function renderMenuNavigation(menus, pathname) {
         return `<a class="nav-item${active}${subitem}" href="${escapeHtml(route)}" `
             + `data-page="${escapeHtml(menu.label)}" `
             + `data-menu-key="${escapeHtml(menu.menu_key)}">`
-            + `<span class="nav-icon" aria-hidden="true">`
-            + `${glyphs[menu.icon_key] || '•'}</span>`
+            + renderNavIcon(menu.icon_key)
             + `${escapeHtml(menu.label)}${count}</a>`;
     }
 
@@ -110,7 +107,7 @@ function renderMenuNavigation(menus, pathname) {
                     + `<button class="nav-item nav-dropdown-trigger${active}" `
                     + 'type="button" data-menu-key="people-group" '
                     + 'data-page="Nhân sự" aria-expanded="false">'
-                    + '<span class="nav-icon" aria-hidden="true">♙</span>'
+                    + renderNavIcon('users')
                     + '<span class="nav-dropdown-label">Nhân sự</span>'
                     + `${chevron}</button><div class="nav-submenu">`
                     + `${peopleMenus.map((item) => renderLink(item, true)).join('')}`
@@ -153,14 +150,13 @@ function renderMenuNavigation(menus, pathname) {
             const active = children.some((item) => {
                 return pathname === (routeByKey[item.menu_key] || item.route);
             }) ? ' active' : '';
-            const icon = glyphs[menu.icon_key] || '•';
 
             parts.push(
                 `<div class="nav-dropdown" data-menu-key="${escapeHtml(menu.menu_key)}">`
                 + `<button class="nav-item nav-dropdown-trigger${active}" `
                 + `type="button" data-menu-key="${escapeHtml(menu.menu_key)}" `
                 + `data-page="${escapeHtml(menu.label)}" aria-expanded="false">`
-                + `<span class="nav-icon" aria-hidden="true">${icon}</span>`
+                + renderNavIcon(menu.icon_key)
                 + `<span class="nav-dropdown-label">`
                 + `${escapeHtml(menu.label)}</span>${chevron}</button>`
                 + `<div class="nav-submenu">`

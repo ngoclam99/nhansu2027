@@ -21,7 +21,7 @@
     const data = await api(`/api/employee-payroll?${params}`); grades = data.grades; renderGrades();
     $('payroll-period').textContent = `Bảng lương tháng ${data.month}/${data.year}`;
     $('payroll-summary').textContent = `${data.employees.length} nhân viên có chấm công · ${data.standardDays} ngày làm việc theo lịch`;
-    const unassigned = data.employees.filter(employee => employee.gradeId === null).length;
+    const unassigned = data.employees.filter(employee => employee.salary === null).length;
     const calculable = data.employees.filter(employee => employee.calculatedSalary !== null);
     $('payroll-stat-employees').textContent = new Intl.NumberFormat('vi-VN').format(data.employees.length);
     $('payroll-stat-days').textContent = new Intl.NumberFormat('vi-VN').format(data.standardDays);
@@ -29,10 +29,13 @@
     $('payroll-stat-salary').textContent = calculable.length ? money(calculable.reduce((sum, employee) => sum + Number(employee.calculatedSalary), 0)) : 'Chưa tính được';
     $('payroll-stat-salary-note').textContent = `Đã tính ${calculable.length}/${data.employees.length} nhân viên`;
     const body = $('payroll-body'); body.replaceChildren();
-    if (!data.employees.length) { const row = body.insertRow(); const td = cell(row, 'Không có nhân viên chấm công trong kỳ.'); td.colSpan = 9; return; }
+    if (!data.employees.length) { const row = body.insertRow(); const td = cell(row, 'Không có nhân viên chấm công trong kỳ.'); td.colSpan = 10; return; }
     data.employees.forEach((employee, index) => {
       const row = body.insertRow(); cell(row, index + 1); cell(row, employee.fullName); cell(row, employee.department); cell(row, employee.group); cell(row, employee.fullDays); cell(row, employee.workingDays);
-      const td = cell(row, ''); const select = document.createElement('select'); select.setAttribute('aria-label', `Cấp bậc của ${employee.fullName}`); select.add(new Option('Chưa chọn', '0')); grades.forEach(grade => select.add(new Option(grade.title, grade.id))); select.value = String(employee.gradeId || 0); select.addEventListener('change', async () => { select.disabled = true; try { await api('/api/employee-payroll/assign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: employee.id, grade_id: Number(select.value) }) }); await load(); } catch (error) { select.value = String(employee.gradeId || 0); fail(error); } finally { select.disabled = false; } }); td.append(select); cell(row, money(employee.salary)); cell(row, money(employee.calculatedSalary));
+      const td = cell(row, ''); const select = document.createElement('select'); select.setAttribute('aria-label', `Cấp bậc của ${employee.fullName}`); select.add(new Option('Chưa chọn', '0')); grades.forEach(grade => select.add(new Option(grade.title, grade.id))); select.value = String(employee.gradeId || 0); select.addEventListener('change', async () => { select.disabled = true; try { await api('/api/employee-payroll/assign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: employee.id, grade_id: Number(select.value) }) }); await load(); } catch (error) { select.value = String(employee.gradeId || 0); fail(error); } finally { select.disabled = false; } }); td.append(select); cell(row, money(employee.salary));
+      const labels = { responsibility: 'Trách nhiệm', technical: 'Kỹ thuật', language: 'Trợ cấp tiếng', position: 'Chức vụ/vị trí', hazard: 'Độc hại', travel: 'Đi lại', productionBonus: 'Thưởng sản xuất', note: 'Ghi chú', youngChildren: 'Con dưới 6 tuổi', monthlyBonus: 'Thưởng hàng tháng', specialBonus: 'Thưởng đặc biệt', salaryAdjustment: 'Bù lương' };
+      const details = employee.details ? Object.entries(labels).filter(([key]) => employee.details[key] !== null && employee.details[key] !== '').map(([key, label]) => `${label}: ${key === 'note' || key === 'youngChildren' ? employee.details[key] : money(employee.details[key])}`).join(' · ') : '';
+      cell(row, details || '—'); cell(row, money(employee.calculatedSalary));
     });
   }
   for (let i = 1; i <= 12; i++) month.add(new Option(`Tháng ${i}`, i)); month.value = String(now.getMonth() + 1); year.value = now.getFullYear();
@@ -48,7 +51,7 @@
     try {
       const encoded = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('Không đọc được tệp.')); reader.readAsDataURL(file); });
       const result = await api('/api/employee-payroll/grade-import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: file.name, file: encoded }) });
-      status.textContent = `Đã thêm ${result.added} cấp bậc, bỏ qua ${result.skipped} cấp bậc đã tồn tại.`;
+      status.textContent = result.type === 'employees' ? `Đã nhập ${result.imported} nhân viên.${result.unmatched.length ? ` Không tìm thấy mã thẻ: ${result.unmatched.join(', ')}.` : ''}` : `Đã thêm ${result.added} cấp bậc, bỏ qua ${result.skipped} cấp bậc đã tồn tại.`;
       try { await load(); } catch { status.textContent += ' Không thể làm mới danh sách; vui lòng tải lại trang.'; }
     } catch (error) { status.textContent = error.message; } finally { input.disabled = false; input.value = ''; }
   });

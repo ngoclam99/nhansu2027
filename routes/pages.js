@@ -84,6 +84,12 @@
         description: 'Tổng hợp công và lương nhân viên theo tháng.',
         role: 'admin'
     },
+    '/my-payroll': {
+        key: 'my-payroll',
+        title: 'Bảng lương cá nhân',
+        description: 'Theo dõi lương và ngày công của bạn.',
+        role: 'employee'
+    },
     '/my-leave': {
         key: 'employee-leave',
         title: 'Xin nghỉ phép',

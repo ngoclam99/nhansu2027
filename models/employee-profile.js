@@ -13,14 +13,20 @@ module.exports = function createEmployeeProfileModel(dbPool) {
                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'hrm_employee_profiles'
                 AND COLUMN_NAME = 'work_history' LIMIT 1`);
             if (!columns.length) await dbPool.execute('ALTER TABLE hrm_employee_profiles ADD COLUMN work_history TEXT DEFAULT NULL AFTER notes');
+            await dbPool.execute(`CREATE TABLE IF NOT EXISTS hrm_employee_profile_images (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                user_id INT UNSIGNED NOT NULL,
+                mime VARCHAR(32) NOT NULL,
+                bytes MEDIUMBLOB NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_profile_image_user (user_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
         },
         async find(userId) {
-            const [roles] = await dbPool.execute("SELECT id FROM hrm_roles WHERE role_key = 'employee' LIMIT 1");
-            if (!roles[0]) return null;
-            const [users] = await dbPool.execute('SELECT id, username, full_name, is_active FROM hrm_users WHERE id = ? AND role_id = ? LIMIT 1', [userId, roles[0].id]);
+            const [users] = await dbPool.execute("SELECT u.id, u.username, u.full_name, u.is_active FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE u.id = ? AND r.role_key IN ('employee', 'admin') LIMIT 1", [userId]);
             if (!users[0]) return null;
             const [profiles] = await dbPool.execute(`SELECT employee_code, email, gender, birthday, department_id, group_id,
-                position, phone, mcc_id, starting_date, notes, work_history FROM hrm_employee_profiles WHERE user_id = ? LIMIT 1`, [userId]);
+                position, phone, mcc_id, starting_date, notes, work_history, avatar_url FROM hrm_employee_profiles WHERE user_id = ? LIMIT 1`, [userId]);
             const profile = profiles[0] || {};
             const departmentId = Number(profile.department_id || 0);
             const groupId = Number(profile.group_id || 0);
@@ -35,6 +41,18 @@ module.exports = function createEmployeeProfileModel(dbPool) {
                 department_name: departmentResult[0][0]?.title || 'Chưa phân phòng ban',
                 group_name: groupResult[0][0]?.title || 'Chưa phân tổ/nhóm'
             };
+        },
+        async updateAvatar(userId, avatarUrl) {
+            const [result] = await dbPool.execute('UPDATE hrm_employee_profiles SET avatar_url = ? WHERE user_id = ?', [avatarUrl, userId]);
+            return result.affectedRows;
+        },
+        async addImage(userId, mime, bytes) {
+            const [result] = await dbPool.execute('INSERT INTO hrm_employee_profile_images (user_id, mime, bytes) VALUES (?, ?, ?)', [userId, mime, bytes]);
+            return result.insertId;
+        },
+        async findImage(userId, imageId) {
+            const [rows] = await dbPool.execute('SELECT mime, bytes FROM hrm_employee_profile_images WHERE user_id = ? AND id = ?', [userId, imageId]);
+            return rows[0];
         },
         async updateWorkHistory(userId, workHistory, actorId) {
             const c=await dbPool.getConnection();

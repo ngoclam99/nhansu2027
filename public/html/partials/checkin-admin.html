@@ -2,7 +2,7 @@
 <!--title:Quản lý chấm công — HRM Quản lý nhân sự-->
 <!--style:/css/styles.css?v=43-->
 <!--style:/css/responsive.css?v=1-->
-<!--style:/css/checkin-admin.css?v=1-->
+<!--style:/css/checkin-admin.css?v=2-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
@@ -480,10 +480,13 @@
     }
   }
 
-  function avatarHtml(name) {
+  function avatarHtml(name, avatarUrl) {
     const initials = (name||'').trim().split(/\s+/).slice(-2).map(p=>p[0]||'').join('').toUpperCase();
-    return `<div class="ca-avatar">${esc(initials)}</div>`;
+    const path = String(avatarUrl || '');
+    const image = /^\/uploads\/avatars\/[a-f0-9]{40}\.(?:png|jpg|webp)$/.test(path) ? `<img src="${esc(path)}" alt="">` : '';
+    return `<div class="ca-avatar">${esc(initials)}${image}</div>`;
   }
+  document.addEventListener('error', event => { if (event.target.matches?.('.ca-avatar img')) event.target.remove(); }, true);
 
   function sourceBadge(mcc) {
     return mcc ? '<span class="ca-badge ca-badge-mcc">MCC</span>' : '<span class="ca-badge ca-badge-sys">Hệ thống</span>';
@@ -499,7 +502,7 @@
       rows.forEach(r => {
         html += `<tr>
           <td style="display:flex;align-items:center;gap:10px;min-width:160px">
-            ${avatarHtml(r.full_name)}
+            ${avatarHtml(r.full_name, r.avatar_url)}
             <span>${esc(r.full_name)}</span>
           </td>
           <td class="text-center">${esc(r.department_name||'—')}</td>
@@ -523,7 +526,7 @@
       rows.forEach(r => {
         html += `<tr>
           <td style="display:flex;align-items:center;gap:10px;min-width:160px">
-            ${avatarHtml(r.full_name)}
+            ${avatarHtml(r.full_name, r.avatar_url)}
             <span>${esc(r.full_name)}</span>
           </td>
           <td class="text-center">${esc(r.department_name||'—')}</td>
@@ -545,7 +548,7 @@
       rows.forEach(r => {
         html += `<tr>
           <td style="display:flex;align-items:center;gap:10px;min-width:160px">
-            ${avatarHtml(r.full_name)}
+            ${avatarHtml(r.full_name, r.avatar_url)}
             <span>${esc(r.full_name)}</span>
           </td>
           <td class="text-center">${esc(r.username||'')}</td>
@@ -563,7 +566,7 @@
       rows.forEach(r => {
         html += `<tr>
           <td style="display:flex;align-items:center;gap:10px;min-width:160px">
-            ${avatarHtml(r.full_name)}
+            ${avatarHtml(r.full_name, r.avatar_url)}
             <span>${esc(r.full_name)}</span>
           </td>
           <td class="text-center">${esc(r.department_name||'—')}</td>
@@ -658,7 +661,7 @@
             ? '<span class="ca-badge ca-badge-info">Đã về</span>'
             : '<span class="ca-badge ca-badge-secondary">Chưa checkin</span>';
         html += `<tr>
-          <td style="display:flex;align-items:center;gap:10px">${avatarHtml(r.full_name)}<span>${esc(r.full_name)}</span></td>
+          <td style="display:flex;align-items:center;gap:10px">${avatarHtml(r.full_name, r.avatar_url)}<span>${esc(r.full_name)}</span></td>
           <td class="text-center">${esc(r.username||'')}</td>
           <td class="text-center">${esc(r.department_name||'—')}</td>
           <td class="text-center">${esc(r.group_name||'—')}</td>

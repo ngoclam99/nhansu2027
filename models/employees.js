@@ -12,7 +12,7 @@ module.exports = function createEmployeeModel(dbPool) {
 
   return {
     async list(filters = {}) {
-      const conditions = ["r.role_key = 'employee'"];
+      const conditions = ["r.role_key IN ('employee', 'admin')"];
       const parameters = [];
       const containsFilters = [
         ['keyword', '(u.username LIKE ? OR u.full_name LIKE ? OR p.employee_code LIKE ? OR p.email LIKE ?)'],
@@ -77,14 +77,14 @@ module.exports = function createEmployeeModel(dbPool) {
       const offset = (page - 1) * limit;
 
       const [rows] = await dbPool.execute(
-        `SELECT u.id AS user_id, u.username, u.full_name, u.is_active,
+        `SELECT u.id AS user_id, u.username, u.full_name, u.is_active, r.role_key,
                 p.employee_code, p.email, p.gender, p.birthday,
                 p.department_id, d.title AS department_name,
                 p.group_id, g.title AS group_name, p.position, p.phone,
-                p.mcc_id, p.starting_date, p.notes,
+                p.mcc_id, p.starting_date, p.notes, p.avatar_url,
                 p.add_to_mcc_devices, p.sync_to_mcc, p.mcc_device_ids
          ${baseQuery}
-         ORDER BY u.id DESC
+         ORDER BY (r.role_key = 'admin') DESC, u.id DESC
          LIMIT ? OFFSET ?`,
         [...parameters, limit, offset]
       );
@@ -106,7 +106,7 @@ module.exports = function createEmployeeModel(dbPool) {
 
     async find(userId) {
       const [rows] = await dbPool.execute(
-        `SELECT u.id AS user_id, u.username, u.full_name, u.is_active,
+        `SELECT u.id AS user_id, u.username, u.full_name, u.is_active, r.role_key,
                 p.employee_code, p.email, p.gender, p.birthday,
                 p.department_id, p.group_id, p.position, p.phone,
                 p.mcc_id, p.starting_date, p.notes,
@@ -114,7 +114,7 @@ module.exports = function createEmployeeModel(dbPool) {
          FROM hrm_users AS u
          INNER JOIN hrm_roles AS r ON r.id = u.role_id
          LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
-         WHERE u.id = ? AND r.role_key = 'employee' LIMIT 1`,
+         WHERE u.id = ? AND r.role_key IN ('employee', 'admin') LIMIT 1`,
         [userId]
       );
       if (!rows[0]) return null;
@@ -208,11 +208,13 @@ module.exports = function createEmployeeModel(dbPool) {
       const connection = await dbPool.getConnection();
       try {
         await connection.beginTransaction();
+        const [accounts] = await connection.execute("SELECT u.id, r.role_key FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE u.id = ? AND r.role_key IN ('employee', 'admin') FOR UPDATE", [employee.userId]);
+        if (!accounts.length) throw new Error('Không tìm thấy tài khoản.');
         await connection.execute(
           `UPDATE hrm_users AS u
            INNER JOIN hrm_roles AS r ON r.id = u.role_id
-           SET u.full_name = ?, u.is_active = ?
-           WHERE u.id = ? AND r.role_key = 'employee'`,
+           SET u.full_name = ?, u.is_active = CASE WHEN r.role_key = 'admin' THEN u.is_active ELSE ? END
+           WHERE u.id = ? AND r.role_key IN ('employee', 'admin')`,
           [employee.fullName, employee.isActive, employee.userId]
         );
         if (employee.passwordHash) {
@@ -220,32 +222,17 @@ module.exports = function createEmployeeModel(dbPool) {
             `UPDATE hrm_users AS u
              INNER JOIN hrm_roles AS r ON r.id = u.role_id
              SET u.password_hash = ?
-             WHERE u.id = ? AND r.role_key = 'employee'`,
+             WHERE u.id = ? AND r.role_key IN ('employee', 'admin')`,
             [employee.passwordHash, employee.userId]
           );
         }
-        await connection.execute(
-          `INSERT INTO hrm_employee_profiles
-             (user_id, employee_code, email, gender, birthday, department_id,
-              group_id, position, phone, mcc_id, starting_date, notes,
-              add_to_mcc_devices, sync_to_mcc, mcc_device_ids)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE employee_code = VALUES(employee_code),
-             email = VALUES(email), gender = VALUES(gender), birthday = VALUES(birthday),
-             department_id = VALUES(department_id), group_id = VALUES(group_id),
-             position = VALUES(position), phone = VALUES(phone), mcc_id = VALUES(mcc_id),
-             starting_date = VALUES(starting_date), notes = VALUES(notes),
-             add_to_mcc_devices = VALUES(add_to_mcc_devices),
-             sync_to_mcc = VALUES(sync_to_mcc),
-             mcc_device_ids = VALUES(mcc_device_ids)`,
-          [
-            employee.userId, employee.employeeCode, employee.email,
-            employee.gender, employee.birthday, employee.departmentId,
-            employee.groupId, employee.position, employee.phone, employee.mccId,
-            employee.startingDate, employee.notes, employee.addToMccDevices,
-            employee.syncToMcc, JSON.stringify(employee.mccDeviceIds)
-          ]
-        );
+        const [profiles] = await connection.execute('SELECT user_id FROM hrm_employee_profiles WHERE user_id = ? FOR UPDATE', [employee.userId]);
+        const values = [employee.employeeCode, employee.email, employee.gender, employee.birthday, employee.departmentId, employee.groupId, employee.position, employee.phone, employee.mccId, employee.startingDate, employee.notes, employee.addToMccDevices, employee.syncToMcc, JSON.stringify(employee.mccDeviceIds)];
+        if (profiles.length) {
+          await connection.execute(`UPDATE hrm_employee_profiles SET employee_code=?, email=?, gender=?, birthday=?, department_id=?, group_id=?, position=?, phone=?, mcc_id=?, starting_date=?, notes=?, add_to_mcc_devices=?, sync_to_mcc=?, mcc_device_ids=? WHERE user_id=?`, [...values, employee.userId]);
+        } else {
+          await connection.execute(`INSERT INTO hrm_employee_profiles (employee_code, email, gender, birthday, department_id, group_id, position, phone, mcc_id, starting_date, notes, add_to_mcc_devices, sync_to_mcc, mcc_device_ids, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [...values, employee.userId]);
+        }
         await connection.execute("INSERT INTO hrm_notifications (user_id,actor_id,kind,title,link) SELECT id,?,'profile','Hồ sơ nhân viên của bạn đã được cập nhật','/home' FROM hrm_users WHERE id=? AND is_active=1 AND id<>?",[actorId,employee.userId,actorId]);
         await connection.commit();
       } catch (error) {
