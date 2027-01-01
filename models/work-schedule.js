@@ -24,7 +24,7 @@
       const safeCDays = String(customDays || '[]').slice(0, 50);
       const safeLate  = Math.min(Math.max(Number(lateAllowMin) || 0, 0), 120);
       const safeBreak = Math.min(Math.max(Number(breakMin)     || 0, 0), 480);
-      const safeCoeff = [1.0, 0.5].includes(Number(workCoeff)) ? Number(workCoeff) : 1.0;
+      const safeCoeff = [2.0, 1.0, 0.5].includes(Number(workCoeff)) ? Number(workCoeff) : 1.0;
       const safeOt    = otMode === 'auto' ? 'auto' : 'manual';
       const safeOvnt  = overnight ? 1 : 0;
       const safeLimit = Number(dailyCheckinLimit);
