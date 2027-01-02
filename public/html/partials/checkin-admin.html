@@ -316,27 +316,30 @@
  </div>
 </div>
 
-<!-- ══ MODAL: Sửa ghi chú ════════════════════════════════════════ -->
+<!-- ══ MODAL: Chỉnh sửa checkin ═════════════════════════════════ -->
 <div class="ca-modal-overlay" id="ca-modal-note">
- <div class="ca-modal">
+ <div class="ca-modal ca-modal-wide">
   <div class="ca-modal-header">
-   <span class="ca-modal-title">Cập nhật ghi chú</span>
+   <span class="ca-modal-title">Chỉnh sửa thông tin Checkin</span>
    <button class="ca-modal-close" data-close="ca-modal-note" aria-label="Đóng">✕</button>
   </div>
   <div class="ca-modal-body">
    <input type="hidden" id="ca-note-recordid">
-   <div class="ca-form-group">
-    <label>Nhân viên</label>
-    <input type="text" id="ca-note-fullname" readonly>
+   <div class="ca-form-row">
+    <div class="ca-form-group"><label for="ca-note-fullname">Họ tên nhân viên</label><input type="text" id="ca-note-fullname" readonly></div>
+    <div class="ca-form-group"><label for="ca-note-department">Phòng ban</label><input type="text" id="ca-note-department" readonly></div>
+    <div class="ca-form-group"><label for="ca-note-group">Tổ/Nhóm</label><input type="text" id="ca-note-group" readonly></div>
    </div>
+   <div class="ca-form-row"><div class="ca-form-group"><label for="ca-note-start">Thời gian Checkin</label><input type="text" id="ca-note-start" readonly></div><div class="ca-form-group"></div></div>
+   <div class="ca-form-group"><label for="ca-note-classification">Phân loại Checkin</label><select id="ca-note-classification"><option value="0">Chưa phân loại</option></select></div>
    <div class="ca-form-group">
-    <label>Ghi chú</label>
-    <textarea id="ca-note-text" rows="4" placeholder="Nhập ghi chú…"></textarea>
+    <label for="ca-note-text">Ghi chú checkin</label>
+    <textarea id="ca-note-text" rows="4" maxlength="255" placeholder="Nhập ghi chú Checkin (nếu có)"></textarea>
    </div>
   </div>
   <div class="ca-modal-footer">
-   <button class="ca-btn ca-btn-secondary" data-close="ca-modal-note">Hủy</button>
-   <button class="ca-btn ca-btn-primary" id="ca-note-save">Lưu ghi chú</button>
+   <button class="ca-btn ca-btn-secondary" data-close="ca-modal-note">Đóng</button>
+   <button class="ca-btn ca-btn-primary" id="ca-note-save">Lưu thay đổi</button>
   </div>
  </div>
 </div>
@@ -516,7 +519,7 @@
               data-id="${r.id}" data-fullname="${esc(r.full_name)}"
               data-starttime="${esc(r.start_time_fmt)}" data-duration="${esc(r.duration)}">Checkout</button>
             <button class="ca-btn ca-btn-warning ca-btn-sm ca-edit-note" style="margin-left:4px"
-              data-id="${r.id}" data-fullname="${esc(r.full_name)}" data-note="${esc(r.note||'')}">Ghi chú</button>
+              data-id="${r.id}">Chỉnh sửa</button>
             <button class="ca-btn ca-btn-secondary ca-btn-sm ca-view-history" style="margin-left:4px"
               data-userid="${r.userid}" data-fullname="${esc(r.full_name)}">Lịch sử</button>
           </td>
@@ -624,6 +627,7 @@
     currentGroup = Number($('ca-filter-group').value || 0);
     loadStats();
     loadTab(activeTab);
+    if ($('ca-search-panel').classList.contains('open')) doSearch();
   }
   $('ca-apply-filter').addEventListener('click', applyFilter);
   $('ca-reset-filter').addEventListener('click', () => {
@@ -655,7 +659,8 @@
       }
       let html = '';
       data.rows.forEach(r => {
-        const statusHtml = r.is_working
+        const isWorking = Number(r.is_working) > 0 && Number(r.open_record_id) > 0;
+        const statusHtml = isWorking
           ? '<span class="ca-badge ca-badge-success">Đang làm việc</span>'
           : r.sessions_today > 0
             ? '<span class="ca-badge ca-badge-info">Đã về</span>'
@@ -667,21 +672,23 @@
           <td class="text-center">${esc(r.group_name||'—')}</td>
           <td class="text-center">${statusHtml}</td>
           <td class="text-center">
-            <button class="ca-btn ca-btn-success ca-btn-sm ca-do-checkin"
+            ${isWorking ? `<button class="ca-btn ca-btn-danger ca-btn-sm ca-do-checkout"
+              data-id="${Number(r.open_record_id)}" data-fullname="${esc(r.full_name)}"
+              data-starttime="${esc(r.open_start_time_fmt || '')}" data-duration="${esc(r.open_duration || '')}">Checkout</button>` : `<button class="ca-btn ca-btn-success ca-btn-sm ca-do-checkin"
               data-userid="${r.userid}" data-fullname="${esc(r.full_name)}"
-              data-dept="${esc(r.department_name||'')}" data-group="${esc(r.group_name||'')}">Checkin</button>
+              data-dept="${esc(r.department_name||'')}" data-group="${esc(r.group_name||'')}">Checkin</button>`}
             <button class="ca-btn ca-btn-secondary ca-btn-sm ca-view-history" style="margin-left:4px"
               data-userid="${r.userid}" data-fullname="${esc(r.full_name)}">Lịch sử</button>
           </td>
         </tr>`;
       });
       tbody.innerHTML = html;
-      bindRowActions(tbody);
     } catch {
       tbody.innerHTML = '<tr class="ca-empty"><td colspan="6">Lỗi kết nối.</td></tr>';
     }
   }
   $('ca-search-btn').addEventListener('click', doSearch);
+  bindRowActions($('ca-search-body'));
   $('ca-search-input').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
   $('ca-search-close').addEventListener('click', () => {
     $('ca-search-panel').classList.remove('open');
@@ -764,27 +771,47 @@
   });
 
   /* ── Modal Ghi chú ───────────────────────────────────────────── */
-  function openNote(btn) {
-    $('ca-note-recordid').value = btn.dataset.id;
-    $('ca-note-fullname').value = btn.dataset.fullname;
-    $('ca-note-text').value     = btn.dataset.note || '';
-    openModal('ca-modal-note');
+  async function openNote(btn) {
+    btn.disabled = true;
+    try {
+      const response = await fetch('/api/admin/checkin/edit?id=' + encodeURIComponent(btn.dataset.id), { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.message || 'Không thể tải thông tin checkin.');
+      const record = data.record;
+      $('ca-note-recordid').value = record.id;
+      $('ca-note-fullname').value = record.full_name || '';
+      $('ca-note-department').value = record.department_name || 'Chưa phân phòng ban';
+      $('ca-note-group').value = record.group_name || 'Chưa phân tổ/nhóm';
+      $('ca-note-start').value = record.start_time_fmt || '';
+      $('ca-note-text').value = record.note || '';
+      const select = $('ca-note-classification');
+      select.replaceChildren(new Option('Chưa phân loại', '0'));
+      const options = data.classifications.slice();
+      if (Number(record.id_classification_checkin) && !options.some(item => Number(item.id) === Number(record.id_classification_checkin))) {
+        options.push({ id: record.id_classification_checkin, title: record.classification_title || 'Phân loại hiện tại', note_c: record.classification_note, id_symbol: record.classification_symbol });
+      }
+      options.forEach(item => select.add(new Option([item.title, item.note_c, item.id_symbol].filter(Boolean).join(' - '), String(item.id))));
+      select.value = String(record.id_classification_checkin || 0);
+      openModal('ca-modal-note');
+    } catch (error) {
+      if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi', text: error.message });
+    } finally { btn.disabled = false; }
   }
 
   $('ca-note-save').addEventListener('click', async () => {
     const btn = $('ca-note-save');
     btn.disabled = true;
     try {
-      const r = await fetch('/api/admin/checkin/update-note', {
+      const r = await fetch('/api/admin/checkin/edit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: Number($('ca-note-recordid').value), note: $('ca-note-text').value })
+        body: JSON.stringify({ id: Number($('ca-note-recordid').value), classificationId: Number($('ca-note-classification').value), note: $('ca-note-text').value })
       });
       const data = await r.json();
-      closeModal('ca-modal-note');
       if (data.ok) {
-        if (window.Swal) Swal.fire({ icon: 'success', title: 'Đã lưu ghi chú!', timer: 1200, showConfirmButton: false });
-        loadTab(activeTab);
+        closeModal('ca-modal-note');
+        if (window.Swal) Swal.fire({ icon: 'success', title: 'Đã lưu thay đổi!', timer: 1200, showConfirmButton: false });
+        applyFilter();
       } else {
         if (window.Swal) Swal.fire({ icon: 'error', title: 'Lỗi', text: data.message });
       }

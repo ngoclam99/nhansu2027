@@ -4,6 +4,21 @@
     overflow: hidden;
 }
 
+#dashboard-view:not(.menu-horizontal) .sidebar .main-nav .nav-icon {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    place-items: center;
+    line-height: 1;
+}
+
+#dashboard-view:not(.menu-horizontal) .sidebar .main-nav .nav-icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
 .employee-avatar > img,
 .ci-avatar > img {
     position: absolute;

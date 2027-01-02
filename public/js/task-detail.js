@@ -20,9 +20,17 @@
    if(!answer.isConfirmed)return;
    try{await request('/api/tasks/'+id+'/status',{method:'POST',body:JSON.stringify({status,note:needsNote?answer.value:''})});await load();}catch(err){showError(err);}
  };
+ $('#detail-complete').onclick=async e=>{
+  const button=e.currentTarget;
+  const answer=await Swal.fire({title:'Hoàn thành công việc?',text:'Tiến độ sẽ được cập nhật thành 100%.',icon:'question',showCancelButton:true,confirmButtonText:'Hoàn thành',cancelButtonText:'Hủy'});
+  if(!answer.isConfirmed)return;
+  button.disabled=true;
+  try{await request('/api/tasks/'+id+'/status',{method:'POST',body:JSON.stringify({status:'done',note:''})});await load();}catch(err){showError(err);}finally{button.disabled=false;}
+ };
  function render(data) {
   state.detail=data;
   const task=data.task, closed=['done','cancelled'].includes(task.status), progress=Math.min(100,Math.max(0,Number(task.progress)||0));
+  $('#detail-complete').hidden=!data.canManage||closed;
   const canonical=window.taskDetailUrl(task.id,task.title);if(location.pathname!==canonical)window.history.replaceState(window.history.state,'',canonical+location.search+location.hash);
   document.title=task.title+' - HRM';text('#detail-title',task.title);text('#detail-status',(statuses[task.status]||task.status)+(task.overdue?' · Quá hạn':''));text('#detail-created','Tạo lúc '+date(task.created_at)+' bởi '+(task.creator_name||'Không xác định'));
   $('#detail-description').replaceChildren(window.renderTaskContent(task.description||'Chưa có nội dung.'));

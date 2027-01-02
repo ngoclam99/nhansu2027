@@ -79,7 +79,7 @@ async function renderManagedMenus() {
     const row = document.createElement('tr'); const position = document.createElement('td'); position.textContent = String(index + 1).padStart(2, '0');
     const name = document.createElement('td'); const iconGlyphs = {grid:'⌂',users:'♙',clock:'◷',calendar:'▣',wallet:'＄',chart:'▤',settings:'⚙'}; const icon = document.createElement('span'); icon.className = 'menu-manager-icon'; icon.setAttribute('aria-hidden','true'); icon.textContent = iconGlyphs[menu.icon_key] || '•'; const text = document.createElement('span'); text.className = 'menu-manager-name'; const strong = document.createElement('strong'); strong.textContent = `${menu.parent_id ? '↳ ' : ''}${menu.label}`; const small = document.createElement('small'); small.textContent = menu.is_visible ? 'Đang hiện' : 'Đang ẩn'; text.append(strong, small); name.append(icon, text);
     const route = document.createElement('td'); route.textContent = menu.route;
-    const permission = document.createElement('td'); permission.textContent = ({ all: 'Tất cả', admin: 'Quản trị', employee: 'Nhân viên' })[menu.permission] || menu.permission;
+    const permission = document.createElement('td'); const badge = document.createElement('span'); const scope = ['all', 'admin', 'employee'].includes(menu.permission) ? menu.permission : 'other'; badge.className = `menu-permission-badge menu-permission-${scope}`; badge.textContent = ({ all: 'Tất cả', admin: 'Quản trị', employee: 'Nhân viên' })[menu.permission] || menu.permission; permission.append(badge);
     const actions = document.createElement('td'); actions.className = 'menu-row-actions';
     [['↑','up'],['↓','down'],['Sửa','edit'],['Xóa','delete']].forEach(([label, action]) => { const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.dataset.action = action; button.dataset.id = menu.id; button.disabled = (action === 'up' && index === 0) || (action === 'down' && index === menus.length - 1); actions.append(button); });
     row.append(position, name, route, permission, actions); tbody.append(row);
@@ -305,7 +305,7 @@ async function loadAccountEditor(accountId = null) {
   try {
     const { accounts, roles } = await fetchManagedAccounts();
     const roleSelect = document.querySelector('#account-edit-role');
-    roleSelect.replaceChildren(...roles.map(role => new Option(role.role_key === 'admin' ? 'Quản trị viên' : role.role_key === 'employee' ? 'Nhân viên' : role.role_key, role.id)));
+    roleSelect.replaceChildren(...roles.map(role => { const active = ['admin', 'employee'].includes(role.role_key); const option = new Option((role.name || role.role_key) + (active ? '' : ' (chưa áp dụng)'), role.id); option.disabled = !active; return option; }));
     const account = accountId ? accounts.find(item => Number(item.id) === Number(accountId)) : null;
     if (accountId && !account) throw new Error('Không tìm thấy tài khoản cần sửa.');
     document.querySelector('#account-editor-title').textContent = account ? 'Sửa tài khoản' : 'Thêm tài khoản';

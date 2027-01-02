@@ -18,6 +18,13 @@
  #dashboard-view .admin-mobile-service .nav-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#83caff,#2879c9);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #2162a5,0 5px 9px #2363a433;color:white;font-size:17px}
  #dashboard-view .admin-mobile-service[data-menu-key="task-management"] .nav-icon{background:linear-gradient(145deg,#c6a2f3,#7656bc);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #5e459a,0 5px 9px #6550a533}
  #dashboard-view .admin-mobile-service:is([data-menu-key="leave"],[data-menu-key="leave-request"],[data-menu-key="employee-leave"]) .nav-icon{background:linear-gradient(145deg,#87daca,#268f83);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #1c7169,0 5px 9px #247e7633}
+ #dashboard-view .admin-mobile-service[data-menu-key="employee-payroll"] .nav-icon{background:linear-gradient(145deg,#73d4ac,#16885f);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #126e4e,0 5px 9px #16885f33}
+ #dashboard-view .admin-mobile-service[data-menu-key="employee-management"] .nav-icon{background:linear-gradient(145deg,#8abefa,#356fbd);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #285997,0 5px 9px #356fbd33}
+ #dashboard-view .admin-mobile-service[data-menu-key="department-management"] .nav-icon{background:linear-gradient(145deg,#b1a4f2,#7055b5);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #594394,0 5px 9px #7055b533}
+ #dashboard-view .admin-mobile-service[data-menu-key="group-management"] .nav-icon{background:linear-gradient(145deg,#72c9d5,#258797);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #1d6c79,0 5px 9px #25879733}
+ #dashboard-view .admin-mobile-service[data-menu-key="classification-management"] .nav-icon{background:linear-gradient(145deg,#efbd77,#c47a26);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #9c5e1b,0 5px 9px #c47a2633}
+ #dashboard-view .admin-mobile-service[data-menu-key="checkin-admin"] .nav-icon{background:linear-gradient(145deg,#f09e9d,#c55461);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #9f414e,0 5px 9px #c5546133}
+ #dashboard-view .admin-mobile-service[data-menu-key="tag-mcc"] .nav-icon{background:linear-gradient(145deg,#9eaee2,#596ea8);box-shadow:inset 0 1px 2px #fff9,0 3px 0 #475a8b,0 5px 9px #596ea833}
  #dashboard-view .admin-mobile-services{display:block;margin:0 0 18px;padding:14px 10px;background:#fff;border-radius:12px}
  #admin-mobile-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
  #admin-mobile-services .admin-mobile-service{min-height:62px}

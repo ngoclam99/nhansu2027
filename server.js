@@ -8,6 +8,8 @@ const { OAuth2Client } = require('google-auth-library');
 const createUserModel = require('./models/users');
 const createSettingsModel = require('./models/settings');
 const createAccountModel = require('./models/accounts');
+const createRoleModel = require('./models/roles');
+const { handleRoles } = require('./routes/roles');
 const createMenuModel = require('./models/menus');
 const createEmployeeModel = require('./models/employees');
 const createCheckinModel = require('./models/checkin');
@@ -123,6 +125,7 @@ const dbPool = mysql.createPool({ host: process.env.DB_HOST || '127.0.0.1', port
 const userModel = createUserModel(dbPool);
 const settingsModel = createSettingsModel(dbPool);
 const accountModel = createAccountModel(dbPool);
+const roleModel = createRoleModel(dbPool);
 const menuModel = createMenuModel(dbPool);
 const employeeModel = createEmployeeModel(dbPool);
 const checkinModel = createCheckinModel(dbPool);
@@ -308,9 +311,9 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const layout = resolveIncludes(layoutSource);
   const employeeLayout = layoutFile === 'layout-employee.html';
   const adminLayout = layoutFile === 'layout-dashboard.html';
-  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=13'] : fragment.styles;
+  const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=14'] : fragment.styles;
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=6'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=4'] : fragment.scripts;
-  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=3'); scripts.push('/js/notifications.js?v=2'); }
+  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=6'); scripts.push('/js/notifications.js?v=2'); }
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
   const scriptLines = scripts.map(src => `  <script src="${src.startsWith('/js/app.js?') ? '/js/app.js?v=62' : src}">\n  </script>`).join('\n');
   return layout
@@ -370,6 +373,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
   try {
     if (pathname.startsWith('/api/')) {
+      if (pathname === '/api/admin/roles' || /^\/api\/admin\/roles\/\d+$/.test(pathname)) return await handleRoles({ model: roleModel, readSession, readBody, sendJson, req, res, url });
       if (pathname === '/api/notifications' || pathname.startsWith('/api/notifications/')) return await handleNotifications({model:notificationModel,notifications,readSession,queryUser,sendJson,req,res,url});
       if (req.method === 'POST' && pathname === '/api/login') {
         const body = await readBody(req);

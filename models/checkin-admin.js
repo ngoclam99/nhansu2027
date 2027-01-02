@@ -48,6 +48,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
               grp.title AS group_name
        FROM hrm_face f
        JOIN hrm_users u ON u.id = f.userid
+       JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
        LEFT JOIN hrm_employee_profiles ep ON ep.user_id = f.userid
        LEFT JOIN hrm_department dep ON dep.id = ep.department_id
        LEFT JOIN hrm_group grp ON grp.id = ep.group_id
@@ -77,6 +78,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
          grp.title AS group_name
        FROM hrm_face f
        JOIN hrm_users u ON u.id = f.userid
+       JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
        LEFT JOIN hrm_employee_profiles ep ON ep.user_id = f.userid
        LEFT JOIN hrm_department dep ON dep.id = ep.department_id
        LEFT JOIN hrm_group grp ON grp.id = ep.group_id
@@ -101,6 +103,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
               dep.title AS department_name,
               grp.title AS group_name
        FROM hrm_users u
+       JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
        LEFT JOIN hrm_employee_profiles ep ON ep.user_id = u.id
        LEFT JOIN hrm_department dep ON dep.id = ep.department_id
        LEFT JOIN hrm_group grp ON grp.id = ep.group_id
@@ -132,6 +135,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
               grp.title AS group_name
        FROM hrm_face f
        JOIN hrm_users u ON u.id = f.userid
+       JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
        LEFT JOIN hrm_employee_profiles ep ON ep.user_id = f.userid
        LEFT JOIN hrm_department dep ON dep.id = ep.department_id
        LEFT JOIN hrm_group grp ON grp.id = ep.group_id
@@ -148,10 +152,10 @@ module.exports = function createCheckinAdminModel(dbPool) {
 
     // Tổng nhân viên hoạt động
     const totalParams = [];
-    let totalJoin = '';
+    let totalJoin = "JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'";
     let totalWhere = 'u.is_active = 1';
     if (departmentId > 0 || groupId > 0) {
-      totalJoin = 'LEFT JOIN hrm_employee_profiles ep ON ep.user_id = u.id';
+      totalJoin += ' LEFT JOIN hrm_employee_profiles ep ON ep.user_id = u.id';
       if (departmentId > 0) { totalWhere += ' AND ep.department_id = ?'; totalParams.push(departmentId); }
       if (groupId > 0)      { totalWhere += ' AND ep.group_id = ?'; totalParams.push(groupId); }
     }
@@ -161,7 +165,7 @@ module.exports = function createCheckinAdminModel(dbPool) {
     );
 
     // Điều kiện lọc dept/group cho các query dùng JOIN ep
-    const epJoin = 'LEFT JOIN hrm_employee_profiles ep ON ep.user_id = f.userid';
+    const epJoin = "JOIN hrm_users u ON u.id = f.userid JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin' LEFT JOIN hrm_employee_profiles ep ON ep.user_id = f.userid";
     const deptCond = departmentId > 0 ? ' AND ep.department_id = ?' : '';
     const groupCond = groupId > 0 ? ' AND ep.group_id = ?' : '';
     const extraFilters = [
@@ -260,6 +264,45 @@ module.exports = function createCheckinAdminModel(dbPool) {
     );
   }
 
+  async function getCheckinEdit(recordId) {
+    const [rows] = await dbPool.execute(
+      `SELECT f.id, f.start_time, f.note, f.id_classification_checkin,
+              u.full_name, ep.department_id, dep.title AS department_name, grp.title AS group_name,
+              c.title AS classification_title, c.note_c AS classification_note, c.id_symbol AS classification_symbol
+       FROM hrm_face f
+       JOIN hrm_users u ON u.id = f.userid
+       JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
+       LEFT JOIN hrm_employee_profiles ep ON ep.user_id = u.id
+       LEFT JOIN hrm_department dep ON dep.id = ep.department_id
+       LEFT JOIN hrm_group grp ON grp.id = ep.group_id
+       LEFT JOIN hrm_classification c ON c.id = f.id_classification_checkin
+       WHERE f.id = ? AND f.end_time = 0 AND f.status != 2 LIMIT 1`,
+      [recordId]
+    );
+    const record = rows[0];
+    if (!record) return null;
+    const [classifications] = await dbPool.execute(
+      `SELECT id, title, note_c, id_symbol FROM hrm_classification
+       WHERE id_department = ? AND title = 'Checkin' ORDER BY note_c, id`,
+      [Number(record.department_id || 0)]
+    );
+    return { record, classifications };
+  }
+
+  async function updateCheckin({ recordId, classificationId, note }) {
+    const detail = await getCheckinEdit(recordId);
+    if (!detail) return 'not_found';
+    const currentId = Number(detail.record.id_classification_checkin || 0);
+    if (classificationId !== 0 && classificationId !== currentId &&
+        !detail.classifications.some(item => Number(item.id) === classificationId)) return 'invalid_classification';
+    const [result] = await dbPool.execute(
+      `UPDATE hrm_face SET id_classification_checkin = ?, note = ?
+       WHERE id = ? AND end_time = 0 AND status != 2`,
+      [classificationId, note, recordId]
+    );
+    return result.affectedRows ? 'ok' : 'not_found';
+  }
+
   /* ── Tìm kiếm nhân viên ──────────────────────────────────────────── */
   async function searchEmployee(keyword, from, to) {
     const { start, end } = todayTs(from, to);
@@ -270,10 +313,16 @@ module.exports = function createCheckinAdminModel(dbPool) {
               grp.title AS group_name,
               (SELECT COUNT(*) FROM hrm_face f2
                WHERE f2.userid = u.id AND f2.start_time >= ? AND f2.start_time <= ?) AS sessions_today,
-              (SELECT COUNT(*) FROM hrm_face f3
-               WHERE f3.userid = u.id AND f3.start_time >= ? AND f3.start_time <= ?
-                 AND f3.end_time = 0 AND f3.status != 2) AS is_working
+              open_face.id AS open_record_id, open_face.start_time AS open_start_time,
+              (open_face.id IS NOT NULL) AS is_working
        FROM hrm_users u
+       JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
+       LEFT JOIN hrm_face open_face ON open_face.id = (
+         SELECT f3.id FROM hrm_face f3
+         WHERE f3.userid = u.id AND f3.start_time >= ? AND f3.start_time <= ?
+           AND f3.end_time = 0 AND f3.status != 2
+         ORDER BY f3.start_time DESC, f3.id DESC LIMIT 1
+       )
        LEFT JOIN hrm_employee_profiles ep ON ep.user_id = u.id
        LEFT JOIN hrm_department dep ON dep.id = ep.department_id
        LEFT JOIN hrm_group grp ON grp.id = ep.group_id
@@ -298,6 +347,8 @@ module.exports = function createCheckinAdminModel(dbPool) {
     adminCheckin,
     adminCheckout,
     updateCheckinNote,
+    getCheckinEdit,
+    updateCheckin,
     searchEmployee,
   };
 };

@@ -111,7 +111,11 @@ async function handleCheckinAdmin({ model, readSession, sendJson, readBody, url,
   if (req.method === 'GET' && pathname === '/api/admin/checkin/search') {
     const keyword = (url.searchParams.get('keyword') || '').trim();
     if (!keyword) return sendJson(res, 400, { ok: false, message: 'Nhập từ khóa tìm kiếm.' });
-    const rows = await model.searchEmployee(keyword, from, to);
+    const rows = (await model.searchEmployee(keyword, from, to)).map(row => ({
+      ...row,
+      open_start_time_fmt: formatTs(row.open_start_time),
+      open_duration: row.open_start_time ? durationStr(Math.floor(Date.now() / 1000) - Number(row.open_start_time)) : '',
+    }));
     return sendJson(res, 200, { ok: true, rows });
   }
 
@@ -131,6 +135,28 @@ async function handleCheckinAdmin({ model, readSession, sendJson, readBody, url,
     if (!recordId) return sendJson(res, 400, { ok: false, message: 'Thiếu id bản ghi.' });
     const result = await model.adminCheckout({ recordId, note: String(body.note || '').slice(0, 500) });
     return sendJson(res, 200, { ok: true, record: result });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/checkin/edit') {
+    const recordId = Number(url.searchParams.get('id'));
+    if (!Number.isSafeInteger(recordId) || recordId < 1) return sendJson(res, 400, { ok: false, message: 'Mã bản ghi không hợp lệ.' });
+    const detail = await model.getCheckinEdit(recordId);
+    if (!detail) return sendJson(res, 404, { ok: false, message: 'Không tìm thấy ca đang làm việc.' });
+    detail.record.start_time_fmt = formatTs(detail.record.start_time);
+    return sendJson(res, 200, { ok: true, ...detail });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/checkin/edit') {
+    const body = await readBody(req);
+    const recordId = Number(body.id);
+    const classificationId = Number(body.classificationId);
+    if (!Number.isSafeInteger(recordId) || recordId < 1 || !Number.isSafeInteger(classificationId) || classificationId < 0 || typeof body.note !== 'string' || body.note.length > 255) {
+      return sendJson(res, 400, { ok: false, message: 'Thông tin chỉnh sửa không hợp lệ.' });
+    }
+    const result = await model.updateCheckin({ recordId, classificationId, note: body.note });
+    if (result === 'not_found') return sendJson(res, 404, { ok: false, message: 'Không tìm thấy ca đang làm việc.' });
+    if (result === 'invalid_classification') return sendJson(res, 400, { ok: false, message: 'Phân loại checkin không thuộc phòng ban của nhân viên.' });
+    return sendJson(res, 200, { ok: true });
   }
 
   /* POST /api/admin/checkin/update-note */

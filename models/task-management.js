@@ -374,9 +374,9 @@ module.exports = function createTaskManagementModel(pool) {
             return transaction(async c => {
                 const a = await access(c,user,id,true), old = a.task.status;
                 const transitions = {
-                    new: ['doing','paused','cancelled'], doing: ['review','paused','cancelled'],
-                    rework: ['doing','review','paused','cancelled'], review: ['done','rework','cancelled'],
-                    paused: ['doing','cancelled'], done: [], cancelled: []
+                    new: ['doing','paused','cancelled','done'], doing: ['review','paused','cancelled','done'],
+                    rework: ['doing','review','paused','cancelled','done'], review: ['done','rework','cancelled'],
+                    paused: ['doing','cancelled','done'], done: [], cancelled: []
                 };
                 if (!transitions[old]?.includes(target)) throw fail('Chuyển trạng thái không hợp lệ.');
                 if (target === 'review' ? !a.owner : ['done','rework','paused','cancelled'].includes(target) ? !a.manage : !(a.owner || a.manage)) throw fail('Bạn không có quyền thực hiện thao tác này.',403);

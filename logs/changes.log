@@ -159,3 +159,17 @@
 2027-01-01 11:06:54 +07:00 - Employee check-in: remove working-staff description and retain heading spacing.
 2027-01-01 11:12:01 +07:00 - Employee menu: add personal payroll page and restyle leave summary cards.
 2027-01-01 11:19:02 +07:00 - work-schedule: add 2.0 attendance coefficient option and validation.
+2027-01-01 19:10:41 +07:00 - admin mobile: distinguish service icon colors and anchor notification bell to page header.
+2027-01-01 19:14:19 +07:00 - checkin-admin: exclude admin accounts from attendance lists, search and statistics.
+2027-01-01 19:16:23 +07:00 - checkin-admin: align search actions with open attendance sessions and refresh search after changes.
+2027-01-01 19:18:06 +07:00 - checkin-admin: add edit modal for open checkin classification and notes.
+2027-01-02 07:08:31 +07:00 - task detail: add completion button and allow authorized managers to finish open tasks at 100 percent.
+2027-01-02 07:12:46 +07:00 - menu management: show colored permission badges and refresh asset versions.
+2027-01-02 07:15:46 +07:00 - settings: add admin role catalog and creation, keeping custom roles unavailable for account assignment.
+2027-01-02 07:17:25 +07:00 - settings: normalize role creation button and add spacing between settings sections.
+2027-01-02 07:19:08 +07:00 - sidebar: restore vertical navigation icon sizing and remove support card.
+2027-01-02 07:19:38 +07:00 - notifications: make admin desktop bell scroll with the page.
+2027-01-02 07:21:02 +07:00 - accounts: show all catalog roles and mark unimplemented roles unavailable for assignment.
+2027-01-02 07:24:02 +07:00 - role management: allow deletion of unused custom roles while protecting built-in roles.
+2027-01-02 07:26:14 +07:00 - role management: generate unique role keys from names and remove status column.
+2027-01-02 07:28:42 +07:00 - notifications: remove fixed positioning from the base bell style.

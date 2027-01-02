@@ -18,12 +18,12 @@
 <!--script:/js/menu.js?v=7-->
 <!--script:/js/app.js?v=62-->
 <!--script:/js/task-content.js?v=5-->
-<!--script:/js/task-detail.js?v=15-->
+<!--script:/js/task-detail.js?v=16-->
 <main class="dashboard-content route-content task-detail-page" id="route-page">
  <a class="task-detail-back" href="/tasks">← Danh sách công việc</a>
  <div id="task-detail-error" class="task-detail-error" hidden></div>
  <article id="task-detail-view" class="task-detail-view" hidden>
-  <header class="task-detail-header"><div class="task-detail-heading"><h1 id="detail-title"></h1><button type="button" id="detail-edit" class="task-edit-link" hidden>Edit</button></div><div class="task-detail-meta"><span id="detail-status" class="task-detail-status"></span><span id="detail-created"></span><select id="detail-status-action" aria-label="Chuyển trạng thái" hidden></select></div></header>
+  <header class="task-detail-header"><div class="task-detail-heading"><h1 id="detail-title"></h1><button type="button" id="detail-edit" class="task-edit-link" hidden>Edit</button></div><div class="task-detail-meta"><span id="detail-status" class="task-detail-status"></span><span id="detail-created"></span><select id="detail-status-action" aria-label="Chuyển trạng thái" hidden></select><button type="button" id="detail-complete" class="button-base button-blue" hidden>Hoàn thành</button></div></header>
   <div class="task-detail-layout">
    <div class="task-detail-main">
     <section class="task-detail-description"><h2>Nội dung công việc</h2><div id="detail-description"></div><form id="detail-edit-form" class="task-inline-form" hidden><label for="detail-edit-title">Tên công việc</label><input id="detail-edit-title" maxlength="255" required><label for="detail-edit-description">Nội dung</label><textarea id="detail-edit-description" rows="7" maxlength="20000"></textarea><label class="task-image-size-control" id="detail-edit-image-size" hidden>Kích thước ảnh <select aria-label="Kích thước ảnh"><option value="25">25%</option><option value="50">50%</option><option value="80" selected>80%</option><option value="90">90%</option><option value="100">100%</option></select></label><small id="detail-edit-editor-error" hidden>Không tải được CKEditor; bạn có thể nhập văn bản.</small><div id="detail-edit-file-wrap"><label for="detail-edit-file">Đính kèm tài liệu</label><input id="detail-edit-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"><small>PDF, PNG, JPG, DOCX hoặc XLSX; tối đa 5 MB</small></div><div class="task-inline-actions"><button class="button-base button-blue" type="submit">Lưu</button><button class="button-base button-neutral" id="detail-edit-cancel" type="button">Hủy</button></div></form></section>

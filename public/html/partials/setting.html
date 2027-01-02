@@ -1,11 +1,13 @@
 ﻿<!--layout:dashboard-->
 <!--title:Cấu hình — HRM Quản lý nhân sự-->
-<!--style:/css/styles.css?v=43-->
+<!--style:/css/styles.css?v=44-->
+<!--style:/css/roles.css?v=3-->
 <!--script:/js/vendor/sweetalert2/sweetalert2.all.min.js-->
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=6-->
-<!--script:/js/app.js?v=54-->
+<!--script:/js/app.js?v=64-->
+<!--script:/js/roles.js?v=3-->
 <main class="settings-page hidden" id="settings-page">
      <div class="settings-frame">
       <section class="settings-content">
@@ -53,6 +55,10 @@
          <a class="secondary-settings-button" data-open-settings-section="menu" href="/settings/menus">
           Quản lý menu
          </a>
+        </div>
+        <div class="settings-inline-action">
+         <div><strong>Vai trò hệ thống</strong><p>Xem danh sách và tạo vai trò mới.</p></div>
+         <button class="secondary-settings-button" id="roles-open" type="button">Quản lý quyền</button>
         </div>
        </section>
        <section class="settings-section hidden" data-settings-panel="menu" id="settings-menu">
@@ -363,3 +369,8 @@
       </section>
      </div>
     </main>
+<dialog class="roles-dialog" id="roles-dialog" aria-labelledby="roles-title">
+ <div class="roles-header"><div><h2 id="roles-title">Quản lý quyền</h2><p>Danh sách vai trò của hệ thống</p></div><button class="roles-close" id="roles-close" type="button" aria-label="Đóng">×</button></div>
+ <div class="roles-table-wrap"><table><thead><tr><th>Tên vai trò</th><th>Mã vai trò</th><th>Thao tác</th></tr></thead><tbody id="roles-list"></tbody></table></div>
+ <form id="roles-form" class="roles-form"><h3>Thêm vai trò</h3><div class="roles-fields"><label>Tên vai trò<input id="roles-name" maxlength="100" required placeholder="Ví dụ: Trưởng phòng"></label></div><p id="roles-error" class="roles-error" role="alert" hidden></p><button class="button-base button-blue" type="submit">Thêm vai trò</button></form>
+</dialog>
