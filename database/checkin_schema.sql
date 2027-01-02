@@ -3,6 +3,14 @@
 
 SET NAMES utf8mb4;
 
+CREATE TABLE IF NOT EXISTS `hrm_site_branding` (
+  `id` tinyint unsigned NOT NULL PRIMARY KEY,
+  `site_name` varchar(100) NOT NULL,
+  `logo` longblob DEFAULT NULL,
+  `logo_mime` varchar(20) NOT NULL DEFAULT '',
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `hrm_face` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `userid` int NOT NULL DEFAULT 0,
@@ -278,6 +286,13 @@ CREATE TABLE IF NOT EXISTS `hrm_classification_mcc` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Per employee dynamic tag tables are created at runtime by manage-tagmcc.php.
+CREATE TABLE IF NOT EXISTS `hrm_menu_roles` (
+  `menu_id` int unsigned NOT NULL,
+  `role_id` int unsigned NOT NULL,
+  PRIMARY KEY (`menu_id`,`role_id`),
+  CONSTRAINT `fk_hrm_menu_roles_menu` FOREIGN KEY (`menu_id`) REFERENCES `hrm_menus` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_hrm_menu_roles_role` FOREIGN KEY (`role_id`) REFERENCES `hrm_roles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- The original module dump's view stub is deliberately omitted; replace DEFINER-bound dump view with this portable view.
 CREATE OR REPLACE VIEW `hrm_checkout_summary` AS
 SELECT f.userid AS userid, DATE(FROM_UNIXTIME(f.start_time)) AS checkin_date,

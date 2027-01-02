@@ -6,7 +6,7 @@
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=6-->
-<!--script:/js/app.js?v=64-->
+<!--script:/js/app.js?v=67-->
 <!--script:/js/roles.js?v=3-->
 <main class="settings-page hidden" id="settings-page">
      <div class="settings-frame">
@@ -25,24 +25,12 @@
           Đang hoạt động
          </span>
         </div>
-        <div class="settings-info-grid">
-         <article class="settings-info-card">
-          <span class="settings-info-icon">
-           H
-          </span>
-          <div>
-           <small>
-            SẢN PHẨM
-           </small>
-           <strong>
-            HRM Quản lý nhân sự
-           </strong>
-           <p>
-            Không gian quản trị nhân sự nội bộ.
-           </p>
-          </div>
-         </article>
-        </div>
+        <form class="site-branding-form" id="site-branding-form">
+         <h3>Thông tin website</h3>
+         <div class="site-branding-fields"><label>Tên website<input id="site-branding-name" maxlength="100" required></label><label>Logo website<input id="site-branding-logo" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG hoặc WebP, tối đa 2 MB. Để trống nếu giữ logo hiện tại.</small></label></div>
+         <div class="site-branding-preview" id="site-branding-preview" hidden><img alt="Xem trước logo"><span>Logo website</span></div>
+         <p id="site-branding-message" role="status" aria-live="polite"></p><button class="button-base button-blue" type="submit">Lưu thông tin website</button>
+        </form>
         <div class="settings-inline-action">
          <div>
           <strong>
@@ -334,20 +322,7 @@
           <select id="menu-edit-parent">
           </select>
          </label>
-         <label>
-          Quyền truy cập
-          <select id="menu-edit-permission">
-           <option value="all">
-            Tất cả
-           </option>
-           <option value="admin">
-            Quản trị
-           </option>
-           <option value="employee">
-            Nhân viên
-           </option>
-          </select>
-         </label>
+         <fieldset class="menu-permission-options"><legend>Quyền truy cập</legend><div id="menu-edit-permission"></div></fieldset>
          <label>
           Thứ tự
           <input id="menu-edit-order" min="1" type="number"/>

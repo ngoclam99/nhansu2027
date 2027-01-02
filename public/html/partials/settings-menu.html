@@ -5,7 +5,7 @@
 <!--script:/js/shared-shell.js?v=1-->
 <!--script:/js/permissions.js?v=1-->
 <!--script:/js/menu.js?v=6-->
-<!--script:/js/app.js?v=63-->
+<!--script:/js/app.js?v=67-->
 <main class="settings-page hidden" id="settings-page">
      <div class="settings-frame">
       <section class="settings-content">
@@ -184,20 +184,7 @@
           <select id="menu-edit-parent">
           </select>
          </label>
-         <label>
-          Quyền truy cập
-          <select id="menu-edit-permission">
-           <option value="all">
-            Tất cả
-           </option>
-           <option value="admin">
-            Quản trị
-           </option>
-           <option value="employee">
-            Nhân viên
-           </option>
-          </select>
-         </label>
+         <fieldset class="menu-permission-options"><legend>Quyền truy cập</legend><div id="menu-edit-permission"></div></fieldset>
          <label>
           Thứ tự
           <input id="menu-edit-order" min="1" type="number"/>

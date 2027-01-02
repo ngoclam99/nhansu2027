@@ -12,7 +12,7 @@ module.exports = function createEmployeeModel(dbPool) {
 
   return {
     async list(filters = {}) {
-      const conditions = ["r.role_key IN ('employee', 'admin')"];
+      const conditions = ['1=1'];
       const parameters = [];
       const containsFilters = [
         ['keyword', '(u.username LIKE ? OR u.full_name LIKE ? OR p.employee_code LIKE ? OR p.email LIKE ?)'],
@@ -114,7 +114,7 @@ module.exports = function createEmployeeModel(dbPool) {
          FROM hrm_users AS u
          INNER JOIN hrm_roles AS r ON r.id = u.role_id
          LEFT JOIN hrm_employee_profiles AS p ON p.user_id = u.id
-         WHERE u.id = ? AND r.role_key IN ('employee', 'admin') LIMIT 1`,
+         WHERE u.id = ? LIMIT 1`,
         [userId]
       );
       if (!rows[0]) return null;
@@ -208,13 +208,13 @@ module.exports = function createEmployeeModel(dbPool) {
       const connection = await dbPool.getConnection();
       try {
         await connection.beginTransaction();
-        const [accounts] = await connection.execute("SELECT u.id, r.role_key FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE u.id = ? AND r.role_key IN ('employee', 'admin') FOR UPDATE", [employee.userId]);
+        const [accounts] = await connection.execute("SELECT u.id, r.role_key FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE u.id = ? FOR UPDATE", [employee.userId]);
         if (!accounts.length) throw new Error('Không tìm thấy tài khoản.');
         await connection.execute(
           `UPDATE hrm_users AS u
            INNER JOIN hrm_roles AS r ON r.id = u.role_id
            SET u.full_name = ?, u.is_active = CASE WHEN r.role_key = 'admin' THEN u.is_active ELSE ? END
-           WHERE u.id = ? AND r.role_key IN ('employee', 'admin')`,
+           WHERE u.id = ?`,
           [employee.fullName, employee.isActive, employee.userId]
         );
         if (employee.passwordHash) {
@@ -222,7 +222,7 @@ module.exports = function createEmployeeModel(dbPool) {
             `UPDATE hrm_users AS u
              INNER JOIN hrm_roles AS r ON r.id = u.role_id
              SET u.password_hash = ?
-             WHERE u.id = ? AND r.role_key IN ('employee', 'admin')`,
+             WHERE u.id = ?`,
             [employee.passwordHash, employee.userId]
           );
         }
@@ -247,7 +247,7 @@ module.exports = function createEmployeeModel(dbPool) {
       const [result] = await dbPool.execute(
         `UPDATE hrm_users AS u
          INNER JOIN hrm_roles AS r ON r.id = u.role_id
-         SET u.is_active = 0 WHERE u.id = ? AND r.role_key = 'employee'`,
+         SET u.is_active = 0 WHERE u.id = ? AND r.role_key <> 'admin'`,
         [userId]
       );
       return result.affectedRows > 0;

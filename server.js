@@ -8,6 +8,8 @@ const { OAuth2Client } = require('google-auth-library');
 const createUserModel = require('./models/users');
 const createSettingsModel = require('./models/settings');
 const createAccountModel = require('./models/accounts');
+const createSiteBrandingModel = require('./models/site-branding');
+const { handleSiteBranding } = require('./routes/site-branding');
 const createRoleModel = require('./models/roles');
 const { handleRoles } = require('./routes/roles');
 const createMenuModel = require('./models/menus');
@@ -125,6 +127,7 @@ const dbPool = mysql.createPool({ host: process.env.DB_HOST || '127.0.0.1', port
 const userModel = createUserModel(dbPool);
 const settingsModel = createSettingsModel(dbPool);
 const accountModel = createAccountModel(dbPool);
+const siteBrandingModel = createSiteBrandingModel(dbPool);
 const roleModel = createRoleModel(dbPool);
 const menuModel = createMenuModel(dbPool);
 const employeeModel = createEmployeeModel(dbPool);
@@ -237,7 +240,7 @@ async function queryUser(username) {
   return userModel.findActiveByUsername(username);
 }
 function publicUser(row) {
-  return { id: Number(row.id), username: row.username, full_name: row.full_name, role: row.role, avatar_url: row.avatar_url || '', menu_orientation: row.menu_orientation === 'horizontal' ? 'horizontal' : 'vertical' };
+  return { id: Number(row.id), username: row.username, full_name: row.full_name, role: row.role, role_key: row.role_key || row.role, avatar_url: row.avatar_url || '', menu_orientation: row.menu_orientation === 'horizontal' ? 'horizontal' : 'vertical' };
 }
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -313,9 +316,9 @@ function renderPage(fragmentName, orientationClass = '', userRole = '') {
   const adminLayout = layoutFile === 'layout-dashboard.html';
   const styles = employeeLayout ? [...fragment.styles, '/css/mobile-home.css?v=12'] : adminLayout ? [...fragment.styles, '/css/admin-mobile-home.css?v=14'] : fragment.styles;
   const scripts = employeeLayout ? [...fragment.scripts, '/js/mobile-home.js?v=6'] : adminLayout ? [...fragment.scripts, '/js/admin-mobile-home.js?v=4'] : fragment.scripts;
-  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=6'); scripts.push('/js/notifications.js?v=2'); }
+  if (employeeLayout || adminLayout) { styles.push('/css/notifications.css?v=7'); scripts.push('/js/notifications.js?v=3'); }
   const styleLines = styles.map(href => `  <link href="${href}" rel="stylesheet"/>`).join('\n');
-  const scriptLines = scripts.map(src => `  <script src="${src.startsWith('/js/app.js?') ? '/js/app.js?v=62' : src}">\n  </script>`).join('\n');
+  const scriptLines = scripts.map(src => `  <script src="${src.startsWith('/js/menu.js?') ? '/js/menu.js?v=8' : src}">\n  </script>`).join('\n');
   return layout
     .split('{{TITLE}}').join(fragment.title)
     .split('{{STYLES}}').join(styleLines)
@@ -334,7 +337,7 @@ async function personalizeHtml(html, routeUser, page, pathname) {
   html = html.replace(/(<span class="admin-mobile-name">)[\s\S]*?(<\/span>)/, `$1${displayName}$2`);
   html = html.replace(/(<main class="dashboard-content" id="home">[\s\S]*?<h1>)[\s\S]*?(<\/h1>)/, (match, start, end) => `${start}<span class="welcome-greeting">Chào mừng, ${displayName}</span> <span class="wave">✦</span>${end}`);
   try {
-    const menus = await menuModel.listVisibleForRole(routeUser.role);
+    const menus = await menuModel.listVisibleForRole(routeUser.role_key || routeUser.role);
     if (menus.length) {
       html = html.replace(/(<nav[^>]*class="main-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderMenuNavigation(menus, pathname)}${end}`);
       html = html.replace(/(<nav[^>]*class="employee-nav"[^>]*>)[\s\S]*?(<\/nav>)/, (match, start, end) => `${start}${renderEmployeeNavigation(menus, pathname)}${end}`);
@@ -373,6 +376,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
   try {
     if (pathname.startsWith('/api/')) {
+      if (['/api/site-branding', '/api/site-branding/logo', '/api/admin/site-branding'].includes(pathname)) return await handleSiteBranding({ model: siteBrandingModel, readSession, readBody, sendJson, req, res, url });
       if (pathname === '/api/admin/roles' || /^\/api\/admin\/roles\/\d+$/.test(pathname)) return await handleRoles({ model: roleModel, readSession, readBody, sendJson, req, res, url });
       if (pathname === '/api/notifications' || pathname.startsWith('/api/notifications/')) return await handleNotifications({model:notificationModel,notifications,readSession,queryUser,sendJson,req,res,url});
       if (req.method === 'POST' && pathname === '/api/login') {
@@ -534,7 +538,9 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && pathname === '/api/menus') {
         const user = readSession(req);
         if (!user) return sendJson(res, 401, { ok: false });
-        const menus = await menuModel.listVisibleForRole(user.role);
+        const account = await queryUser(user.username);
+        if (!account || Number(account.id) !== Number(user.id)) return sendJson(res, 401, { ok: false });
+        const menus = await menuModel.listVisibleForRole(account.role_key || account.role);
         return sendJson(res, 200, { ok: true, menus });
       }
       if (pathname.startsWith('/api/admin/menus')) {
@@ -556,18 +562,26 @@ const server = http.createServer(async (req, res) => {
           const body = await readBody(req);
           const key = String(body.menu_key || '').trim().toLowerCase();
           const label = String(body.label || '').trim();
-          const permission = ['all', 'admin', 'employee'].includes(body.permission) ? body.permission : 'all';
+          const roleKeys = Array.isArray(body.role_keys) ? [...new Set(body.role_keys)] : [];
+          const permission = body.permission === 'all' ? 'all' : 'selected';
+          if (permission !== 'all' && (!roleKeys.length || roleKeys.some(key => typeof key !== 'string' || key.length > 50))) return sendJson(res, 400, { ok: false, message: 'Vui lòng chọn ít nhất một vai trò.' });
           if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'Mã menu chỉ gồm chữ thường, số, gạch ngang; tên menu không được để trống.' });
-          const result = await menuModel.create({ parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission, sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 });
-          return sendJson(res, 201, { ok: true, id: result.insertId });
+          let id;
+          try { id = await menuModel.saveMenu({ parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission, roleKeys, sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 }); }
+          catch (error) { if (error.code === 'INVALID_ROLES') return sendJson(res, 400, { ok: false, message: error.message }); throw error; }
+          return sendJson(res, 201, { ok: true, id });
         }
         if (req.method === 'PUT' && menuIdMatch) {
           const body = await readBody(req);
           const key = String(body.menu_key || '').trim().toLowerCase();
           const label = String(body.label || '').trim();
+          const roleKeys = Array.isArray(body.role_keys) ? [...new Set(body.role_keys)] : [];
+          const permission = body.permission === 'all' ? 'all' : 'selected';
+          if (permission !== 'all' && (!roleKeys.length || roleKeys.some(key => typeof key !== 'string' || key.length > 50))) return sendJson(res, 400, { ok: false, message: 'Vui lòng chọn ít nhất một vai trò.' });
           if (!/^[a-z0-9_-]{2,100}$/.test(key) || !label) return sendJson(res, 400, { ok: false, message: 'Mã menu hoặc tên menu không hợp lệ.' });
           if (Number(body.parent_id) === Number(menuIdMatch[1])) return sendJson(res, 400, { ok: false, message: 'Menu không thể là menu cha của chính nó.' });
-          await menuModel.update({ id: Number(menuIdMatch[1]), parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission: ['all','admin','employee'].includes(body.permission) ? body.permission : 'all', sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 });
+          try { await menuModel.saveMenu({ parentId: body.parent_id ? Number(body.parent_id) : null, key, label, route: String(body.route || '#').trim(), iconKey: String(body.icon_key || 'grid').trim(), permission, roleKeys, sortOrder: Number(body.sort_order) || 10, isVisible: body.is_visible === false ? 0 : 1 }, Number(menuIdMatch[1])); }
+          catch (error) { if (error.code === 'INVALID_ROLES') return sendJson(res, 400, { ok: false, message: error.message }); if (error.code === 'MENU_NOT_FOUND') return sendJson(res, 404, { ok: false, message: error.message }); throw error; }
           return sendJson(res, 200, { ok: true });
         }
         if (req.method === 'DELETE' && menuIdMatch) {

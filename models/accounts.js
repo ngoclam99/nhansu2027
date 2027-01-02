@@ -3,7 +3,7 @@ module.exports = function createAccountModel(dbPool) {
         async list() {
             const [rows] = await dbPool.execute(
                 `SELECT u.id, u.username, u.full_name, u.role_id, u.is_active,
-                        r.role_key AS role
+                        r.role_key AS role, r.name AS role_name
                  FROM hrm_users AS u
                  INNER JOIN hrm_roles AS r ON r.id = u.role_id
                  ORDER BY u.id`
@@ -22,7 +22,7 @@ module.exports = function createAccountModel(dbPool) {
 
         async roleExists(roleId) {
             const [rows] = await dbPool.execute(
-                "SELECT id FROM hrm_roles WHERE id = ? AND role_key IN ('admin', 'employee') LIMIT 1",
+                'SELECT id FROM hrm_roles WHERE id = ? LIMIT 1',
                 [roleId]
             );
 

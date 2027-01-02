@@ -12,10 +12,7 @@ module.exports = function createDashboardModel(dbPool) {
     const endTimestamp = Math.floor(dayEnd.getTime() / 1000);
     const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    const [roles] = await dbPool.execute("SELECT id FROM hrm_roles WHERE role_key = 'employee' LIMIT 1");
-    if (!roles.length) return { date, summary: { total: 0, present: 0, pendingLeave: 0, leaveToday: 0 }, attendance: { total: 0, present: 0, late: 0, leave: 0, absent: 0 }, pendingLeaves: [], newEmployees: [], activities: [] };
-
-    const [employees] = await dbPool.execute('SELECT id, full_name, username, is_active FROM hrm_users WHERE role_id = ? AND is_active = 1 ORDER BY full_name, username', [roles[0].id]);
+    const [employees] = await dbPool.execute("SELECT u.id, u.full_name, u.username, u.is_active FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE r.role_key <> 'admin' AND u.is_active = 1 ORDER BY u.full_name, u.username");
     const employeeIds = employees.map(item => Number(item.id));
     if (!employeeIds.length) return { date, summary: { total: 0, present: 0, pendingLeave: 0, leaveToday: 0 }, attendance: { total: 0, present: 0, late: 0, leave: 0, absent: 0 }, pendingLeaves: [], newEmployees: [], activities: [] };
     const employeePlaceholders = placeholders(employeeIds);

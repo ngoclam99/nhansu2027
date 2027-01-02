@@ -134,10 +134,7 @@ module.exports = function createEmployeeRecordsModel(dbPool) {
         },
 
         async lookups() {
-            const [roles] = await dbPool.execute("SELECT id FROM hrm_roles WHERE role_key = 'employee' LIMIT 1");
-            const [users] = roles[0]
-                ? await dbPool.execute('SELECT id, username, full_name FROM hrm_users WHERE role_id = ? AND is_active = 1 ORDER BY full_name', [roles[0].id])
-                : [[]];
+            const [users] = await dbPool.execute("SELECT u.id, u.username, u.full_name FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE r.role_key <> 'admin' AND u.is_active = 1 ORDER BY u.full_name");
             const userIds = users.map(row => Number(row.id));
             let profiles = [];
             if (userIds.length) {

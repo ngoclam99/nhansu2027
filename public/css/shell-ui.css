@@ -1,3 +1,11 @@
+.account-label{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.account-label-admin{background:#f0eaff;color:#6243ae}
+.account-label-employee{background:#e8f1ff;color:#215fb2}
+.account-label-custom{background:#fff3df;color:#90600b}
+.account-label-active{background:#e5f5ed;color:#18734c}
+.account-label-inactive{background:#fcebea;color:#a43d3d}
+.menu-permission-options{min-width:0;margin:0;padding:0;border:0}.menu-permission-options legend{margin-bottom:6px;color:#56677c;font-size:11px;font-weight:700}.menu-permission-options #menu-edit-permission{display:flex;flex-wrap:wrap;gap:8px 14px;padding:9px 10px;border:1px solid #dfe6ef;border-radius:7px}.menu-permission-options #menu-edit-permission label{display:inline-flex;align-items:center;gap:6px;color:#34465d;font-size:12px;font-weight:500}.menu-permission-options #menu-edit-permission input{width:15px;height:15px;margin:0;accent-color:#347bea}
+
 .employee-avatar,
 .ci-avatar {
     position: relative;

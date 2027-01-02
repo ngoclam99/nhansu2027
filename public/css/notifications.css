@@ -9,4 +9,10 @@
 .notifications-panel header{position:relative;border-radius:12px 12px 0 0;background:#fff}
 .notifications-list{border-radius:0 0 12px 12px}
 #dashboard-view ~ .notifications-widget{position:absolute}
+@media(min-width:801px){
+ #dashboard-view:not(.menu-horizontal) .user-account .user-mini{padding-right:48px}
+ #dashboard-view:not(.menu-horizontal) .user-account > .notifications-widget{position:absolute;top:10px;right:5px}
+ #dashboard-view:not(.menu-horizontal) .user-account > .notifications-widget .notifications-panel{top:auto;bottom:calc(100% + 10px);left:0;right:auto;width:min(380px,calc(100vw - 36px))}
+ #dashboard-view:not(.menu-horizontal) .user-account > .notifications-widget .notifications-panel::before{top:auto;bottom:-7px;border:0;border-right:1px solid #dce5ef;border-bottom:1px solid #dce5ef}
+}
 @media(max-width:767px){#dashboard-view ~ .notifications-widget{position:absolute;top:12px;right:100px}#dashboard-view ~ .notifications-widget .notifications-panel{position:fixed;top:56px;right:12px}}

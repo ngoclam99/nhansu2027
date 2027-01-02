@@ -79,7 +79,7 @@ async function renderManagedMenus() {
     const row = document.createElement('tr'); const position = document.createElement('td'); position.textContent = String(index + 1).padStart(2, '0');
     const name = document.createElement('td'); const iconGlyphs = {grid:'⌂',users:'♙',clock:'◷',calendar:'▣',wallet:'＄',chart:'▤',settings:'⚙'}; const icon = document.createElement('span'); icon.className = 'menu-manager-icon'; icon.setAttribute('aria-hidden','true'); icon.textContent = iconGlyphs[menu.icon_key] || '•'; const text = document.createElement('span'); text.className = 'menu-manager-name'; const strong = document.createElement('strong'); strong.textContent = `${menu.parent_id ? '↳ ' : ''}${menu.label}`; const small = document.createElement('small'); small.textContent = menu.is_visible ? 'Đang hiện' : 'Đang ẩn'; text.append(strong, small); name.append(icon, text);
     const route = document.createElement('td'); route.textContent = menu.route;
-    const permission = document.createElement('td'); const badge = document.createElement('span'); const scope = ['all', 'admin', 'employee'].includes(menu.permission) ? menu.permission : 'other'; badge.className = `menu-permission-badge menu-permission-${scope}`; badge.textContent = ({ all: 'Tất cả', admin: 'Quản trị', employee: 'Nhân viên' })[menu.permission] || menu.permission; permission.append(badge);
+    const permission = document.createElement('td'); const roles = menu.permission === 'selected' ? menu.roles : [{ key: menu.permission, name: ({ all: 'Tất cả', admin: 'Quản trị', employee: 'Nhân viên' })[menu.permission] || menu.permission }]; roles.forEach(item => { const badge = document.createElement('span'); const scope = ['all', 'admin', 'employee'].includes(item.key) ? item.key : 'other'; badge.className = `menu-permission-badge menu-permission-${scope}`; badge.textContent = item.name; permission.append(badge, document.createTextNode(' ')); });
     const actions = document.createElement('td'); actions.className = 'menu-row-actions';
     [['↑','up'],['↓','down'],['Sửa','edit'],['Xóa','delete']].forEach(([label, action]) => { const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.dataset.action = action; button.dataset.id = menu.id; button.disabled = (action === 'up' && index === 0) || (action === 'down' && index === menus.length - 1); actions.append(button); });
     row.append(position, name, route, permission, actions); tbody.append(row);
@@ -107,7 +107,21 @@ async function showMenuEditor(menu = null, menus = []) {
   document.querySelector('#menu-edit-route').value = menu?.route || '#';
   document.querySelector('#menu-edit-icon').value = menu?.icon_key || 'grid';
   document.querySelector('#menu-edit-parent').value = menu?.parent_id || '';
-  document.querySelector('#menu-edit-permission').value = menu?.permission || 'all';
+  const roleResponse = await fetch('/api/admin/roles', { cache: 'no-store' });
+  const roleData = await roleResponse.json();
+  if (!roleResponse.ok || !roleData.ok) throw new Error(roleData.message || 'Không tải được vai trò.');
+  const permissionOptions = document.querySelector('#menu-edit-permission');
+  permissionOptions.replaceChildren();
+  const selected = new Set(menu?.permission === 'selected' ? (menu.roles || []).map(role => role.key) : [menu?.permission || 'all']);
+  [{ role_key: 'all', name: 'Tất cả' }, ...roleData.roles].forEach(role => {
+    const label = document.createElement('label'); const input = document.createElement('input');
+    input.type = 'checkbox'; input.value = role.role_key; input.checked = selected.has(role.role_key);
+    input.addEventListener('change', () => {
+      if (input.value === 'all' && input.checked) permissionOptions.querySelectorAll('input:not([value="all"])').forEach(other => { other.checked = false; });
+      else if (input.value !== 'all' && input.checked) permissionOptions.querySelector('input[value="all"]').checked = false;
+    });
+    label.append(input, document.createTextNode(role.name)); permissionOptions.append(label);
+  });
   document.querySelector('#menu-edit-order').value = menu?.sort_order || (menus.length + 1) * 10;
   document.querySelector('#menu-edit-visible').checked = menu ? Boolean(menu.is_visible) : true;
   title.textContent = menu ? 'Sửa menu' : 'Thêm menu';
@@ -124,13 +138,16 @@ async function saveMenuEditor(event) {
     const menuId = document.querySelector('#menu-edit-id').value;
     const menus = await fetchManagedMenus();
     const label = document.querySelector('#menu-edit-label').value.trim();
+    const selectedRoles = [...document.querySelectorAll('#menu-edit-permission input:checked')].map(input => input.value);
+    if (!selectedRoles.length) throw new Error('Vui lòng chọn ít nhất một vai trò.');
     const payload = {
       menu_key: document.querySelector('#menu-edit-key').value || createMenuKey(label, menus),
       label,
       route: document.querySelector('#menu-edit-route').value.trim() || '#',
       icon_key: document.querySelector('#menu-edit-icon').value,
       parent_id: document.querySelector('#menu-edit-parent').value || null,
-      permission: document.querySelector('#menu-edit-permission').value,
+      permission: selectedRoles.includes('all') ? 'all' : 'selected',
+      role_keys: selectedRoles.includes('all') ? [] : selectedRoles,
       sort_order: Number(document.querySelector('#menu-edit-order').value) || 10,
       is_visible: document.querySelector('#menu-edit-visible').checked
     };
@@ -286,8 +303,8 @@ async function loadManagedAccounts() {
       const row = document.createElement('tr');
       const name = document.createElement('td'); name.textContent = account.full_name;
       const username = document.createElement('td'); username.textContent = account.username;
-      const role = document.createElement('td'); role.textContent = account.role === 'admin' ? 'Quản trị viên' : account.role === 'employee' ? 'Nhân viên' : account.role;
-      const status = document.createElement('td'); status.textContent = Number(account.is_active) ? 'Đang hoạt động' : 'Đã khóa';
+      const role = document.createElement('td'); const roleBadge = document.createElement('span'); roleBadge.className = `account-label ${account.role === 'admin' ? 'account-label-admin' : account.role === 'employee' ? 'account-label-employee' : 'account-label-custom'}`; roleBadge.textContent = account.role_name || account.role; role.append(roleBadge);
+      const status = document.createElement('td'); const statusBadge = document.createElement('span'); statusBadge.className = `account-label ${Number(account.is_active) ? 'account-label-active' : 'account-label-inactive'}`; statusBadge.textContent = Number(account.is_active) ? 'Đang hoạt động' : 'Đã khóa'; status.append(statusBadge);
       const actions = document.createElement('td'); actions.className = 'account-row-actions';
       const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'button-base button-blue button-small account-action-button account-edit-button'; edit.dataset.accountId = account.id; edit.setAttribute('aria-label', 'Sửa tài khoản'); edit.title = 'Sửa tài khoản';
       edit.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Sửa</span>';
@@ -305,7 +322,7 @@ async function loadAccountEditor(accountId = null) {
   try {
     const { accounts, roles } = await fetchManagedAccounts();
     const roleSelect = document.querySelector('#account-edit-role');
-    roleSelect.replaceChildren(...roles.map(role => { const active = ['admin', 'employee'].includes(role.role_key); const option = new Option((role.name || role.role_key) + (active ? '' : ' (chưa áp dụng)'), role.id); option.disabled = !active; return option; }));
+    roleSelect.replaceChildren(...roles.map(role => new Option(role.name || role.role_key, role.id)));
     const account = accountId ? accounts.find(item => Number(item.id) === Number(accountId)) : null;
     if (accountId && !account) throw new Error('Không tìm thấy tài khoản cần sửa.');
     document.querySelector('#account-editor-title').textContent = account ? 'Sửa tài khoản' : 'Thêm tài khoản';
@@ -676,7 +693,6 @@ document.querySelector('#save-profile-menu-orientation')?.addEventListener('clic
   }
 });
 document.querySelectorAll('.approve-button').forEach(button => button.addEventListener('click', () => { const person = button.closest('.leave-row').querySelector('.leave-person strong').textContent; button.closest('.leave-row').remove(); showToast(`Đã duyệt đơn nghỉ phép của ${person}. (Bản xem trước)`); }));
-document.querySelector('#show-leaves')?.addEventListener('click', () => showToast('Đang hiển thị 3 trong 4 đơn nghỉ phép mẫu.'));
 document.querySelector('#add-employee')?.addEventListener('click', () => showToast('Chức năng thêm nhân viên sẽ kết nối với hệ thống dữ liệu.'));
 document.querySelector('#attendance-period')?.addEventListener('click', () => showToast('Đang xem dữ liệu chấm công hôm nay.'));
 fetch('/api/me').then(response => response.ok ? response.json() : null).then(result => {

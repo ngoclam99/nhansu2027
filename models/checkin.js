@@ -18,7 +18,7 @@ module.exports = function createCheckinModel(dbPool) {
       const [rows] = await dbPool.execute(
         `SELECT u.id, u.full_name, u.username, d.id AS department_id, d.title AS department_title, d.weight
          FROM hrm_users u
-         JOIN hrm_roles r ON r.id = u.role_id AND r.role_key = 'employee'
+         JOIN hrm_roles r ON r.id = u.role_id AND r.role_key <> 'admin'
          LEFT JOIN hrm_employee_profiles p ON p.user_id = u.id
          LEFT JOIN hrm_department d ON d.id = p.department_id
          WHERE u.is_active = 1 AND EXISTS (SELECT 1 FROM hrm_face f WHERE f.userid = u.id AND f.end_time = 0 AND f.status != 2)

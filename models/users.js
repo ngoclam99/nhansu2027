@@ -1,6 +1,7 @@
 module.exports = function createUserModel(dbPool) {
     const selectUser = `SELECT u.id, u.username, u.full_name, u.password_hash,
-                               r.role_key AS role, p.avatar_url,
+                               CASE WHEN r.role_key = 'admin' THEN 'admin' ELSE 'employee' END AS role,
+                               r.role_key AS role_key, r.name AS role_name, p.avatar_url,
                                COALESCE(s.setting_value, 'vertical') AS menu_orientation
                         FROM hrm_users AS u
                         INNER JOIN hrm_roles AS r ON r.id = u.role_id
@@ -53,7 +54,7 @@ module.exports = function createUserModel(dbPool) {
                          FROM hrm_users AS u
                          INNER JOIN hrm_employee_profiles AS p ON p.user_id = u.id
                          INNER JOIN hrm_roles AS r ON r.id = u.role_id
-                         WHERE p.email = ? AND r.role_key = 'employee'
+                         WHERE p.email = ? AND r.role_key <> 'admin'
                          LIMIT 1 FOR UPDATE`,
                         [profile.email]
                     );

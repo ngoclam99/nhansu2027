@@ -159,9 +159,8 @@
     }
 
     function renderNavigation(menus, role, nav) {
-        const permissions = window.HRMPermissions;
         const allowedMenus = menus.filter((menu) => {
-            return menu.menu_key !== 'zkteco-control' && permissions.canAccessPermission(menu.permission, role);
+            return menu.menu_key !== 'zkteco-control';
         });
         const roots = allowedMenus.filter((menu) => {
             return !menu.parent_id && menu.menu_key !== 'settings-account';

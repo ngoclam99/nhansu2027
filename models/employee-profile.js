@@ -23,7 +23,7 @@ module.exports = function createEmployeeProfileModel(dbPool) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
         },
         async find(userId) {
-            const [users] = await dbPool.execute("SELECT u.id, u.username, u.full_name, u.is_active FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE u.id = ? AND r.role_key IN ('employee', 'admin') LIMIT 1", [userId]);
+            const [users] = await dbPool.execute("SELECT u.id, u.username, u.full_name, u.is_active FROM hrm_users u JOIN hrm_roles r ON r.id = u.role_id WHERE u.id = ? LIMIT 1", [userId]);
             if (!users[0]) return null;
             const [profiles] = await dbPool.execute(`SELECT employee_code, email, gender, birthday, department_id, group_id,
                 position, phone, mcc_id, starting_date, notes, work_history, avatar_url FROM hrm_employee_profiles WHERE user_id = ? LIMIT 1`, [userId]);

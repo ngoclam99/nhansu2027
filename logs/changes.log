@@ -173,3 +173,12 @@
 2027-01-02 07:24:02 +07:00 - role management: allow deletion of unused custom roles while protecting built-in roles.
 2027-01-02 07:26:14 +07:00 - role management: generate unique role keys from names and remove status column.
 2027-01-02 07:28:42 +07:00 - notifications: remove fixed positioning from the base bell style.
+2027-01-02 07:30:23 +07:00 - page rendering: honor script asset versions declared by page fragments.
+2027-01-02 07:55:34 +07:00 - accounts: allow custom role assignment with employee baseline and include custom roles in employee lists.
+2027-01-02 07:57:00 +07:00 - accounts: display role and account status as colored labels.
+2027-01-02 07:59:32 +07:00 - settings: add shared website name and logo configuration with database-backed branding.
+2027-01-02 08:01:28 +07:00 - site branding: prevent invalid logo uploads from being silently skipped and verify saved logo after upload.
+2027-01-02 08:02:45 +07:00 - settings: remove product information card.
+2027-01-02 08:07:15 +07:00 - menu management: support multiple role visibility assignments and all-role selection.
+2027-01-02 08:08:13 +07:00 - notifications: position desktop vertical-menu bell beside administrator account.
+2027-01-02 08:11:51 +07:00 - dashboard: link the pending leave panel to leave management.
